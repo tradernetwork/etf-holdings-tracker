@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-01T04:51:19.583060+00:00",
+  "isInitial": false,
+  "totals": {
+    "allOptionable": 5420,
+    "weeklyEtfs": 110,
+    "weeklyEquities": 579
+  },
+  "diff": {
+    "optionable": {
+      "new": {
+        "LAB": "STANDARD BIOTOOLS INC COM",
+        "RLI": "RLI CORP COM"
+      },
+      "removed": {
+        "CBSH": "COMMERCE BANCSHARES INC COM",
+        "DV": "DOUBLEVERIFY HLDGS INC COM",
+        "REEAF": "REE AUTOMOTIVE LTD SHS CL A NEW"
+      }
+    },
+    "weeklyEtfs": {
+      "new": {},
+      "removed": {}
+    },
+    "weeklyEquities": {
+      "new": {},
+      "removed": {}
+    }
+  },
+  "hasChanges": true
+}

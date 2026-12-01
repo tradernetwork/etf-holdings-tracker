@@ -2,10 +2,9 @@
   "fund": "ULTY",
   "groupBy": "sector",
   "blurb": "ULTY actively rotates a high-IV large-cap basket by IV/momentum \u2014 this tracks its sector tilt and which names rotate in and out over time.",
-  "asOf": "2026-11-27",
+  "asOf": "2026-11-30",
   "holdings": 29,
   "dates": [
-    "2026-09-11",
     "2026-09-18",
     "2026-09-25",
     "2026-10-02",
@@ -16,13 +15,14 @@
     "2026-11-06",
     "2026-11-13",
     "2026-11-20",
-    "2026-11-27"
+    "2026-11-27",
+    "2026-11-30"
   ],
   "themes": [
     "Technology",
     "Uncategorized",
-    "Materials",
     "Consumer",
+    "Materials",
     "Industrials",
     "Communications",
     "Financials",
@@ -30,20 +30,6 @@
     "Crypto"
   ],
   "timeline": [
-    {
-      "date": "2026-09-11",
-      "weights": {
-        "Consumer": 5.245098741152843,
-        "Technology": 40.695059036360156,
-        "Industrials": 9.951772099063234,
-        "Materials": 8.522179048472637,
-        "Communications": 7.402989496273793,
-        "Uncategorized": 14.02914311939267,
-        "Crypto": 3.8380594005289534,
-        "Financials": 3.7903205657577863,
-        "Healthcare": 3.375321636294314
-      }
-    },
     {
       "date": "2026-09-18",
       "weights": {
@@ -197,24 +183,36 @@
         "Industrials": 7.2209134757314875,
         "Healthcare": 3.0328433022354733
       }
+    },
+    {
+      "date": "2026-11-30",
+      "weights": {
+        "Healthcare": 3.042803160697244,
+        "Crypto": 2.2258663138916974,
+        "Uncategorized": 25.561210878220482,
+        "Technology": 38.81299484459308,
+        "Consumer": 8.098911001510674,
+        "Industrials": 7.489538650168791,
+        "Communications": 5.876567860663191,
+        "Materials": 7.801386665723745,
+        "Financials": 3.4365111653189824
+      }
     }
   ],
   "currentThemes": {
-    "Technology": 36.3,
-    "Uncategorized": 24.6,
-    "Materials": 9.4,
-    "Consumer": 7.8,
-    "Industrials": 7.2,
-    "Communications": 5.5,
-    "Financials": 3.3,
+    "Technology": 38.8,
+    "Uncategorized": 25.6,
+    "Consumer": 8.1,
+    "Materials": 7.8,
+    "Industrials": 7.5,
+    "Communications": 5.9,
+    "Financials": 3.4,
     "Healthcare": 3.0,
-    "Crypto": 2.3
+    "Crypto": 2.2
   },
   "churnSincePrior": {
     "added": [],
-    "dropped": [
-      "RDDT"
-    ],
+    "dropped": [],
     "held": [
       "ADI",
       "ALAB",
