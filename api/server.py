@@ -847,7 +847,11 @@ class TrackBody(BaseModel):
 def track_visit(request: Request, body: TrackBody | None = None):
     """Record a pageview. Fire-and-forget from the browser; never returns
     visitor data. Visitor identity is hashed (sha256(ip + salt)) before
-    storage so we don't keep raw IPs."""
+    storage so we don't keep raw IPs. Crawlers that execute JS (Meta's
+    meta-externalagent, Baiduspider-render, bingbot...) are dropped so the
+    footer pill counts people, not bots."""
+    if visits.is_bot(request.headers.get("user-agent", "")):
+        return {"ok": True}
     try:
         visits.record(
             ip=get_remote_address(request),
