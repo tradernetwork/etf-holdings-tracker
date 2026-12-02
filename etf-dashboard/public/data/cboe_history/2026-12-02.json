@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-02T12:37:14.333210+00:00",
+  "isInitial": false,
+  "totals": {
+    "allOptionable": 5417,
+    "weeklyEtfs": 110,
+    "weeklyEquities": 579
+  },
+  "diff": {
+    "optionable": {
+      "new": {
+        "CBSH": "COMMERCE BANCSHARES INC COM"
+      },
+      "removed": {
+        "DSGR": "DISTRIBUTION SOLUTIONS GRP INC COM",
+        "HZO": "MARINEMAX INC COM",
+        "PSNL": "PERSONALIS INC COM",
+        "VAL": "VALARIS LTD CL A"
+      }
+    },
+    "weeklyEtfs": {
+      "new": {},
+      "removed": {}
+    },
+    "weeklyEquities": {
+      "new": {},
+      "removed": {}
+    }
+  },
+  "hasChanges": true
+}
