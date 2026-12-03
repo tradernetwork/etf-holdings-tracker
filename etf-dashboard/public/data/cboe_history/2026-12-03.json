@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-03T16:45:17.624116+00:00",
+  "isInitial": false,
+  "totals": {
+    "allOptionable": 5414,
+    "weeklyEtfs": 110,
+    "weeklyEquities": 579
+  },
+  "diff": {
+    "optionable": {
+      "new": {},
+      "removed": {
+        "AES": "AES CORP COM",
+        "BNT": "BROOKFIELD WEALTH SOL LTD CL A EXCHANGEAB",
+        "TECH": "BIO-TECHNE CORP COM"
+      }
+    },
+    "weeklyEtfs": {
+      "new": {},
+      "removed": {}
+    },
+    "weeklyEquities": {
+      "new": {},
+      "removed": {}
+    }
+  },
+  "hasChanges": true
+}
