@@ -457,6 +457,18 @@ export default async function StockPage({ params }: { params: Promise<{ ticker: 
                 </TMLink>
             </div>
 
+            {/* More on this ticker at TraderMatrix (stock_more_tm). Plain links so
+                crawlers reading TickerTrace's stock pages reach TraderMatrix's. */}
+            <nav aria-label={`More on ${ticker} at TraderMatrix`} className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[13px]">
+                <span className="text-slate-500">More on {ticker} at TraderMatrix:</span>
+                <TMLink placement="stock_more_quality" ticker={ticker} page="quality-score" className="text-tm-gold-bright font-semibold hover:text-white transition-colors">
+                    {ticker} quality score
+                </TMLink>
+                <TMLink placement="stock_more_options_volume" ticker={ticker} page="options-volume" className="text-tm-gold-bright font-semibold hover:text-white transition-colors">
+                    {ticker} options volume
+                </TMLink>
+            </nav>
+
             {/* Share row */}
             <div className="space-y-2">
                 <p className="text-[11px] text-slate-500 text-center">Share {ticker} fund flow</p>

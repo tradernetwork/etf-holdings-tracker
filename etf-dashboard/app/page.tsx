@@ -413,6 +413,18 @@ export default async function LandingPage() {
 
         <div className="max-w-2xl mx-auto space-y-4">
           <ChangelogEntry
+            date="December 3, 2026"
+            tag="feature"
+            title="Search engines finally get a map of the site"
+            desc="TickerTrace never had a sitemap or a robots.txt, so search engines only found stock pages by tripping over links. Now there is one: every fund page plus the 1,000 most widely held stocks, refreshed hourly off the live data. Each stock page also links to that name's quality score and options volume on TraderMatrix, next to the live-flow link that was already there."
+          />
+          <ChangelogEntry
+            date="December 2, 2026"
+            tag="bugfix"
+            title="The live visitor count was mostly Facebook's crawler"
+            desc="The footer said 11 people live and 400 today. About 97% of those pings were bots, mostly Meta's AI crawler reading obscure stock pages one at a time, and they count because they run the page like a browser does. Crawlers are now dropped before they're counted, so the pill shows people. The same day, the API went dark for about 32 hours after an overnight server update restarted the web server and it failed to come back. It's up, and it now restarts itself if that happens again."
+          />
+          <ChangelogEntry
             date="November 24, 2026"
             tag="bugfix"
             title="Some API fixes were merging green and never going live"
