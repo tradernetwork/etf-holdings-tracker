@@ -120,7 +120,7 @@ hours fresher than an afternoon scrape of the same label. No scheduled run has
 published before 17:30 New York since October 16, so no consumer loses a time
 it had.
 
-Still true: every trigger depends on GitHub's scheduler. A run that starts after
+Still true (see "Late issuers" below for the 19:50 caveat): every trigger depends on GitHub's scheduler. A run that starts after
 New York midnight skips, because it belongs to no session. If no run starts
 between 19:50 and midnight the day is missed and the 04:17 UTC canary fails.
 Dispatch `scrape.yml` by hand in that case.
@@ -150,3 +150,42 @@ not changed.
 
 Sessions that were missed cannot be recovered: by the time a run starts, the
 issuers have published a newer file.
+
+# Late issuers: December 4, 2026
+
+## What broke
+
+"The issuers' files hold session D's close from 19:50" was true for 94 of 150
+funds, not all of them. YieldMax, Global X and about 50 others replace their
+file after 22:30 New York. The 2026-12-03 snapshot was taken before that: 53
+live funds still served the exact file the 12-02 snapshot already held (same
+`Source_Date`), every one marked `Refreshed=True`. Their 12-03 diff was flat and
+their 12-04 diff would carry two sessions of trades as one, which
+`_catch_up_funds` did not catch because it only guards `Refreshed=False` rows.
+TraderMatrix noticed it as wrong ADD/TRIM signals and a print-attribution
+window one day early for next-session-dated issuers.
+
+## The fix
+
+1. **The data says so.** `scrape_avantis.mark_unchanged_files` compares each
+   freshly fetched fund's `Source_Date` with the previous snapshot's. A fund
+   whose file has not moved is marked `Refreshed=False` as a whole, exactly
+   like a carried-forward fund, so it is not written to SQLite and the next
+   fresh day is dropped from daily changes as a catch-up. Only the issuer's own
+   date is compared, never date arithmetic, because issuers date files
+   differently (next session, close date, calendar day).
+2. **The scrape tries again.** The scraper writes
+   `etf-dashboard/public/data/scrape_status.json` (snapshot, attempt times, and
+   each stale fund's real date). The preflight re-scrapes a committed session
+   while it still has stale funds, at most `MAX_ATTEMPTS` (4) runs,
+   `RETRY_SPACING` (55 min) apart, which reaches past 22:45 New York from a
+   19:50 start. A fund stuck on one file for more than `FROZEN_AFTER` (5 days,
+   e.g. EGGQ/EGGS/EGGY on 2026-11-12) is a broken page, not a late one, and
+   does not trigger retries.
+3. **A retry never loses data.** A fund that was fresh on an earlier attempt
+   and fails on the retry keeps the earlier attempt's rows
+   (`same_day_fresh_rows`) instead of falling back to the previous session.
+
+The snapshot file for a session can therefore be rewritten up to three times
+in one evening. Consumers that load `holdings_<date>.csv` must upsert by date,
+not skip a date they have already seen.

@@ -203,6 +203,8 @@ def test_main_retries_then_carries_forward(tmp_path, monkeypatch):
     monkeypatch.setattr(s, 'FUND_RETRY_DELAYS', [0, 0])
     monkeypatch.setattr(s, 'HISTORY_DIR', str(tmp_path))
     monkeypatch.setattr(s, 'DASHBOARD_CSV', str(out_csv))
+    monkeypatch.setattr(s, 'SCRAPE_STATUS_JSON', str(tmp_path / 'scrape_status.json'))
+    monkeypatch.delenv('SNAPSHOT_DATE', raising=False)
     monkeypatch.setattr(s, 'RAW_DIR', str(tmp_path / 'raw'))
     monkeypatch.setattr(s, 'fetch_fund', fake_fetch)
     monkeypatch.setattr(s, 'enrich_with_analytics', lambda df: df)
@@ -223,6 +225,9 @@ def test_main_retries_then_carries_forward(tmp_path, monkeypatch):
     assert by_fund['FLAKY']['Refreshed'].tolist() == ['True']
     assert by_fund['BAD']['Refreshed'].tolist() == ['False']
     assert by_fund['BAD']['Source_Date'].tolist() == ['2026-09-22']
+    import json
+    status = json.loads((tmp_path / 'scrape_status.json').read_text())
+    assert status['snapshot'] == '2026-09-23' and status['stale'] == {'BAD': '2026-09-22'}
 
 
 def test_lowercase_ark_header_is_a_csv():
@@ -231,3 +236,67 @@ def test_lowercase_ark_header_is_a_csv():
     lines = ['date,fund,company,ticker,cusip,shares,market value ($),weight (%)',
              '10/09/2026,ARKK,TESLA INC,TSLA,88160R101,"1,764,710","$661,766,250.00",9.62%']
     assert s.looks_like_holdings_csv(lines)
+
+
+# ─── 5. Issuer file not rolled yet (2026-12-03: 53 funds) ───────────────────
+
+def _fresh(fund, src):
+    df = pd.DataFrame([{'ETF Ticker': fund, 'Ticker': 'AMD', 'Name': 'AMD', 'Date': src,
+                        'Share Quantity': 1, 'Market Value': 1, 'Weight': 1}])
+    return s.add_quality_columns(df, refreshed=True)
+
+
+def test_unchanged_issuer_file_is_marked_not_refreshed(tmp_path):
+    # YieldMax dates its file for the next session: snapshot 12-02 holds the 12-03 file.
+    _history(tmp_path, '2026-12-02', [
+        {'ETF Ticker': 'ULTY', 'Ticker': 'AMD', 'Name': 'x', 'Date': '2026-12-03', 'Source_Date': '2026-12-03'},
+        {'ETF Ticker': 'AVUV', 'Ticker': 'A', 'Name': 'x', 'Date': '2026-12-02', 'Source_Date': '2026-12-02'},
+    ])
+    ulty, avuv = _fresh('ULTY', '2026-12-03'), _fresh('AVUV', '2026-12-03')
+    marked = s.mark_unchanged_files([ulty, avuv], '2026-12-03', history_dir=str(tmp_path))
+    assert marked == ['ULTY@2026-12-03']
+    assert (ulty['Refreshed'] == False).all()  # noqa: E712 - whole fund, never a subset
+    assert (avuv['Refreshed'] == True).all()  # noqa: E712
+
+
+def test_rolled_file_and_new_fund_stay_fresh(tmp_path):
+    _history(tmp_path, '2026-12-02', [
+        {'ETF Ticker': 'ULTY', 'Ticker': 'AMD', 'Name': 'x', 'Date': '2026-12-03', 'Source_Date': '2026-12-03'}])
+    ulty, new = _fresh('ULTY', '2026-12-04'), _fresh('NEWF', '2026-12-03')
+    assert s.mark_unchanged_files([ulty, new], '2026-12-03', history_dir=str(tmp_path)) == []
+    assert (ulty['Refreshed'] == True).all() and (new['Refreshed'] == True).all()  # noqa: E712
+
+
+def test_unchanged_compares_against_previous_session_not_same_day_attempt(tmp_path):
+    _history(tmp_path, '2026-12-02', [
+        {'ETF Ticker': 'ULTY', 'Ticker': 'AMD', 'Name': 'x', 'Date': '2026-12-03', 'Source_Date': '2026-12-03'}])
+    # First attempt at 12-03 already committed with the rolled file.
+    _history(tmp_path, '2026-12-03', [
+        {'ETF Ticker': 'ULTY', 'Ticker': 'AMD', 'Name': 'x', 'Date': '2026-12-04', 'Source_Date': '2026-12-04'}])
+    ulty = _fresh('ULTY', '2026-12-04')
+    assert s.mark_unchanged_files([ulty], '2026-12-03', history_dir=str(tmp_path)) == []
+
+
+def test_retry_keeps_earlier_fresh_rows_for_a_fund_that_now_fails(tmp_path):
+    _history(tmp_path, '2026-12-03', [
+        {'ETF Ticker': 'ULTY', 'Ticker': 'AMD', 'Name': 'x', 'Date': '2026-12-04', 'Source_Date': '2026-12-04',
+         'Refreshed': 'True', 'Weight': '2.5'},
+        {'ETF Ticker': 'MSTY', 'Ticker': 'MSTR', 'Name': 'x', 'Date': '2026-12-02', 'Source_Date': '2026-12-02',
+         'Refreshed': 'False', 'Weight': '1'},
+    ])
+    rows = s.same_day_fresh_rows('ULTY', '2026-12-03', history_dir=str(tmp_path))
+    assert rows.iloc[0]['Refreshed'] == True and rows.iloc[0]['Weight'] == 2.5  # noqa: E712
+    assert s.same_day_fresh_rows('MSTY', '2026-12-03', history_dir=str(tmp_path)) is None
+    assert s.same_day_fresh_rows('ULTY', '2026-12-04', history_dir=str(tmp_path)) is None
+
+
+def test_scrape_status_counts_attempts_per_snapshot(tmp_path):
+    import json
+    path = tmp_path / 'scrape_status.json'
+    s.write_scrape_status('2026-12-03', {'ULTY': '2026-12-03'}, path=str(path))
+    s.write_scrape_status('2026-12-03', {}, path=str(path))
+    st = json.loads(path.read_text())
+    assert st['snapshot'] == '2026-12-03' and len(st['attempts']) == 2 and st['stale'] == {}
+    s.write_scrape_status('2026-12-04', {'EGGQ': '2026-11-12'}, path=str(path))
+    st = json.loads(path.read_text())
+    assert len(st['attempts']) == 1 and st['stale'] == {'EGGQ': '2026-11-12'}

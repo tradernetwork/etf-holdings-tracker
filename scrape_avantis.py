@@ -8,6 +8,7 @@ import sys
 import time
 import io
 import glob
+import json
 import sqlite3
 import urllib.parse
 import yfinance as yf
@@ -1493,6 +1494,7 @@ def cleanup_old_records():
 FUND_RETRY_DELAYS = [int(x) for x in os.environ.get('SCRAPE_RETRY_DELAYS', '30,90').split(',') if x.strip()]
 
 HISTORY_DIR = os.path.join(SCRIPT_DIR, "etf-dashboard", "public", "data", "history")
+SCRAPE_STATUS_JSON = os.path.join(SCRIPT_DIR, "etf-dashboard", "public", "data", "scrape_status.json")
 
 _FLEX_ROOT_RE = re.compile(r'^\d[A-Z]')
 
@@ -1685,6 +1687,98 @@ def carry_forward_rows(ticker, today, history_dir=None):
     return rows
 
 
+def same_day_fresh_rows(ticker, day, history_dir=None):
+    """The fund's fresh rows from an earlier attempt at the same snapshot, if any.
+
+    The preflight re-scrapes a session whose late funds had not rolled yet. A
+    fund that was fresh on the first attempt and fails on the retry keeps the
+    good rows instead of falling back to the previous session's book."""
+    path = os.path.join(history_dir or HISTORY_DIR, f"holdings_{day}.csv")
+    if not os.path.isfile(path):
+        return None
+    prev = pd.read_csv(path, dtype=str, keep_default_na=False)
+    if 'ETF Ticker' not in prev.columns or 'Refreshed' not in prev.columns:
+        return None
+    rows = prev[prev['ETF Ticker'] == ticker].copy()
+    if rows.empty or not (rows['Refreshed'].str.strip().str.lower() == 'true').all():
+        return None
+    for col in ('Weight', 'Market Value', 'Share Quantity'):
+        if col in rows.columns:
+            rows[col] = pd.to_numeric(rows[col], errors='coerce').fillna(0)
+    rows['Refreshed'] = True
+    return rows
+
+
+def previous_snapshot_sources(day, history_dir=None) -> dict:
+    """fund -> Source_Date in the newest history snapshot strictly before `day`."""
+    history_dir = history_dir or HISTORY_DIR
+    files = sorted(glob.glob(os.path.join(history_dir, "holdings_*.csv")))
+    files = [f for f in files if os.path.basename(f) < f"holdings_{day}.csv"]
+    if not files:
+        return {}
+    prev = pd.read_csv(files[-1], dtype=str, keep_default_na=False)
+    if 'ETF Ticker' not in prev.columns:
+        return {}
+    src = prev['Source_Date'] if 'Source_Date' in prev.columns else pd.Series('', index=prev.index)
+    if 'Date' in prev.columns:
+        src = src.where(src.str.strip() != '', prev['Date'])
+    out = {}
+    for fund, d in zip(prev['ETF Ticker'], src):
+        d = str(d).strip()[:10]
+        if d and d > out.get(fund, ''):
+            out[fund] = d
+    return out
+
+
+def mark_unchanged_files(frames, day, history_dir=None) -> list:
+    """Flag funds whose issuer file has not moved since the previous snapshot.
+
+    A fund fetched fine but still serving the file the previous snapshot already
+    holds has not published this session yet (YieldMax and Global X roll theirs
+    after 22:30 New York; 53 funds on 2026-12-03). Its rows are the old book
+    under a new date: a flat day now, then two sessions of trades reported as
+    one tomorrow. Mark the whole fund Refreshed=False, exactly like a carried
+    fund, so api.data._catch_up_funds drops the two-session pair and the
+    preflight knows to scrape again (scripts/scrape_schedule.py).
+
+    Compares the issuer's own Source_Date, never date arithmetic: issuers date
+    files differently (next session, close date, calendar day).
+    Returns the funds marked, as "FUND@date".
+    """
+    prev = previous_snapshot_sources(day, history_dir)
+    marked = []
+    for df in frames:
+        if df is None or df.empty or 'ETF Ticker' not in df.columns:
+            continue
+        if not (df['Refreshed'] == True).all():  # noqa: E712 - carried already
+            continue
+        fund = str(df['ETF Ticker'].iloc[0])
+        srcs = {str(x).strip()[:10] for x in df['Source_Date'] if str(x).strip()}
+        if fund in prev and srcs and max(srcs) <= prev[fund]:
+            df['Refreshed'] = False
+            marked.append(f"{fund}@{max(srcs)}")
+    return marked
+
+
+def write_scrape_status(day, stale, path=None):
+    """Sidecar the preflight reads to decide whether to scrape `day` again.
+
+    `stale` maps each fund that is not this session's book (carried forward or
+    unchanged issuer file) to the date its rows are really from."""
+    path = path or SCRAPE_STATUS_JSON
+    status = {}
+    try:
+        with open(path) as f:
+            status = json.load(f)
+    except (OSError, ValueError):
+        status = {}
+    attempts = status.get('attempts', []) if status.get('snapshot') == day else []
+    attempts.append(datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds'))
+    with open(path, 'w') as f:
+        json.dump({'snapshot': day, 'attempts': attempts, 'stale': dict(sorted(stale.items()))}, f, indent=1)
+        f.write('\n')
+
+
 def main():
     # Ensure DB is setup correctly
     setup_database()
@@ -1734,9 +1828,28 @@ def main():
     # (_catch_up_funds) treats a half-carried fund as fresh, so a partial
     # carry-forward would put the issuer-gap's trades back into one day's
     # changes. tests/test_catch_up.py pins this.
+    # The session the issuers' files hold (scripts/scrape_schedule.py). The
+    # runner's UTC date is the next day for any run after 19:00 New York.
+    snapshot = os.environ.get('SNAPSHOT_DATE') or today
+
+    unchanged = mark_unchanged_files(all_holdings, snapshot)
+    if unchanged:
+        log(f"Issuer file unchanged since previous snapshot (Refreshed=False): {unchanged}")
+        print(f"::warning title=Issuer files not rolled yet::{', '.join(unchanged)}")
+
+    kept = []
+    for ticker in list(failed_funds):
+        rows = same_day_fresh_rows(ticker, snapshot)
+        if rows is not None:
+            all_holdings.append(rows)
+            failed_funds.remove(ticker)
+            kept.append(ticker)
+    if kept:
+        log(f"Kept this session's rows from the earlier attempt: {kept}")
+
     carried = []
     for ticker in failed_funds:
-        cf = carry_forward_rows(ticker, today)
+        cf = carry_forward_rows(ticker, snapshot)
         if cf is not None and not cf.empty:
             all_holdings.append(cf)
             carried.append(f"{ticker}@{cf['Source_Date'].iloc[0]}")
@@ -1761,6 +1874,13 @@ def main():
         # 4. Update Dashboard Source
         final_df.to_csv(DASHBOARD_CSV, index=False)
         log(f"Updated global dashboard file: {DASHBOARD_CSV}")
+
+        # 5. Which funds are not this session's book (carried or unchanged).
+        old = final_df[final_df['Refreshed'] == False]  # noqa: E712
+        stale = {}
+        for fund, src in zip(old['ETF Ticker'].astype(str), old['Source_Date'].astype(str)):
+            stale[fund] = max(stale.get(fund, ''), src.strip()[:10])
+        write_scrape_status(snapshot, stale)
         
     else:
         log("No data collected today.")

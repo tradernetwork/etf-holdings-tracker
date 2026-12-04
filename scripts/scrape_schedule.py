@@ -26,11 +26,21 @@ skips: some funds carry the old file and some the new one.
 Exchange holidays are not sessions: on 2026-11-26 (Thanksgiving) the evening
 run scrapes nothing new, because the last session is still 11-25.
 
+Not every issuer has rolled by 19:50: YieldMax, Global X and others post the
+new file after 22:30 New York (53 of 150 funds were still on the old file in
+the 2026-12-03 snapshot). The scraper marks such a fund Refreshed=False
+(scrape_avantis.mark_unchanged_files) and records it in scrape_status.json; a
+later run in the same window scrapes the session again, at most MAX_ATTEMPTS
+times, RETRY_SPACING apart. A fund stuck on the same file for more than
+FROZEN_AFTER is a broken issuer page, not a late one, and does not trigger
+retries.
+
 Manual dispatch deliberately bypasses this guard, so a failed issuer can be
 retried even when a carried-forward book has already been committed. It still
 dates the snapshot with the session the files hold.
 """
 import datetime
+import json
 import os
 from pathlib import Path
 import sys
@@ -45,6 +55,11 @@ NEW_YORK = ZoneInfo('America/New_York')
 ROLLOVER = datetime.time(19, 50)
 # 0 of 148 had swapped at 18:12; 16 of 150 had by 18:26.
 SWAP_START = datetime.time(18, 0)
+STATUS_FILE = Path('etf-dashboard/public/data/scrape_status.json')
+# Attempts per session, first one included; 55 min apart covers 19:50 -> ~22:40+.
+MAX_ATTEMPTS = 4
+RETRY_SPACING = datetime.timedelta(minutes=55)
+FROZEN_AFTER = datetime.timedelta(days=5)
 
 
 def _trading(day: datetime.date) -> bool:
@@ -79,23 +94,61 @@ def snapshot_day(now: datetime.datetime) -> datetime.date:
     return day
 
 
-def should_scrape(event: str, history: Path, today: datetime.date, rolled: bool = True) -> bool:
-    """`rolled` is False only inside the swap window (see in_swap)."""
+def read_status(path: Path = STATUS_FILE) -> dict | None:
+    try:
+        return json.loads(path.read_text())
+    except (OSError, ValueError):
+        return None
+
+
+def needs_retry(status: dict | None, day: datetime.date, now: datetime.datetime) -> bool:
+    """The committed snapshot for `day` holds funds whose issuers had not rolled yet."""
+    if not status or status.get('snapshot') != day.isoformat():
+        return False
+    attempts = status.get('attempts') or []
+    if len(attempts) >= MAX_ATTEMPTS:
+        return False
+    if attempts:
+        try:
+            last = datetime.datetime.fromisoformat(attempts[-1])
+        except ValueError:
+            return False
+        if now - last < RETRY_SPACING:
+            return False
+    cutoff = day - FROZEN_AFTER
+    for src in (status.get('stale') or {}).values():
+        try:
+            if datetime.date.fromisoformat(str(src)[:10]) >= cutoff:
+                return True
+        except ValueError:
+            continue
+    return False
+
+
+def should_scrape(event: str, history: Path, today: datetime.date, rolled: bool = True,
+                  retry: bool = False) -> bool:
+    """`rolled` is False only inside the swap window (see in_swap); `retry` is
+    needs_retry() for the committed snapshot."""
     if event != 'schedule':
         return True
     if not rolled:
         return False
     snapshot = history / f'holdings_{today.isoformat()}.csv'
-    return not snapshot.is_file() or snapshot.stat().st_size == 0
+    return not snapshot.is_file() or snapshot.stat().st_size == 0 or retry
 
 
 if __name__ == '__main__':
     now = datetime.datetime.now(datetime.timezone.utc)
     day = snapshot_day(now)
     swapping = in_swap(now)
+    status = read_status()
+    retry = needs_retry(status, day, now)
     run = should_scrape(os.environ.get('EVENT_NAME', 'schedule'),
-                        Path('etf-dashboard/public/data/history'), day, not swapping)
-    if run:
+                        Path('etf-dashboard/public/data/history'), day, not swapping, retry)
+    if run and retry:
+        late = ', '.join(sorted((status or {}).get('stale') or {}))
+        reason = f're-scrape: issuer files not rolled at the last attempt ({late})'
+    elif run:
         reason = 'scrape needed'
     elif swapping:
         reason = f'issuers mid-swap ({SWAP_START:%H:%M}-{ROLLOVER:%H:%M} New York); skip'

@@ -133,3 +133,33 @@ def test_committed_session_is_not_scraped_twice_overnight(tmp_path):
     (tmp_path / 'holdings_2026-11-24.csv').write_text('ETF Ticker,Ticker\nARKK,TER\n')
     late = dt.datetime(2026, 11, 25, 5, 41, tzinfo=dt.timezone.utc)
     assert not should_scrape('schedule', tmp_path, snapshot_day(late), not in_swap(late))
+
+
+def _status(attempts, stale, day='2026-12-03'):
+    return {'snapshot': day, 'attempts': attempts, 'stale': stale}
+
+
+def test_late_issuers_trigger_a_spaced_retry(tmp_path):
+    from scripts.scrape_schedule import needs_retry
+    day = dt.date(2026, 12, 3)
+    first = '2026-12-04T00:55:00+00:00'  # 19:55 New York
+    st = _status([first], {'ULTY': '2026-12-03'})
+    assert not needs_retry(st, day, dt.datetime(2026, 12, 4, 1, 30, tzinfo=dt.timezone.utc))
+    assert needs_retry(st, day, dt.datetime(2026, 12, 4, 1, 55, tzinfo=dt.timezone.utc))
+    (tmp_path / 'holdings_2026-12-03.csv').write_text('ETF Ticker\nULTY\n')
+    assert should_scrape('schedule', tmp_path, day, retry=True)
+    assert not should_scrape('schedule', tmp_path, day, rolled=False, retry=True)
+
+
+def test_retry_stops_at_cap_when_clean_or_for_frozen_funds():
+    from scripts.scrape_schedule import MAX_ATTEMPTS, needs_retry
+    day = dt.date(2026, 12, 3)
+    later = dt.datetime(2026, 12, 4, 12, tzinfo=dt.timezone.utc)
+    old = '2026-12-04T00:55:00+00:00'
+    assert not needs_retry(_status([old] * MAX_ATTEMPTS, {'ULTY': '2026-12-03'}), day, later)
+    assert not needs_retry(_status([old], {}), day, later)
+    # EGGQ has served the same file since 11-12: a broken page, not a late one.
+    assert not needs_retry(_status([old], {'EGGQ': '2026-11-12'}), day, later)
+    # Status for another session never triggers.
+    assert not needs_retry(_status([old], {'ULTY': '2026-12-02'}, day='2026-12-02'), day, later)
+    assert not needs_retry(None, day, later)
