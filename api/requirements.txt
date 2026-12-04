@@ -4,3 +4,7 @@ uvicorn[standard]>=0.34.0
 bcrypt>=4.0.0
 slowapi>=0.1.9
 structlog>=24.0.0
+# opentelemetry-api 1.46.0 (2026-12-04) breaks FastAPI 0.165's built-in request
+# telemetry: every request raises "get_logger() takes 1 positional argument"
+# (whole API + CI red). Lift once a FastAPI release supports 1.46.
+opentelemetry-api<1.46
