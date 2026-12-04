@@ -2,7 +2,7 @@
   "fund": "ULTY",
   "groupBy": "sector",
   "blurb": "ULTY actively rotates a high-IV large-cap basket by IV/momentum \u2014 this tracks its sector tilt and which names rotate in and out over time.",
-  "asOf": "2026-12-02",
+  "asOf": "2026-12-03",
   "holdings": 29,
   "dates": [
     "2026-09-18",
@@ -16,7 +16,7 @@
     "2026-11-13",
     "2026-11-20",
     "2026-11-27",
-    "2026-12-02"
+    "2026-12-03"
   ],
   "themes": [
     "Technology",
@@ -185,7 +185,7 @@
       }
     },
     {
-      "date": "2026-12-02",
+      "date": "2026-12-03",
       "weights": {
         "Communications": 4.987686338886571,
         "Technology": 39.758040433844734,
