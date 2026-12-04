@@ -1179,7 +1179,8 @@ def change_direction(kind: str, active: float, prev_shares: float = 0.0,
     count rose is never 'selling', one whose count fell is never 'buying'. NEW
     is buying and REMOVED is selling. Only when no share count is usable does
     the active figure decide. Significance, conviction, ranking, streaks and
-    divergences still key off `activeWeightDelta` — this field only labels.
+    divergences still key off `activeWeightDelta`; streaks additionally
+    require the share count to agree (see _compute_streaks).
     """
     if kind == 'NEW':
         return 'buying'
@@ -1978,6 +1979,11 @@ def _compute_streaks(max_days: int = 10) -> dict[tuple[str, str], int]:
     streaks per (fund, ticker). Positive = accumulating, negative = reducing.
     Only streaks of magnitude >= 2 are returned.
 
+    A day counts only when the share count moved the same way as the active
+    weight (funds that report no usable count fall back to the weight alone):
+    an unchanged count is drift, and a count moving against the active sign is
+    a creation or redemption basket, not a call.
+
     Mirrors getStreaks() from holdings.ts (review #10).
 
     Each day's step is an `activeWeightDelta`, not a raw weight change. On raw
@@ -2009,7 +2015,9 @@ def _compute_streaks(max_days: int = 10) -> dict[tuple[str, str], int]:
     streaks: dict[tuple[str, str], int] = {}
     newest = snapshots[0]
     for key, curr in newest.items():
-        if curr['option_type']:
+        # Cash sleeves, money-market funds, CUSIPs and swap legs roll every day
+        # and won every streak on the board (FDRX's TRS leg, 8 days, 2026-12-03).
+        if curr['option_type'] or _is_junk_ticker(key[1]):
             continue
         streak = 0
         for i in range(1, len(snapshots)):
@@ -2020,8 +2028,21 @@ def _compute_streaks(max_days: int = 10) -> dict[tuple[str, str], int]:
                 if streak == 0:
                     streak = 1
                 break
-            raw_delta = snapshots[i - 1].get(key, {}).get('weight', 0.0) - prev['weight']
+            curr_i = snapshots[i - 1].get(key, {})
+            raw_delta = curr_i.get('weight', 0.0) - prev['weight']
             day_delta = (pair_active[i] or {}).get(key, raw_delta)
+            # The share count is what the fund did (see change_direction). A day
+            # whose count did not move is drift, not a trade, and one whose count
+            # moved against the active sign is a pro-rata creation/redemption
+            # the manager under- or over-filled: either ends the streak. CQTM
+            # 2026-12-03 added ~28% to every holding (RGTI +64,386 shares) and
+            # the briefing called it a 6-day RGTI selling streak.
+            traded = _shares_traded(
+                prev.get('shares', 0.0), curr_i.get('shares', 0.0),
+                _split_factor(prev.get('shares', 0.0), curr_i.get('shares', 0.0),
+                              prev.get('price', 0.0), curr_i.get('price', 0.0)))
+            if traded is not None and (traded == 0 or (traded > 0) != (day_delta > 0)):
+                break
             if day_delta > 0.001:
                 if streak >= 0:
                     streak += 1
