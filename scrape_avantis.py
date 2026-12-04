@@ -72,9 +72,9 @@ FUNDS = [
     # uploads linked from each fund page, e.g.
     # uploads/2026/09/TidalFG_Holdings_EGGQ-10.csv. `page` makes
     # get_holdings_csv discover the current link each run; `url` is the fallback.
-    {'ticker': 'EGGQ', 'type': 'csv', 'page': 'https://nestyield.com/eggq/', 'url': 'https://nestyield.com/wp-content/uploads/data/TidalFG_Holdings_EGGQ.csv'},
-    {'ticker': 'EGGY', 'type': 'csv', 'page': 'https://nestyield.com/eggy/', 'url': 'https://nestyield.com/wp-content/uploads/data/TidalFG_Holdings_EGGY.csv'},
-    {'ticker': 'EGGS', 'type': 'csv', 'page': 'https://nestyield.com/eggs/', 'url': 'https://nestyield.com/wp-content/uploads/data/TidalFG_Holdings_EGGS.csv'},
+    {'ticker': 'EGGQ', 'type': 'csv', 'page': 'https://nestyield.com/fund-eggq.html', 'url': 'https://nestyield.com/m9k.87d.mytemp.website/Tidaldata/TidalFG_Holdings_EGGQ.csv'},
+    {'ticker': 'EGGY', 'type': 'csv', 'page': 'https://nestyield.com/fund-eggy.html', 'url': 'https://nestyield.com/m9k.87d.mytemp.website/Tidaldata/TidalFG_Holdings_EGGY.csv'},
+    {'ticker': 'EGGS', 'type': 'csv', 'page': 'https://nestyield.com/fund-eggs.html', 'url': 'https://nestyield.com/m9k.87d.mytemp.website/Tidaldata/TidalFG_Holdings_EGGS.csv'},
     {'ticker': 'ULTY', 'type': 'csv', 'url': 'https://yieldmaxetfs.com/wp-content/uploads/funds/ULTY/TidalFG_Holdings_ULTY.csv'},
     {'ticker': 'SLTY', 'type': 'csv', 'url': 'https://yieldmaxetfs.com/wp-content/uploads/funds/SLTY/TidalFG_Holdings_SLTY.csv'},
     {'ticker': 'CHPY', 'type': 'csv', 'url': 'https://yieldmaxetfs.com/wp-content/uploads/funds/CHPY/TidalFG_Holdings_CHPY.csv'},
@@ -549,10 +549,11 @@ def get_holdings_avantis(fund_config):
     return pd.DataFrame(holdings_list)
 
 # ─── Source-file discovery & validation ─────────────────────────────
+_HREF_LINK_RE = r'href=["\']([^"\'<>]*TidalFG_Holdings_{ticker}\.csv)["\']'
 _UPLOAD_LINK_RE = r'https?://[^"\'\s<>]*/wp-content/uploads/(\d{{4}})/(\d{{2}})/TidalFG_Holdings_{ticker}(?:-(\d+))?\.csv'
 
 
-def discover_upload_csv(page_html: str, ticker: str) -> str | None:
+def discover_upload_csv(page_html: str, ticker: str, page_url: str | None = None) -> str | None:
     """Newest `…/uploads/YYYY/MM/TidalFG_Holdings_{ticker}[-N].csv` linked from a
     fund page. Ordered by (year, month, version suffix) so a re-upload that
     WordPress renamed `-11` beats `-10`. None when the page links none."""
@@ -562,7 +563,17 @@ def discover_upload_csv(page_html: str, ticker: str) -> str | None:
         key = (int(m.group(1)), int(m.group(2)), int(m.group(3) or 0))
         if best is None or key > best[0]:
             best = (key, m.group(0))
-    return best[1] if best else None
+    if best:
+        return best[1]
+    # 2026-11 redesign: static pages link the file by a RELATIVE href with no
+    # scheme ("m9k.87d.mytemp.website/Tidaldata/TidalFG_Holdings_EGGQ.csv"),
+    # which a browser resolves against the page URL. The old WordPress paths
+    # 404, so EGGQ/EGGS/EGGY were carried forward from 2026-11-12 onwards.
+    if page_url:
+        href = re.search(_HREF_LINK_RE.format(ticker=re.escape(ticker)), page_html or '', re.IGNORECASE)
+        if href:
+            return urllib.parse.urljoin(page_url, href.group(1))
+    return None
 
 
 class NotACsvError(ValueError):
@@ -612,7 +623,7 @@ def get_holdings_csv(fund_config):
         try:
             page = _http_get(fund_config['page'], headers=headers)
             page.raise_for_status()
-            found = discover_upload_csv(page.text, fund_ticker)
+            found = discover_upload_csv(page.text, fund_ticker, fund_config['page'])
             if found:
                 url = found
             else:

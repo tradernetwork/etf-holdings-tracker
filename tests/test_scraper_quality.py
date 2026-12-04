@@ -52,7 +52,7 @@ def test_nestyield_funds_are_configured_for_discovery():
     nest = {f['ticker']: f for f in s.FUNDS if f['ticker'] in ('EGGQ', 'EGGY', 'EGGS')}
     assert set(nest) == {'EGGQ', 'EGGY', 'EGGS'}
     for t, f in nest.items():
-        assert f['page'] == f'https://nestyield.com/{t.lower()}/'
+        assert f['page'] == f'https://nestyield.com/fund-{t.lower()}.html'
         assert f['url']  # fallback kept
 
 
@@ -300,3 +300,14 @@ def test_scrape_status_counts_attempts_per_snapshot(tmp_path):
     s.write_scrape_status('2026-12-04', {'EGGQ': '2026-11-12'}, path=str(path))
     st = json.loads(path.read_text())
     assert len(st['attempts']) == 1 and st['stale'] == {'EGGQ': '2026-11-12'}
+
+
+def test_discovers_relative_href_after_the_2026_11_redesign():
+    page = ('<a aria-label="EGGQ Daily Holdings, CSV" '
+            'href="m9k.87d.mytemp.website/Tidaldata/TidalFG_Holdings_EGGQ.csv" download>CSV</a>'
+            '<a href="m9k.87d.mytemp.website/Tidaldata/TidalFG_DailyNAV_EGGQ.csv">nav</a>')
+    assert s.discover_upload_csv(page, 'EGGQ', 'https://nestyield.com/fund-eggq.html') == \
+        'https://nestyield.com/m9k.87d.mytemp.website/Tidaldata/TidalFG_Holdings_EGGQ.csv'
+    assert s.discover_upload_csv(page, 'EGGY', 'https://nestyield.com/fund-eggy.html') is None
+    # A dated WordPress upload still wins when a page links one.
+    assert s.discover_upload_csv(NESTYIELD_PAGE + page, 'EGGQ', 'https://nestyield.com/x').endswith('EGGQ-10.csv')
