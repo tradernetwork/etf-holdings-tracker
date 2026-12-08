@@ -183,13 +183,19 @@ def check_code_drift(commit: str | None) -> bool:
         req.add_header("Authorization", f"Bearer {token}")
     try:
         with urllib.request.urlopen(req, timeout=20) as resp:
-            behind = json.load(resp).get("behind_by")
+            # compare/BASE...MAIN returns ahead_by = commits main has that BASE
+            # does not, which is exactly "how far behind is the deployed build".
+            # behind_by is the mirror (commits BASE has that main lacks) and is
+            # always 0 for a deployed ancestor, so reading it made STALE CODE
+            # unreachable: on 2026-12-08 the box sat on dad4b53 with the canary
+            # fix unmerged and the check still printed "0 commit(s) behind".
+            behind = json.load(resp).get("ahead_by")
     except Exception as e:
         print(f"::warning::Could not compare deployed commit against main: {e}")
         return False
 
     if behind is None:
-        print("::warning::GitHub compare returned no behind_by; skipping drift check.")
+        print("::warning::GitHub compare returned no ahead_by; skipping drift check.")
         return False
 
     print(f"Deployed commit {commit[:8]} is {behind} commit(s) behind main.")
