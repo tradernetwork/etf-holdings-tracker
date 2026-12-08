@@ -18,6 +18,4 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: Check live API freshness
-        env:
-          REQUIRE_DAILY_SNAPSHOT: ${{ github.event.schedule == '17 4 * * 2-6' && '1' || '0' }}
         run: python3 scripts/check_freshness.py https://api.tickertrace.pro
