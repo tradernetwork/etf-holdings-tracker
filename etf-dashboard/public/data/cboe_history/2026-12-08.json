@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-08T03:39:45.090388+00:00",
+  "isInitial": false,
+  "totals": {
+    "allOptionable": 5400,
+    "weeklyEtfs": 110,
+    "weeklyEquities": 579
+  },
+  "diff": {
+    "optionable": {
+      "new": {
+        "IP": "INTERNATIONAL PAPER CO COM"
+      },
+      "removed": {
+        "COZX": "Tradr 2X Long CORZ Daily ETF",
+        "CRDU": "Tradr 2X Long CRDO Daily ETF",
+        "CSEX": "Tradr 2X Long CLS Daily ETF",
+        "CWVX": "Tradr 2X Long CRWV Daily ETF",
+        "E": "ENI SPA SPONSORED ADR",
+        "JOBX": "Tradr 2X Long JOBY Daily ETF",
+        "LABX": "Tradr 2X Long ALAB Daily ETF",
+        "LEUX": "Tradr 2X Long LEU Daily ETF",
+        "ONX": "Tradr 2X Long ON Daily ETF",
+        "RC": "READY CAPITAL CORP COM",
+        "RGTU": "Tradr 2X Long RGTI Daily ETF",
+        "SNXX": "Tradr 2X Long SNDK Daily ETF"
+      }
+    },
+    "weeklyEtfs": {
+      "new": {},
+      "removed": {}
+    },
+    "weeklyEquities": {
+      "new": {},
+      "removed": {}
+    }
+  },
+  "hasChanges": true
+}

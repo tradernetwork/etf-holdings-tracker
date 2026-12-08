@@ -2,10 +2,9 @@
   "fund": "ULTY",
   "groupBy": "sector",
   "blurb": "ULTY actively rotates a high-IV large-cap basket by IV/momentum \u2014 this tracks its sector tilt and which names rotate in and out over time.",
-  "asOf": "2026-12-04",
+  "asOf": "2026-12-07",
   "holdings": 29,
   "dates": [
-    "2026-09-18",
     "2026-09-25",
     "2026-10-02",
     "2026-10-10",
@@ -16,7 +15,8 @@
     "2026-11-13",
     "2026-11-20",
     "2026-11-27",
-    "2026-12-04"
+    "2026-12-04",
+    "2026-12-07"
   ],
   "themes": [
     "Technology",
@@ -30,20 +30,6 @@
     "Crypto"
   ],
   "timeline": [
-    {
-      "date": "2026-09-18",
-      "weights": {
-        "Financials": 3.7467682909221187,
-        "Healthcare": 3.509089845825961,
-        "Materials": 8.6803299091292,
-        "Technology": 41.364909539246526,
-        "Industrials": 10.071664901818536,
-        "Consumer": 5.123571732554287,
-        "Communications": 7.231820402305674,
-        "Uncategorized": 14.331668010049196,
-        "Crypto": 4.027962329643604
-      }
-    },
     {
       "date": "2026-09-25",
       "weights": {
@@ -186,6 +172,20 @@
     },
     {
       "date": "2026-12-04",
+      "weights": {
+        "Technology": 38.772607469693995,
+        "Industrials": 8.008526677738915,
+        "Financials": 3.449481805366037,
+        "Materials": 6.13571940529272,
+        "Consumer": 7.908356390888908,
+        "Uncategorized": 24.850703499400925,
+        "Crypto": 1.8153074267420313,
+        "Communications": 4.969399659481581,
+        "Healthcare": 3.142002016294448
+      }
+    },
+    {
+      "date": "2026-12-07",
       "weights": {
         "Technology": 38.772607469693995,
         "Industrials": 8.008526677738915,

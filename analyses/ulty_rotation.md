@@ -1,6 +1,6 @@
 # ULTY — Sector Rotation & Roster Churn
 
-_Auto-generated from daily holdings. As of **2026-12-04** · 29 holdings · last 12 weekly samples._
+_Auto-generated from daily holdings. As of **2026-12-07** · 29 holdings · last 12 weekly samples._
 
 > ⚠️ **Uncategorized tickers** (add to the map in the tracker): ANT, BABA, FIGR, META, MPC, SPCX, TTWO
 
@@ -20,17 +20,17 @@ _Auto-generated from daily holdings. As of **2026-12-04** · 29 holdings · last
 
 ## Sector-weight drift (weekly)
 
-| Sector | 09-18 | 09-25 | 10-02 | 10-10 | 10-16 | 10-23 | 10-30 | 11-06 | 11-13 | 11-20 | 11-27 | 12-04 |
+| Sector | 09-25 | 10-02 | 10-10 | 10-16 | 10-23 | 10-30 | 11-06 | 11-13 | 11-20 | 11-27 | 12-04 | 12-07 |
 |------|----:|----:|----:|----:|----:|----:|----:|----:|----:|----:|----:|----:|
-| Technology | 41 | 44 | 44 | 45 | 42 | 38 | 40 | 34 | 38 | 37 | 36 | 39 |
-| Uncategorized | 14 | 14 | 14 | 14 | 15 | 18 | 20 | 21 | 21 | 22 | 25 | 25 |
-| Industrials | 10 | 10 | 11 | 10 | 10 | 9 | 7 | 6 | 7 | 7 | 7 | 8 |
-| Consumer | 5 | 4 | 4 | 4 | 4 | 4 | 7 | 7 | 7 | 7 | 8 | 8 |
-| Materials | 9 | 8 | 8 | 9 | 9 | 9 | 9 | 10 | 9 | 9 | 9 | 6 |
-| Communications | 7 | 7 | 7 | 8 | 8 | 8 | 7 | 7 | 7 | 7 | 6 | 5 |
-| Financials | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 3 | 3 | 3 |
-| Healthcare | 4 | 3 | 3 | 3 | 3 | 3 | 3 | 2 | 3 | 3 | 3 | 3 |
-| Crypto | 4 | 4 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 2 |
+| Technology | 44 | 44 | 45 | 42 | 38 | 40 | 34 | 38 | 37 | 36 | 39 | 39 |
+| Uncategorized | 14 | 14 | 14 | 15 | 18 | 20 | 21 | 21 | 22 | 25 | 25 | 25 |
+| Industrials | 10 | 11 | 10 | 10 | 9 | 7 | 6 | 7 | 7 | 7 | 8 | 8 |
+| Consumer | 4 | 4 | 4 | 4 | 4 | 7 | 7 | 7 | 7 | 8 | 8 | 8 |
+| Materials | 8 | 8 | 9 | 9 | 9 | 9 | 10 | 9 | 9 | 9 | 6 | 6 |
+| Communications | 7 | 7 | 8 | 8 | 8 | 7 | 7 | 7 | 7 | 6 | 5 | 5 |
+| Financials | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 3 | 3 | 3 | 3 |
+| Healthcare | 3 | 3 | 3 | 3 | 3 | 3 | 2 | 3 | 3 | 3 | 3 | 3 |
+| Crypto | 4 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 |
 
 ## Roster churn (latest week vs prior sample)
 
