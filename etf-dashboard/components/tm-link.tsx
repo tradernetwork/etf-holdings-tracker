@@ -1,7 +1,7 @@
 'use client';
 
-import type { AnchorHTMLAttributes, ReactNode } from 'react';
-import { TM_URL, tmHref, type TmTickerPage } from '@/lib/tm';
+import type { AnchorHTMLAttributes, ReactNode, SyntheticEvent } from 'react';
+import { TM_CLEAN_URL, TM_URL, tmCleanHref, tmHref, type TmTickerPage } from '@/lib/tm';
 
 declare global {
     interface Window { gtag?: (...args: unknown[]) => void }
@@ -16,17 +16,30 @@ type Props = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href' | 'target' | '
     children: ReactNode;
 };
 
-/** Every outbound TraderMatrix link goes through this: keeps ?ref=MPHINANCE,
- *  sets target/rel, and fires a GA4 outbound_click with the placement id. */
-export function TMLink({ placement, ticker, page, children, onClick, ...rest }: Props) {
+/** Every outbound TraderMatrix link goes through this. The rendered href is
+ *  the clean URL (no ?ref=), so Google indexes one TraderMatrix URL instead of
+ *  every page of this site pointing at a ?ref= variant. The ref code is put on
+ *  the moment a person activates the link (pointer down covers left, middle and
+ *  long-press; click covers keyboard; contextmenu covers "open in new tab"), so
+ *  ?ref=MPHINANCE still reaches TraderMatrix on every real visit (funnel-guard).
+ *  Also sets target/rel and fires a GA4 outbound_click with the placement id. */
+export function TMLink({ placement, ticker, page, children, onClick, onPointerDown, onContextMenu, ...rest }: Props) {
+    const cleanHref = ticker ? tmCleanHref(ticker, page) : TM_CLEAN_URL;
+    const refHref = ticker ? tmHref(ticker, page) : TM_URL;
+    const arm = (e: SyntheticEvent<HTMLAnchorElement>) => {
+        if (e.currentTarget.href !== refHref) e.currentTarget.href = refHref;
+    };
     return (
         <a
             {...rest}
-            href={ticker ? tmHref(ticker, page) : TM_URL}
+            href={cleanHref}
             target="_blank"
             rel="noopener noreferrer"
             data-placement={placement}
+            onPointerDown={(e) => { arm(e); onPointerDown?.(e); }}
+            onContextMenu={(e) => { arm(e); onContextMenu?.(e); }}
             onClick={(e) => {
+                arm(e);
                 window.gtag?.('event', 'outbound_click', { placement, ticker, page: page ?? 'live-flow', destination: 'tradermatrix' });
                 onClick?.(e);
             }}
