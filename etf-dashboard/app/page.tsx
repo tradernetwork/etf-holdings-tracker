@@ -413,6 +413,12 @@ export default async function LandingPage() {
 
         <div className="max-w-2xl mx-auto space-y-4">
           <ChangelogEntry
+            date="December 9, 2026"
+            tag="bugfix"
+            title="The app said DRAM was trimming Micron while it was buying it"
+            desc="On the app's fund page, the Changes tab sorted moves into Increased and Trimmed by active weight, the number we use to rank how big a move is. DRAM took in a pile of new money this week and bought more of everything, just a bit less than the new money would have bought on its own. Active weight read that as negative, so MU, Samsung, SK Hynix and four others all landed under Trimmed while the share counts right next to them went up. The website already sorted these by share count; the app didn't get the memo. Now it does: if the share count rose, it's an add. The pp number stays, because the size of a move is still worth ranking, but it no longer turns red on a buy. Follow alerts got the same fix."
+          />
+          <ChangelogEntry
             date="December 3, 2026"
             tag="feature"
             title="Search engines finally get a map of the site"

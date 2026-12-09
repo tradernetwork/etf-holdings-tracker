@@ -332,6 +332,9 @@ export interface FollowMove {
 function verbFor(c: Moved): FollowMove["verb"] {
   if (c.type === "NEW") return "opened";
   if (c.type === "REMOVED") return "closed";
+  // Share-count direction, not the active-weight sign: a buy smaller than the fund's inflow is still "added".
+  if (c.direction === "buying") return "added";
+  if (c.direction === "selling") return "trimmed";
   return c.activeWeightDelta > 0 ? "added" : "trimmed";
 }
 
