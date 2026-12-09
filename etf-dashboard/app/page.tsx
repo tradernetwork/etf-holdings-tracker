@@ -414,6 +414,12 @@ export default async function LandingPage() {
         <div className="max-w-2xl mx-auto space-y-4">
           <ChangelogEntry
             date="December 9, 2026"
+            tag="polish"
+            title="Our TraderMatrix links stopped flooding Google with referral URLs"
+            desc="Every page here links to TraderMatrix, and every one of those links carried our referral code, so Google counted tens of thousands of links to a ?ref= address instead of to TraderMatrix itself. Turns out the referral thing we love was quietly diluting our sister site's search ranking. Links now point at the clean address, and the referral code goes on the moment you actually click, so nothing about attribution changed. We also noticed the whole site was being served twice, once here and once on an old vercel.app address, so that one now forwards here permanently. One copy of the site, one clean link, and hopefully a better shot at the top of Google for the stuff TraderMatrix does."
+          />
+          <ChangelogEntry
+            date="December 9, 2026"
             tag="feature"
             title="Every stock page now tells you how to trade it with leverage"
             desc="I had a side list mapping 2x and 3x funds to what they track, one long and one inverse pick per name, and it lived in its own repo where nobody saw it. It's in TickerTrace now. Stock pages on the site and in the app get a Trade it levered card: MU shows MUU +2x and MUZ -2x, with the other funds on MU underneath. The pick is whichever fund actually trades the most dollars a day, because a 2x fund with no volume is a spread tax. It works for sector ETFs too, so SMH finds SOXL and SOXS, and if you look up a leveraged fund it tells you what it tracks. The whole list of 315 underlyings is at /leveraged, there's an API endpoint and an MCP tool, and the volume re-prices every night with the holdings scrape. New fund launches still get added by hand."

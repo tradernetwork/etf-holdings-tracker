@@ -30,6 +30,21 @@ const nextConfig: NextConfig = {
     "/*": olderHistoryFiles(),
   },
 
+  // ticker-trace.vercel.app served every page a second time, so Google saw
+  // two copies of the site (and two sets of outbound links). Send the
+  // production vercel.app alias to the real domain. Exact host only: preview
+  // deployments (other *.vercel.app hosts) are not touched.
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "ticker-trace.vercel.app" }],
+        destination: "https://tickertrace.pro/:path*",
+        permanent: true,
+      },
+    ];
+  },
+
   // Proxy /api/v1/* on tickertrace.pro through to the FastAPI server on
   // Vultr. Lets us advertise a single domain in docs and marketing.
   //
