@@ -10,6 +10,7 @@ import { ShareButtons } from '@/components/share-buttons';
 import { WatchButton } from '@/components/watch-star';
 import { TMMark } from '@/components/tm-mark';
 import { TMLink } from '@/components/tm-link';
+import { LeveragedCard } from '@/components/leveraged-card';
 import { ArrowLeft, ArrowUpRight, ArrowDownRight, Flame, Share2, Lock } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -98,8 +99,9 @@ export default async function StockPage({ params }: { params: Promise<{ ticker: 
     const { ticker: raw } = await params;
     const ticker = decodeURIComponent(raw).toUpperCase();
 
-    const [detail] = await Promise.all([
+    const [detail, lev] = await Promise.all([
         api.stock(ticker),
+        api.leveraged(ticker),
     ]);
     if (!detail) notFound();
 
@@ -371,6 +373,8 @@ export default async function StockPage({ params }: { params: Promise<{ ticker: 
                     })()}
                 </div>
             )}
+
+            <LeveragedCard data={lev} ticker={ticker} />
 
             {/* ── Live options flow panel (stock_flow_panel) ── */}
             <div

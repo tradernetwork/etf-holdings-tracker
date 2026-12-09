@@ -14,6 +14,7 @@ const STATIC_PAGES: { path: string; priority: number }[] = [
     { path: '/holdings', priority: 0.7 },
     { path: '/changes', priority: 0.7 },
     { path: '/income', priority: 0.7 },
+    { path: '/leveraged', priority: 0.6 },
     { path: '/options-listings', priority: 0.6 },
     { path: '/layering', priority: 0.6 },
     { path: '/effectiveness', priority: 0.6 },
