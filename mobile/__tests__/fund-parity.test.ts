@@ -2,7 +2,7 @@ import { describeTrade, activitySummary, dayStatus, formatDay, legChange, legNam
 import { currentBars, groupColor, hexAlpha, maxCell, rotationTitle, sortedGroups } from "../lib/rotation";
 import { freshnessLabel } from "../lib/format";
 import { gradeTone, metricCards, peerComparison, scoreTone, weightLines, effectivenessFacts } from "../lib/effectiveness";
-import { deltaOf, splitPeriod } from "../lib/fundChanges";
+import { deltaOf, directionOf, splitPeriod } from "../lib/fundChanges";
 import { fundExtras, type Effectiveness, type IncomeFundResponse, type OptionActivityDay, type RotationData } from "../lib/fundExtras";
 import {
   coverageClass, incomeNotices, noCoverageMessage, deriveRows, expiryLadder, filterRows, legMeta, NO_FILTERS, openedDates, openedLabel, optionOnlyPositions, qtyNote, sectorsOf, sortRows, topSector, liveLegCount, filtersActive,
@@ -191,6 +191,17 @@ describe("period changes (website ActiveEquityBody)", () => {
     expect(s.increased).toHaveLength(1);
     expect(s.entrances).toHaveLength(1);
     expect(deltaOf(ch({ activeWeightDelta: null, weightDelta: 0.2 }))).toBe(0.2);
+  });
+  it("buckets by share-count direction, not the active-weight sign (DRAM: bought MU into a bigger inflow)", () => {
+    // Shares rose, active weight fell: the fund bought less than its pro-rata inflow. That is an add, not a trim.
+    const mu = ch({ ticker: "MU", activeWeightDelta: -0.12, direction: "buying", previousShares: 4825155, currentShares: 4837839, sharesDelta: 12684 });
+    const sold = ch({ ticker: "X", activeWeightDelta: 0.05, direction: "selling", sharesDelta: -100 });
+    const drift = ch({ ticker: "D", activeWeightDelta: 0.03, direction: "unchanged", sharesDelta: 0 });
+    const s = splitPeriod([mu, sold, drift]);
+    expect(s.increased.map((c) => c.ticker)).toEqual(["MU"]);
+    expect(s.trimmed.map((c) => c.ticker)).toEqual(["X"]);
+    expect(directionOf(drift)).toBe("unchanged");
+    expect(directionOf(ch({ activeWeightDelta: -0.2 }))).toBe("selling"); // old payload: no direction field
   });
 });
 
