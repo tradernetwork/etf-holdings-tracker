@@ -44,6 +44,7 @@ from starlette.middleware.gzip import GZipMiddleware
 from . import data, usage
 from . import income
 from . import structures
+from . import leveraged
 from . import trades
 from . import auth
 from . import visits
@@ -256,11 +257,11 @@ class _GZipSkipMCP(GZipMiddleware):
 _CACHEABLE_EXACT = frozenset({
     "/api/v1/signals", "/api/v1/changes", "/api/v1/funds", "/api/v1/sectors",
     "/api/v1/divergences", "/api/v1/stats", "/api/v1/fund-effectiveness",
-    "/api/v1/trades",
+    "/api/v1/trades", "/api/v1/leveraged",
 })
 _CACHEABLE_PREFIXES = (
     "/api/v1/fund/", "/api/v1/ticker/", "/api/v1/options/",
-    "/api/v1/fund-effectiveness/",
+    "/api/v1/fund-effectiveness/", "/api/v1/leveraged/",
 )
 _CACHE_CONTROL = "public, max-age=300"
 
@@ -817,6 +818,32 @@ def option_structures(request: Request, underlying: str):
     if result is None:
         raise HTTPException(status_code=404,
                             detail=f"No tracked fund holds options on {underlying.upper()}")
+    return result
+
+
+@app.get("/api/v1/leveraged", tags=["public"])
+@limiter.limit("60/minute")
+def leveraged_list(request: Request, group: Optional[str] = Query(None, description="index, sector, single-stock, crypto, commodity, country, bond, currency or volatility")):
+    """Leveraged and inverse ETFs, one long and one short pick per underlying.
+
+    The pick is the fund with the highest 20-session average daily dollar
+    volume, re-priced nightly (`asOf` is the last bar date). Leverage 1.5x or
+    more either way. Under `thinBelowUsd` a day, spreads get wide.
+    """
+    return leveraged.list_leveraged(group)
+
+
+@app.get("/api/v1/leveraged/{ticker}", tags=["public"])
+@limiter.limit("60/minute")
+def leveraged_for(request: Request, ticker: str):
+    """Leveraged/inverse ETFs on one underlying: the long and short pick plus every
+    other fund on it. Accepts the underlying (MU, QQQ), a sector ETF alias (SMH,
+    XLE, GLD) or a leveraged fund itself (MUU returns what it tracks)."""
+    if not _TICKER_PATTERN.match(ticker):
+        raise HTTPException(status_code=400, detail="Invalid ticker format")
+    result = leveraged.get_leveraged(ticker)
+    if result is None:
+        raise HTTPException(status_code=404, detail=f"No leveraged or inverse ETF on {ticker.upper()}")
     return result
 
 

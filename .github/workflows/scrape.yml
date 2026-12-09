@@ -133,6 +133,14 @@ jobs:
         continue-on-error: true
         run: python3 scripts/rotation_tracker.py
 
+      # Re-price the leveraged/inverse ETF list (20-day dollar volume) and
+      # re-pick the most traded long/short fund per underlying. Non-fatal, same
+      # contract as the CBOE step: writes nothing on a bad Yahoo pull and exits
+      # 0. Writes etf-dashboard/public/data/leveraged/, picked up below.
+      - name: Refresh leveraged ETF list
+        continue-on-error: true
+        run: python3 scripts/refresh_leveraged.py
+
       - name: Commit and Push Changes
         run: |
           git config --global user.name "github-actions[bot]"

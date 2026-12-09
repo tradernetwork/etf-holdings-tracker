@@ -835,6 +835,46 @@ async function apiFetchResource<T>(path: string, opts: ApiOptions = {}): Promise
     }
 }
 
+// ─── Leveraged / inverse ETFs (re-priced nightly, see api/leveraged.py) ─────
+
+export interface ApiLeveragedFund {
+    symbol: string;
+    leverage: number | null;
+    avgDollarVolume20d: number | null;
+    name?: string | null;
+    issuer?: string | null;
+}
+
+export interface ApiLeveragedRow {
+    underlying: string;
+    group: string;
+    long: ApiLeveragedFund | null;
+    short: ApiLeveragedFund | null;
+    otherLongs: string[];
+    otherShorts: string[];
+}
+
+interface ApiLeveragedMeta {
+    asOf: string | null;
+    method: string | null;
+    source: string | null;
+    thinBelowUsd: number;
+}
+
+export interface ApiLeveragedList extends ApiLeveragedMeta {
+    groups: string[];
+    count: number;
+    underlyings: ApiLeveragedRow[];
+}
+
+export interface ApiLeveragedDetail extends ApiLeveragedMeta, ApiLeveragedRow {
+    query: string;
+    matchedVia: 'underlying' | 'alias' | 'fund';
+    isLeveragedFund: boolean;
+    allLongs: ApiLeveragedFund[];
+    allShorts: ApiLeveragedFund[];
+}
+
 // ─── Endpoint wrappers ──────────────────────────────────────────────────────
 
 export const api = {
@@ -940,6 +980,16 @@ export const api = {
             retries: 1,
             ...opts,
         }),
+
+    /** Leveraged/inverse ETFs on one underlying. Null when there are none (404) or on failure: optional card. */
+    leveraged: (ticker: string, opts?: ApiOptions) =>
+        apiFetch<ApiLeveragedDetail>(`/api/v1/leveraged/${encodeURIComponent(ticker)}`, {
+            revalidate: 3600, throwOnError: false, retries: 1, ...opts,
+        }),
+
+    /** The whole leveraged list, biggest dollar volume first. */
+    leveragedList: (opts?: ApiOptions) =>
+        apiFetch<ApiLeveragedList>("/api/v1/leveraged", { revalidate: 3600, ...opts }),
 
     changes: (
         params: {

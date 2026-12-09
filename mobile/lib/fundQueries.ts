@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { fundExtras, ROTATION_FUNDS, type ChangePeriod } from "./fundExtras";
+import { ApiError } from "./api";
 
 const STALE_MS = 5 * 60 * 1000;
 
@@ -22,4 +23,13 @@ export const useRotation = (fund: string, enabled: boolean) =>
     queryFn: ({ signal }) => fundExtras.rotation(fund, signal),
     staleTime: STALE_MS,
     enabled: enabled && ROTATION_FUNDS.has(fund.toUpperCase()),
+  });
+
+/** Leveraged ETFs on a ticker. A 404 means there are none: don't retry it. */
+export const useLeveraged = (ticker: string) =>
+  useQuery({
+    queryKey: ["leveraged", ticker],
+    queryFn: ({ signal }) => fundExtras.leveraged(ticker, signal),
+    staleTime: 60 * 60 * 1000,
+    retry: (n, e) => !(e instanceof ApiError && e.status === 404) && n < 1,
   });

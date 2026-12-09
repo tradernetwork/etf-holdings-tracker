@@ -414,6 +414,12 @@ export default async function LandingPage() {
         <div className="max-w-2xl mx-auto space-y-4">
           <ChangelogEntry
             date="December 9, 2026"
+            tag="feature"
+            title="Every stock page now tells you how to trade it with leverage"
+            desc="I had a side list mapping 2x and 3x funds to what they track, one long and one inverse pick per name, and it lived in its own repo where nobody saw it. It's in TickerTrace now. Stock pages on the site and in the app get a Trade it levered card: MU shows MUU +2x and MUZ -2x, with the other funds on MU underneath. The pick is whichever fund actually trades the most dollars a day, because a 2x fund with no volume is a spread tax. It works for sector ETFs too, so SMH finds SOXL and SOXS, and if you look up a leveraged fund it tells you what it tracks. The whole list of 315 underlyings is at /leveraged, there's an API endpoint and an MCP tool, and the volume re-prices every night with the holdings scrape. New fund launches still get added by hand."
+          />
+          <ChangelogEntry
+            date="December 9, 2026"
             tag="bugfix"
             title="The app said DRAM was trimming Micron while it was buying it"
             desc="On the app's fund page, the Changes tab sorted moves into Increased and Trimmed by active weight, the number we use to rank how big a move is. DRAM took in a pile of new money this week and bought more of everything, just a bit less than the new money would have bought on its own. Active weight read that as negative, so MU, Samsung, SK Hynix and four others all landed under Trimmed while the share counts right next to them went up. The website already sorted these by share count; the app didn't get the memo. Now it does: if the share count rose, it's an add. The pp number stays, because the size of a move is still worth ranking, but it no longer turns red on a buy. Follow alerts got the same fix."
