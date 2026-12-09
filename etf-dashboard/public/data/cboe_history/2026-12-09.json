@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-09T11:41:53.282323+00:00",
+  "isInitial": false,
+  "totals": {
+    "allOptionable": 5411,
+    "weeklyEtfs": 110,
+    "weeklyEquities": 579
+  },
+  "diff": {
+    "optionable": {
+      "new": {
+        "TRLN": "TREELINE BIOSCIENCES INC COM"
+      },
+      "removed": {
+        "LAB": "STANDARD BIOTOOLS INC COM",
+        "SNBRQ": "SLEEP NUMBER CORP COM"
+      }
+    },
+    "weeklyEtfs": {
+      "new": {},
+      "removed": {}
+    },
+    "weeklyEquities": {
+      "new": {},
+      "removed": {}
+    }
+  },
+  "hasChanges": true
+}
