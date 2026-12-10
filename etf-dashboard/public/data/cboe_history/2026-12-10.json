@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-10T05:09:30.594577+00:00",
+  "isInitial": false,
+  "totals": {
+    "allOptionable": 5411,
+    "weeklyEtfs": 110,
+    "weeklyEquities": 583
+  },
+  "diff": {
+    "optionable": {
+      "new": {
+        "AOMC": "AMERICAN OCEAN MINERALS CORP"
+      },
+      "removed": {
+        "OMEX": "ODYSSEY MARINE EXPL INC COM NEW"
+      }
+    },
+    "weeklyEtfs": {
+      "new": {},
+      "removed": {}
+    },
+    "weeklyEquities": {
+      "new": {
+        "APH": "AMPHENOL CORP CL A",
+        "MOD": "MODEXUS SOLUTIONS INC COM",
+        "MPWR": "MONOLITHIC PWR SYS INC COM",
+        "NOC": "NORTHROP GRUMMAN CORP COM"
+      },
+      "removed": {}
+    }
+  },
+  "hasChanges": true
+}
