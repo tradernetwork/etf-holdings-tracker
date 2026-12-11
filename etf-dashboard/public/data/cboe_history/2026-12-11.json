@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-11T07:15:01.807730+00:00",
+  "date": "2026-12-11T15:22:27.273508+00:00",
   "isInitial": false,
   "totals": {
     "allOptionable": 5406,
@@ -9,13 +9,7 @@
   "diff": {
     "optionable": {
       "new": {},
-      "removed": {
-        "HAIN": "HAIN CELESTIAL GROUP INC COM",
-        "INV": "INNVENTURE INC COM",
-        "OPTT": "OCEAN PWR TECHNOLOGIES INC COM NEW",
-        "REFR": "RESEARCH FRONTIERS INC COM",
-        "SURG": "SURGEPAYS INC COM NEW"
-      }
+      "removed": {}
     },
     "weeklyEtfs": {
       "new": {},
@@ -26,5 +20,5 @@
       "removed": {}
     }
   },
-  "hasChanges": true
+  "hasChanges": false
 }
