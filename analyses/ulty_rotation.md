@@ -1,6 +1,6 @@
 # ULTY — Sector Rotation & Roster Churn
 
-_Auto-generated from daily holdings. As of **2026-12-09** · 29 holdings · last 12 weekly samples._
+_Auto-generated from daily holdings. As of **2026-12-10** · 29 holdings · last 12 weekly samples._
 
 > ⚠️ **Uncategorized tickers** (add to the map in the tracker): ANT, BABA, FIGR, META, MPC, SPCX, TTWO
 
@@ -8,21 +8,21 @@ _Auto-generated from daily holdings. As of **2026-12-09** · 29 holdings · last
 
 | Sector | Weight |
 |------|-------:|
-| Technology | 38.8% |
+| Technology | 37.8% |
 | Uncategorized | 25.3% |
 | Consumer | 7.9% |
-| Industrials | 7.9% |
-| Materials | 6.3% |
+| Industrials | 7.6% |
+| Materials | 6.0% |
 | Communications | 4.9% |
-| Financials | 3.7% |
-| Healthcare | 2.9% |
-| Crypto | 2.0% |
+| Financials | 3.6% |
+| Healthcare | 2.8% |
+| Crypto | 1.9% |
 
 ## Sector-weight drift (weekly)
 
-| Sector | 09-25 | 10-02 | 10-10 | 10-16 | 10-23 | 10-30 | 11-06 | 11-13 | 11-20 | 11-27 | 12-04 | 12-09 |
+| Sector | 09-25 | 10-02 | 10-10 | 10-16 | 10-23 | 10-30 | 11-06 | 11-13 | 11-20 | 11-27 | 12-04 | 12-10 |
 |------|----:|----:|----:|----:|----:|----:|----:|----:|----:|----:|----:|----:|
-| Technology | 44 | 44 | 45 | 42 | 38 | 40 | 34 | 38 | 37 | 36 | 39 | 39 |
+| Technology | 44 | 44 | 45 | 42 | 38 | 40 | 34 | 38 | 37 | 36 | 39 | 38 |
 | Uncategorized | 14 | 14 | 14 | 15 | 18 | 20 | 21 | 21 | 22 | 25 | 25 | 25 |
 | Consumer | 4 | 4 | 4 | 4 | 4 | 7 | 7 | 7 | 7 | 8 | 8 | 8 |
 | Industrials | 10 | 11 | 10 | 10 | 9 | 7 | 6 | 7 | 7 | 7 | 8 | 8 |
