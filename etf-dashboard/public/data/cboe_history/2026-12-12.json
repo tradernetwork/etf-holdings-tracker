@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-12T07:10:47.379396+00:00",
+  "date": "2026-12-12T15:09:39.141773+00:00",
   "isInitial": false,
   "totals": {
     "allOptionable": 5402,
@@ -9,12 +9,7 @@
   "diff": {
     "optionable": {
       "new": {},
-      "removed": {
-        "MCHU": "Tradr 2X Long MCHP Daily ETF",
-        "MRAX": "Tradr 2X Long MRAM Daily ETF",
-        "OGN": "ORGANON & CO COMMON STOCK",
-        "STEM": "STEM INC COM NEW"
-      }
+      "removed": {}
     },
     "weeklyEtfs": {
       "new": {},
@@ -22,10 +17,8 @@
     },
     "weeklyEquities": {
       "new": {},
-      "removed": {
-        "VERU": "VERU INC COM NEW"
-      }
+      "removed": {}
     }
   },
-  "hasChanges": true
+  "hasChanges": false
 }
