@@ -37,7 +37,6 @@ from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
-from slowapi.util import get_remote_address
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.middleware.gzip import GZipMiddleware
 
@@ -49,6 +48,7 @@ from . import trades
 from . import auth
 from . import visits
 from . import retail_feed
+from .client_ip import client_ip
 from .response_schemas import install_response_schemas
 from .mcp_server import mcp
 # Heavy import paid at server startup, not on first request (review #18)
@@ -126,7 +126,7 @@ ALLOWED_ORIGINS = (
 # and 500s every rate-limited endpoint. Rate limiting itself (the 429 path)
 # still works fine; we just don't advertise remaining quota in headers.
 limiter = Limiter(
-    key_func=get_remote_address,
+    key_func=client_ip,
     default_limits=["120/minute", "10000/day"],
     headers_enabled=False,
 )
@@ -288,7 +288,7 @@ async def snapshot_aum_context(request: Request, call_next):
             key = usage.request_key(request.url.path, request.headers.get('X-TickerTrace-Client', ''), request.headers.get('User-Agent', ''))
             if key:
                 usage.counter.add(*key)
-                retail_feed.window.add(key[1], visits._visitor_hash(get_remote_address(request)))
+                retail_feed.window.add(key[1], visits._visitor_hash(client_ip(request)))
     except Exception:
         pass  # Popularity stats can never turn a successful data request into 500.
     return response
@@ -881,7 +881,7 @@ def track_visit(request: Request, body: TrackBody | None = None):
         return {"ok": True}
     try:
         visits.record(
-            ip=get_remote_address(request),
+            ip=client_ip(request),
             path=(body.path if body else "") or request.headers.get("referer", "")[:120],
         )
     except Exception as e:  # never fail the request — it's telemetry

@@ -1549,9 +1549,9 @@ def _compute_institutional_flow(period: str = 'daily', limit: int = 25) -> dict:
         })
 
     buying = sorted([r for r in rows if r['weightDelta'] > 0],
-                    key=lambda x: -x['weightDelta'])[:limit]
+                    key=lambda x: (-x['weightDelta'], x['ticker']))[:limit]
     selling = sorted([r for r in rows if r['weightDelta'] < 0],
-                     key=lambda x: x['weightDelta'])[:limit]
+                     key=lambda x: (x['weightDelta'], x['ticker']))[:limit]
     return {
         'period': period,
         'asOfDate': get_as_of_date(),

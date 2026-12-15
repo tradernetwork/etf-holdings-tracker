@@ -14,7 +14,7 @@ if [ "${NOTIFICATIONS_ENABLED:-0}" = "1" ]; then
   ) &
 fi
 
-# Railway's edge reaches the container from 100.64.0.0/10. Trust only that range for
-# X-Forwarded-For, so rate limits and visit hashes see the real client. Never "*".
+# Railway's edge reaches the container from 100.64.0.0/10; trust only that range for
+# X-Forwarded-*. Caller identity comes from X-Real-IP instead (api/client_ip.py).
 exec uvicorn api.server:app --host 0.0.0.0 --port "${PORT:-8100}" --workers 1 \
   --proxy-headers --forwarded-allow-ips "${FORWARDED_ALLOW_IPS:-100.64.0.0/10}"

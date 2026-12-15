@@ -19,6 +19,8 @@ COPY api/ api/
 # Railway passes this as a build arg; /health reports it.
 ARG RAILWAY_GIT_COMMIT_SHA=unknown
 ENV GIT_SHA=$RAILWAY_GIT_COMMIT_SHA
+# The edge puts the real caller in X-Real-IP (see api/client_ip.py).
+ENV TRUST_X_REAL_IP=1
 ENV MALLOC_ARENA_MAX=2 PYTHONUNBUFFERED=1
 
 CMD ["sh", "scripts/railway_start.sh"]
