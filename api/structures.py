@@ -372,7 +372,8 @@ def get_fund_option_activity(fund: str, days: int = 10) -> dict:
 
         cur, prev = keyed(cur_rows), keyed(prev_rows)
         by_und: dict[str, list[dict]] = defaultdict(list)
-        for k in set(cur) | set(prev):
+        # Sorted: pairing is greedy, so set order would regroup legs on every restart.
+        for k in sorted(set(cur) | set(prev), key=repr):
             c = cur[k]['contracts'] if k in cur else 0.0
             p = prev[k]['contracts'] if k in prev else 0.0
             if c == p:
