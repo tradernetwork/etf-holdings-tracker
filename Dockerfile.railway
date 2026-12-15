@@ -1,0 +1,24 @@
+# Railway image for api.tickertrace.pro. Vultr keeps using ./Dockerfile untouched.
+# Differences: holdings data is baked in (Railway has no git tree to mount, and the
+# nightly scrape commit triggers a rebuild), and the proxy range is Railway's.
+FROM python:3.12-slim
+
+WORKDIR /app
+
+COPY api/requirements.txt api/requirements.txt
+RUN pip install --no-cache-dir -r api/requirements.txt
+
+# Data before code: a code-only deploy reuses this ~390MB layer.
+COPY etf-dashboard/public/data/ etf-dashboard/public/data/
+COPY etf-dashboard/public/llms.txt etf-dashboard/public/llms.txt
+COPY effectiveness.py effectiveness.py
+COPY cboe_scanner.py cboe_scanner.py
+COPY scripts/railway_start.sh scripts/railway_start.sh
+COPY api/ api/
+
+# Railway passes this as a build arg; /health reports it.
+ARG RAILWAY_GIT_COMMIT_SHA=unknown
+ENV GIT_SHA=$RAILWAY_GIT_COMMIT_SHA
+ENV MALLOC_ARENA_MAX=2 PYTHONUNBUFFERED=1
+
+CMD ["sh", "scripts/railway_start.sh"]
