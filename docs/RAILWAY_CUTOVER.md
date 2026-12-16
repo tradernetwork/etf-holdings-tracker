@@ -1,6 +1,10 @@
 # Railway cutover plan: api.tickertrace.pro
 
-Status: PLAN ONLY. Nothing here has been executed. Written 2026-11-24.
+Status: DONE 2026-12-16 01:08 UTC. The plan below was written 2026-11-24 and is kept for reference.
+
+What differed from the plan:
+- Railway probes `/.well-known/acme-challenge/` on the hostname before it issues a certificate, and a custom domain entry left unverified for months never recovers. Delete and recreate the entry, then have the OLD host proxy that path to the new Railway target. The certificate is issued while the old host still serves, so DNS can switch with no HTTPS gap.
+- Rollback: set `NOTIFICATIONS_ENABLED=0` on Railway and `1` in Vultr's `api/.env`, copy the SQLite files back, then point `api` at `A 149.28.104.163`.
 
 ## Why
 

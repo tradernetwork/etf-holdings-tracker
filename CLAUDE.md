@@ -1,5 +1,12 @@
 # CLAUDE.md — TickerTrace Agent Context
 
+> **The live API runs on Railway since 2026-12-16 UTC.** `api.tickertrace.pro` is a CNAME to service
+> `tickertrace-api` (Railway project `traderdaddypro-options`), built from `Dockerfile.railway` on every push to
+> `main` that touches `railway.json`'s watch paths, including the daily holdings commit. SQLite lives on the volume
+> at `/app/api/data`, and the notification worker runs inside the API container (`scripts/railway_start.sh`).
+> Logs: `railway logs --service tickertrace-api`. The Vultr box below is a warm fallback only: it still syncs
+> `main`, but `NOTIFICATIONS_ENABLED=0` there and it must stay off, or members get duplicate digests.
+
 ## What is TickerTrace?
 
 TickerTrace tracks daily ETF holdings changes across institutional fund families (ARK Invest, Avantis, Kurv, YieldMax, REX Shares, NicholasX). It scrapes fund provider websites daily, normalizes the data, detects position changes, and surfaces conviction-scored trading signals.
@@ -404,7 +411,7 @@ The `docker-compose.yml` mounts data as `:ro`. The scraper writes to the **host 
 - Domain: `tickertrace.pro`
 - Vercel rebuilds take ~1-2 minutes after push
 
-### Backend (Vultr VPS)
+### Backend fallback (Vultr VPS, not live)
 
 - **API URL**: `https://api.tickertrace.pro` — the working API domain. (Note: `api.tickertrace.mphinance.com` has no Apache vhost — requests fall through to the alpha.mphinance.com default vhost and return a wrong-cert + 503. Do not point the frontend at it.)
 - **VPS path**: `/home/mphinance/TickerTrace`
