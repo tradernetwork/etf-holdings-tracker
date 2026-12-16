@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-16T11:53:24.357891+00:00",
+  "isInitial": false,
+  "totals": {
+    "allOptionable": 5401,
+    "weeklyEtfs": 110,
+    "weeklyEquities": 582
+  },
+  "diff": {
+    "optionable": {
+      "new": {
+        "SLTE": "SLATE MEDICINES INC COM SHS"
+      },
+      "removed": {}
+    },
+    "weeklyEtfs": {
+      "new": {},
+      "removed": {}
+    },
+    "weeklyEquities": {
+      "new": {},
+      "removed": {}
+    }
+  },
+  "hasChanges": true
+}

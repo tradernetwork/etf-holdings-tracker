@@ -2,7 +2,7 @@
   "fund": "ULTY",
   "groupBy": "sector",
   "blurb": "ULTY actively rotates a high-IV large-cap basket by IV/momentum \u2014 this tracks its sector tilt and which names rotate in and out over time.",
-  "asOf": "2026-12-14",
+  "asOf": "2026-12-15",
   "holdings": 29,
   "dates": [
     "2026-10-02",
@@ -16,7 +16,7 @@
     "2026-11-27",
     "2026-12-04",
     "2026-12-11",
-    "2026-12-14"
+    "2026-12-15"
   ],
   "themes": [
     "Technology",
@@ -185,28 +185,28 @@
       }
     },
     {
-      "date": "2026-12-14",
+      "date": "2026-12-15",
       "weights": {
-        "Technology": 38.643209824758074,
-        "Consumer": 8.003386528667022,
-        "Uncategorized": 25.771939758613545,
-        "Industrials": 7.566463990209218,
-        "Materials": 5.831794222361571,
-        "Healthcare": 3.1506837736590234,
-        "Communications": 4.8176265502189874,
-        "Financials": 3.4679038876031383,
-        "Crypto": 1.726129622703224
+        "Technology": 39.39121181879505,
+        "Uncategorized": 25.90052800120347,
+        "Materials": 5.9664041003394885,
+        "Consumer": 8.001254331401716,
+        "Industrials": 7.678612701556192,
+        "Crypto": 1.685422340510706,
+        "Communications": 4.820002204073529,
+        "Financials": 3.3638299373786524,
+        "Healthcare": 3.1591130638563647
       }
     }
   ],
   "currentThemes": {
-    "Technology": 38.6,
-    "Uncategorized": 25.8,
+    "Technology": 39.4,
+    "Uncategorized": 25.9,
     "Consumer": 8.0,
-    "Industrials": 7.6,
-    "Materials": 5.8,
+    "Industrials": 7.7,
+    "Materials": 6.0,
     "Communications": 4.8,
-    "Financials": 3.5,
+    "Financials": 3.4,
     "Healthcare": 3.2,
     "Crypto": 1.7
   },
