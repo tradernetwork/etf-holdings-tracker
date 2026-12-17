@@ -1,24 +1,44 @@
 {
-  "date": "2026-12-17T02:35:33.827321+00:00",
+  "date": "2026-12-17T06:06:13.234261+00:00",
   "isInitial": false,
   "totals": {
-    "allOptionable": 5401,
+    "allOptionable": 5386,
     "weeklyEtfs": 110,
-    "weeklyEquities": 582
+    "weeklyEquities": 585
   },
   "diff": {
     "optionable": {
       "new": {},
-      "removed": {}
+      "removed": {
+        "BABW": "Roundhill BABA WeeklyPay ETF",
+        "BRKW": "Roundhill BRKB WeeklyPay ETF",
+        "BZAI": "BLAIZE HLDGS INC COM",
+        "CABZ": "Roundhill Robotaxi, Autonomous Vehicles & Technology ETF",
+        "COSW": "Roundhill COST WeeklyPay ETF",
+        "GLDW": "Roundhill Gold WeeklyPay ETF",
+        "MAGC": "Roundhill China Magnificent Seven ETF",
+        "NERD": "Roundhill Video Games ETF",
+        "NFLW": "Roundhill NFLX WeeklyPay ETF",
+        "TSYW": "Roundhill Treasury Bond WeeklyPay ETF",
+        "UBEW": "Roundhill UBER WeeklyPay ETF",
+        "UNHW": "Roundhill UNH WeeklyPay ETF",
+        "UX": "Roundhill Uranium ETF",
+        "WEED": "Roundhill Cannabis ETF",
+        "XBOX": "Roundhill Box Spread ETF"
+      }
     },
     "weeklyEtfs": {
       "new": {},
       "removed": {}
     },
     "weeklyEquities": {
-      "new": {},
+      "new": {
+        "FRHC": "FREEDOM HOLDING CORP COM",
+        "NXPI": "NXP SEMICONDUCTORS N V COM",
+        "SHAZ": "SHARONAI HOLDINGS INC COM CL A"
+      },
       "removed": {}
     }
   },
-  "hasChanges": false
+  "hasChanges": true
 }
