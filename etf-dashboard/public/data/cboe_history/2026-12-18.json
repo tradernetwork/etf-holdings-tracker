@@ -1,31 +1,18 @@
 {
-  "date": "2026-12-18T05:35:42.985075+00:00",
+  "date": "2026-12-18T19:02:28.381311+00:00",
   "isInitial": false,
   "totals": {
-    "allOptionable": 5383,
+    "allOptionable": 5385,
     "weeklyEtfs": 110,
     "weeklyEquities": 585
   },
   "diff": {
     "optionable": {
       "new": {
-        "AVGE": "AMERICAN CENTY ETF TR AVANTIS ALL EQT",
-        "AVGV": "AMERICAN CENTY ETF TR AVANTIS ALL EQT",
-        "ECON": "COLUMBIA ETF TR II RESEARCH ENHANCD",
-        "FBOT": "FIDELITY COVINGTON TRUST DISRU AUTOM ETF",
-        "FLJH": "FRANKLIN TEMPLETON ETF TR FTSE JAPAN HDG",
-        "HAFN": "HAFNIA LTD SHS",
-        "MAIN": "MAIN STR CAP CORP COM",
-        "MWH": "SOLV ENERGY INC COM SHS CL A",
-        "OPFI": "OPPFI INC COM CL A",
-        "PCAR": "PACCAR INC COM",
-        "TRIBY": "--Placeholder--",
-        "VIPS": "VIPSHOP HLDGS LTD SPONSORED ADS A",
-        "XCEM": "COLUMBIA ETF TR II EM CORE EX ETF"
+        "NDX": "NASDAQ 100 Index",
+        "XND": "Nasdaq-100 Micro Index"
       },
-      "removed": {
-        "TRIB": "TRINITY BIOTECH INVT LTD SPONS ADR NEW"
-      }
+      "removed": {}
     },
     "weeklyEtfs": {
       "new": {},
