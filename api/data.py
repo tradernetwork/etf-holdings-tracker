@@ -2022,7 +2022,7 @@ def _compute_streaks(max_days: int = 10) -> dict[tuple[str, str], int]:
     pair_active: list[dict | None] = [None]
     pair_catch_up: list[dict] = [{}]
     for i in range(1, len(snapshots)):
-        catch_up = _catch_up_funds(snapshot_meta[i - 1], snapshot_meta[i])
+        catch_up = catch_up_funds_between(snapshot_meta[i - 1], snapshot_meta[i])
         pair_catch_up.append(catch_up)
         pair_active.append(_active_weight_deltas(_without_funds(snapshots[i - 1], catch_up),
                                                  _without_funds(snapshots[i], catch_up)))
