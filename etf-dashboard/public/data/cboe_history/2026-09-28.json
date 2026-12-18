@@ -1,0 +1,24 @@
+{
+  "date": "2026-09-28T20:33:53.758528+00:00",
+  "isInitial": false,
+  "totals": {
+    "allOptionable": 5335,
+    "weeklyEtfs": 110,
+    "weeklyEquities": 579
+  },
+  "diff": {
+    "optionable": {
+      "new": {},
+      "removed": {}
+    },
+    "weeklyEtfs": {
+      "new": {},
+      "removed": {}
+    },
+    "weeklyEquities": {
+      "new": {},
+      "removed": {}
+    }
+  },
+  "hasChanges": false
+}

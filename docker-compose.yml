@@ -10,8 +10,16 @@ services:
         GIT_SHA: ${GIT_SHA:-unknown}
     container_name: tickertrace-api
     restart: unless-stopped
+    # The 3.9GB Vultr host shares RAM with Apache + other sites. Without a cap the
+    # kernel OOM-killed workers in a loop (218 deaths in 2h) and swap-thrashed.
+    # A cap makes the API restart cleanly instead of dragging the whole box down.
+    mem_limit: 2200m
     ports:
-      - "8100:8100"
+      # Loopback only: Apache (TLS) is the sole client, and it reaches the
+      # container from the Docker bridge gateway, which is the only peer the
+      # Dockerfile trusts for X-Forwarded-* (--forwarded-allow-ips 172.16.0.0/12).
+      # Publishing this on 0.0.0.0 would bypass TLS and Apache.
+      - "127.0.0.1:8100:8100"
     volumes:
       # Mount the real data directory so the API reads live CSVs
       - ./etf-dashboard/public/data:/app/etf-dashboard/public/data:ro

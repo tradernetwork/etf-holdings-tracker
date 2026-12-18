@@ -7,12 +7,19 @@ authoritative source of truth; `etf-dashboard/lib/holdings.ts` is deprecated
 (review #10).
 """
 
+import copy
 import csv
 import functools
+import hashlib
+import math
 import os
+import pickle
+import tempfile
 import re
 import threading
-from collections import defaultdict
+from collections import OrderedDict, defaultdict
+from contextlib import contextmanager
+from contextvars import ContextVar
 from datetime import date, timedelta
 from typing import Any
 
@@ -99,9 +106,88 @@ def _is_junk_ticker(ticker: str) -> bool:
 # Bloomberg exchange suffixes (ARK funds use these: "RKLB UQ", "NU UN", etc.)
 _BLOOMBERG_SUFFIX_RE = re.compile(r'\s+(?:UQ|UN|UW|UP|UA|FP|LN|GY|SJ|AU|CT|CN|JP|HK|SW|SS|IT|SM|NA|BB|PL|DC|NO|AV|ID|MK|TB|PM|IJ)$')
 
+# Same company, two lines in the data. Providers disagree on how to ticker a
+# Korean stock: Avantis AVEM ships Samsung as the London GDR "SMSN", Capital
+# Group / Roundhill ship the KRX code "A005930", First Trust ships "005930.KS".
+# Left alone, one stock's buying and selling is split across entries (SMSN on
+# the Today screen, A005930 on Institutional trend).
+#
+# Folded into the A-prefixed KRX code because that is the convention the data
+# already uses for every other Korean name (A000660, A009150 ...; see
+# _prepare_roundhill_active_book in scrape_avantis.py), it is the line the
+# majority of funds carry, and it passes the ticker-shape filter that hides
+# digit-leading codes like "005930.KS". Only pairs where BOTH lines exist in the
+# history files and the names clearly match are listed; never infer one. Not
+# aliased on purpose: A005935 (Samsung PREFERRED, a different security), the
+# ADRs of Korean banks (KB), and 2330 (TSMC's local line collides with an
+# unrelated Saudi 2330 in AVEM).
+#
+# Applied once at read time (_read_csv_uncached), so every endpoint, diff and
+# aggregate sees one ticker. Where a single fund holds both lines (CGGR/CGXU
+# hold SK Hynix as both the ADR and the KRX line) the rows are merged there.
+_TICKER_ALIASES: dict[str, str] = {
+    'SMSN': 'A005930',        # Samsung Electronics GDR (AVEM)
+    '005930.KS': 'A005930',   # Samsung Electronics (WCME)
+    'SKHY': 'A000660',        # SK Hynix ADR (CGGR, CGXU)
+    '000660.KS': 'A000660',   # SK Hynix (WCME)
+    '105560.KS': 'A105560',   # KB Financial Group, KRX line (WCME, WCMI)
+    '021240.KS': 'A021240',   # Coway (WCME)
+}
+
+# Provider names are truncated or noisy ("SAMSUNG ELECTR GDR REG S GDR",
+# "SK HYNIX INC COMMON STOCK KRW5000.0"). One clean full name per aliased company.
+_ALIAS_DISPLAY_NAMES: dict[str, str] = {
+    'A005930': 'Samsung Electronics Co Ltd',
+    'A000660': 'SK Hynix Inc',
+    'A105560': 'KB Financial Group Inc',
+    'A021240': 'Coway Co Ltd',
+}
+
+
 def _clean_ticker(ticker: str) -> str:
-    """Strip Bloomberg exchange suffixes and whitespace from ticker strings."""
-    return _BLOOMBERG_SUFFIX_RE.sub('', ticker.strip())
+    """Strip Bloomberg exchange suffixes and whitespace from ticker strings,
+    then fold known same-company aliases (see _TICKER_ALIASES)."""
+    t = _BLOOMBERG_SUFFIX_RE.sub('', ticker.strip())
+    return _TICKER_ALIASES.get(t, t)
+
+
+# ─── Sector canonicalization ─────────────────────────────────────────────────
+# Providers disagree on sector spelling: Avantis ships GICS sectors in UPPER
+# CASE ("MATERIALS"), First Trust in Title Case ("Materials"), so the same
+# sector split into two facets/rows everywhere. Canonicalize read-side (history
+# CSVs are never rewritten) to GICS-style Title Case. Lookup is case- and
+# whitespace-insensitive. Industry-level labels some funds put in the Sector
+# column (CRPT, EMLP) map to their GICS parent sector; unknown labels keep their
+# text (whitespace-collapsed) so nothing is silently dropped.
+_GICS_SECTORS = (
+    'Communication Services', 'Consumer Discretionary', 'Consumer Staples',
+    'Energy', 'Financials', 'Health Care', 'Industrials',
+    'Information Technology', 'Materials', 'Real Estate', 'Utilities',
+)
+_SECTOR_ALIASES: dict[str, str] = {
+    **{g.casefold(): g for g in _GICS_SECTORS},
+    'miscellaneous': 'Other',
+    # CRPT industry labels
+    'software': 'Information Technology',
+    'capital markets': 'Financials',
+    'hotels, restaurants & leisure': 'Consumer Discretionary',
+    'health care equipment & supplies': 'Health Care',
+    # EMLP midstream sub-industries
+    'crude oil transmission': 'Energy',
+    'natural gas transmission': 'Energy',
+    'nat. gas gathering & processing': 'Energy',
+    'petroleum product transmission': 'Energy',
+    'propane': 'Energy',
+    'electric power & transmission': 'Utilities',
+}
+
+
+def canonical_sector(raw: str | None) -> str:
+    """Map a provider sector string to its canonical spelling ('' stays '')."""
+    s = ' '.join((raw or '').split())
+    if not s:
+        return ''
+    return _SECTOR_ALIASES.get(s.casefold(), s)
 
 
 # ─── Static sector fallback ──────────────────────────────────────────────────
@@ -268,6 +354,7 @@ _SECTOR_FALLBACK: dict[str, str] = {
     'CCI': 'REAL ESTATE',
     'EQIX': 'REAL ESTATE',
 }
+_SECTOR_FALLBACK = {t: canonical_sector(v) for t, v in _SECTOR_FALLBACK.items()}
 
 
 # ─── Significance thresholds (review #10 — porting from holdings.ts) ──────────
@@ -291,7 +378,7 @@ FUND_PROVIDERS = {
     'AVEM': 'Avantis', 'AVDV': 'Avantis', 'AVDE': 'Avantis', 'AVUS': 'Avantis', 'AVSC': 'Avantis', 'AVES': 'Avantis', 'AVIV': 'Avantis',
     'ARKK': 'ARK Invest', 'ARKQ': 'ARK Invest', 'ARKW': 'ARK Invest',
     'ARKG': 'ARK Invest', 'ARKF': 'ARK Invest', 'ARKX': 'ARK Invest',
-    'KYLD': 'Kurv', 'KQQQ': 'Kurv',
+    'KYLD': 'Kurv', 'KQQQ': 'Kurv', 'TSLP': 'Kurv',
     'ULTY': 'YieldMax',
     'SLTY': 'YieldMax',
     'ULTI': 'REX Shares',
@@ -309,7 +396,21 @@ FUND_PROVIDERS = {
     'MSTY': 'YieldMax', 'NVDY': 'YieldMax', 'CONY': 'YieldMax',
     'CHPY': 'YieldMax', 'YMAX': 'YieldMax', 'AMDY': 'YieldMax', 'AMZY': 'YieldMax', 'GOOY': 'YieldMax', 'GDXY': 'YieldMax',
     'TSLY': 'YieldMax', 'HOOY': 'YieldMax', 'PLTY': 'YieldMax',
+    'AIYY': 'YieldMax', 'BABO': 'YieldMax', 'BIGY': 'YieldMax', 'CRSH': 'YieldMax', 'CVNY': 'YieldMax', 'DIPS': 'YieldMax',
+    'FBY': 'YieldMax', 'FIAT': 'YieldMax', 'GPTY': 'YieldMax', 'LFGY': 'YieldMax', 'MARO': 'YieldMax',
+    'MRNY': 'YieldMax', 'MSFO': 'YieldMax', 'NFLY': 'YieldMax', 'OARK': 'YieldMax', 'PYPY': 'YieldMax', 'RDTY': 'YieldMax',
+    'SDTY': 'YieldMax', 'SMCY': 'YieldMax', 'SNOY': 'YieldMax', 'SOXY': 'YieldMax', 'TSMY': 'YieldMax',
+    'WNTR': 'YieldMax', 'XOMO': 'YieldMax', 'YQQQ': 'YieldMax',
     'NVII': 'REX Shares', 'TSII': 'REX Shares',
+    'YMAG': 'YieldMax',
+    'MSST': 'YieldMax',
+    'NVIT': 'YieldMax',
+    'AMDW': 'Roundhill', 'TOPW': 'Roundhill', 'XPAY': 'Roundhill', 'WEEK': 'Roundhill',
+    'FEPI': 'REX Shares', 'AIPI': 'REX Shares', 'CEPI': 'REX Shares',
+    # Neos Funds — covered-call / put-write income ETFs
+    'SPYI': 'Neos', 'QQQI': 'Neos', 'IWMI': 'Neos', 'BTCI': 'Neos', 'CSHI': 'Neos', 'IAUI': 'Neos',
+    # Global X — index covered-call / risk-managed income ETFs
+    'QYLD': 'Global X', 'XYLD': 'Global X', 'RYLD': 'Global X', 'QRMI': 'Global X', 'XRMI': 'Global X', 'QYLG': 'Global X', 'XYLG': 'Global X', 'DJIA': 'Global X',
     # Corgi Funds — thematic + founder-led (launched May 2026)
     'EUV': 'Corgi Funds', 'CMAG': 'Corgi Funds', 'CQTM': 'Corgi Funds',
     'XA': 'Corgi Funds', 'EYES': 'Corgi Funds', 'KYC': 'Corgi Funds',
@@ -319,6 +420,9 @@ FUND_PROVIDERS = {
     'FDRX': 'Corgi Funds',
     # Sprott — actively managed precious metals miners
     'GBUG': 'Sprott',
+    # VanEck WARP (space economy, index-tracking) and Tuttle Capital FOTO (photonics, active,
+    # swap-heavy) — both added 2026-11-04 for TraderMatrix #1408
+    'WARP': 'VanEck', 'FOTO': 'Tuttle Capital',
     # Amplify ETFs — thematic + dividend/income (Firestore feed)
     'BLOK': 'Amplify', 'AIEQ': 'Amplify', 'ETHO': 'Amplify', 'IBUY': 'Amplify',
     'HACK': 'Amplify', 'SILJ': 'Amplify', 'BATT': 'Amplify', 'IPAY': 'Amplify',
@@ -357,6 +461,8 @@ FUND_AUM = {
     'FDRX': 0.05,
     # Sprott
     'GBUG': 0.16,
+    # VanEck / Tuttle Capital (approximate, non-authoritative)
+    'WARP': 0.04, 'FOTO': 0.09,
     # Amplify ETFs (approximate, non-authoritative)
     'BLOK': 1.0, 'AIEQ': 0.1, 'ETHO': 0.15, 'IBUY': 0.25, 'HACK': 0.4,
     'SILJ': 1.2, 'BATT': 0.1, 'IPAY': 0.5, 'ITEQ': 0.15, 'COWS': 0.6,
@@ -389,7 +495,7 @@ FUND_AUM = {
 #
 # Units are $B, matching FUND_AUM. Mirrors etf-dashboard/lib/holdings.ts's
 # getFundAum — keep the two in lockstep (see that file's docstring).
-def _derive_fund_aum_map() -> dict[str, float]:
+def _derive_fund_aum_map() -> dict[str, float | None]:
     rows = get_latest_holdings()
     net_assets: dict[str, float] = {}
     mv_sum: dict[str, float] = defaultdict(float)
@@ -405,32 +511,91 @@ def _derive_fund_aum_map() -> dict[str, float]:
                 net_assets[fund] = na
         mv_sum[fund] += _safe_float(r.get('Market Value', '0'))
 
-    derived: dict[str, float] = {}
+    derived: dict[str, float | None] = {}
     for fund in funds_seen | set(FUND_AUM):
         if fund in net_assets:
             derived[fund] = net_assets[fund] / 1e9
         elif mv_sum.get(fund, 0.0) > 0:
             derived[fund] = mv_sum[fund] / 1e9
         else:
-            derived[fund] = FUND_AUM.get(fund, 0.0)
+            derived[fund] = FUND_AUM.get(fund)
     return derived
 
 
-@functools.lru_cache(maxsize=None)
-def _fund_aum_map(as_of_date: str) -> dict[str, float]:
-    """Cache key is the data's as-of date, not `self`/args beyond that — the
-    map only needs recomputing when the snapshot changes, never per call."""
+@functools.lru_cache(maxsize=8)
+def _fund_aum_map(as_of_date: str, snapshot_key: tuple | None = None) -> dict[str, float | None]:
+    """Memoize derived AUM by date and file signature (including corrections)."""
     return _derive_fund_aum_map()
 
 
-def get_fund_aum(fund: str) -> float:
+_aum_context: ContextVar[dict | None] = ContextVar('aum_snapshot', default=None)
+
+
+@contextmanager
+def aum_snapshot_scope():
+    """Resolve AUM once per request/computation, isolated across workers/threads.
+
+    Nested scopes reuse the same snapshot; a new scope validates file metadata
+    again, so new dates and same-day corrections never depend on a TTL.
+    """
+    if _aum_context.get() is not None:
+        yield
+        return
+    token = _aum_context.set({})
+    try:
+        yield
+    finally:
+        _aum_context.reset(token)
+
+
+def _with_aum_snapshot(fn):
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        with aum_snapshot_scope():
+            return fn(*args, **kwargs)
+    return wrapper
+
+
+def get_fund_aum(fund: str) -> float | None:
     """AUM for `fund` in $B, derived from the latest holdings snapshot.
 
     See the precedence note above _derive_fund_aum_map. Cached via
-    functools.lru_cache keyed on get_as_of_date() so it recomputes only when
-    the data date changes, not on every call.
+    functools.lru_cache keyed on snapshot date/path/mtime/size so it recomputes
+    on a new date or same-day correction, not on every call.
     """
-    return _fund_aum_map(get_as_of_date()).get(fund, FUND_AUM.get(fund, 0.0))
+    scoped = _aum_context.get()
+    if scoped is not None and 'values' in scoped:
+        value = scoped['values'].get(fund, FUND_AUM.get(fund))
+        return value if value is not None and math.isfinite(value) and value > 0 else None
+    as_of = get_as_of_date()
+    path = os.path.join(HISTORY_DIR, f'holdings_{as_of}.csv')
+    if os.path.exists(path):
+        st = os.stat(path)
+        key = (path, st.st_mtime_ns, st.st_size)
+    else:
+        key = None
+    values = _fund_aum_map(as_of, key)
+    if scoped is not None:
+        scoped['values'] = values
+    value = values.get(fund, FUND_AUM.get(fund))
+    return value if value is not None and math.isfinite(value) and value > 0 else None
+
+
+def get_fund_aum_usd(fund: str) -> int | None:
+    """Whole USD from the shared AUM resolver; missing/nonpositive AUM is unknown."""
+    aum = get_fund_aum(fund)
+    return round(aum * 1e9) if aum and math.isfinite(aum) and aum > 0 else None
+
+
+def estimate_position_usd(fund: str, weight: float) -> int | None:
+    """Estimated signed value: percentage-point weight × fund AUM in USD."""
+    aum = get_fund_aum_usd(fund)
+    return round(weight / 100 * aum) if aum is not None else None
+
+
+def _sum_known(values: list[int | None]) -> int | None:
+    """Don't publish a deceptively complete aggregate when any AUM is missing."""
+    return sum(values) if all(v is not None for v in values) else None
 
 
 # ─── Fund categories ─────────────────────────────────────────────
@@ -449,7 +614,7 @@ def get_fund_aum(fund: str) -> float:
 #                    (Kurv, YieldMax, REX Shares, Roundhill, NestYield,
 #                    NicholasX.)
 _OPTION_INCOME_PROVIDERS = frozenset({
-    'Kurv', 'YieldMax', 'REX Shares', 'Roundhill',
+    'Kurv', 'YieldMax', 'REX Shares', 'Roundhill', 'Neos', 'Global X',
     'Tidal / NestYield', 'Tidal / NicholasX',
 })
 
@@ -460,11 +625,15 @@ _OPTION_INCOME_PROVIDERS = frozenset({
 # rows is written (short). Before this override DIVO drove the #1 sell signal
 # on the board as an "active-equity" fund.
 #
+# YYY (Amplify High Income) holds closed-end funds and is an income vehicle: its
+# turnover is allocation noise across CEFs, not stock-picking conviction, so it
+# stays out of Active Equity even though it writes no options.
+#
 # INVARIANT: any fund holding written option rows must land in 'option-income'.
 # tests/test_categories.py asserts this against the latest snapshot, so a new
 # overlay fund from a mixed provider fails CI instead of silently polluting
 # the equity signals.
-_OPTION_INCOME_FUNDS = frozenset({'DIVO', 'QDVO', 'IDVO'})
+_OPTION_INCOME_FUNDS = frozenset({'DIVO', 'QDVO', 'IDVO', 'YYY'})
 
 # The mirror image: Roundhill is an option-income provider (WeeklyPay, 0DTE
 # overlays), but DRAM and CHAT are actively managed stock-pickers with no
@@ -507,7 +676,32 @@ def is_institutional_fund(fund: str) -> bool:
     return get_fund_category(fund) == 'active-equity'
 
 
+@functools.lru_cache(maxsize=5)
+def _read_csv_cached(path: str, mtime_ns: int, size: int) -> tuple[dict, ...]:
+    # mtime/size are part of the key so a rewritten file is re-read, never stale.
+    return tuple(_read_csv_uncached(path))
+
+
+@functools.lru_cache(maxsize=256)
+def _fund_meta_cached(path: str, mtime_ns: int, size: int) -> dict:
+    """Same key as the CSV cache, so it invalidates with it."""
+    return _fund_meta(_read_csv_cached(path, mtime_ns, size))
+
+
 def _read_csv(path: str) -> list[dict]:
+    """Parsed snapshot rows, memoized per (path, mtime, size).
+
+    Parsing a ~4MB holdings CSV dominated request time — one request could
+    parse four of them, and every request re-did it. Rows are shared between
+    callers and treated as read-only; the returned list is a fresh copy.
+    """
+    st = os.stat(path)
+    rows = _Rows(_read_csv_cached(path, st.st_mtime_ns, st.st_size))
+    rows.fund_meta = _fund_meta_cached(path, st.st_mtime_ns, st.st_size)
+    return rows
+
+
+def _read_csv_uncached(path: str) -> list[dict]:
     """Read a holdings CSV, filter excluded funds, and dedupe to one row
     per (fund, ticker).
 
@@ -520,9 +714,11 @@ def _read_csv(path: str) -> list[dict]:
     same moment is always a data error, so this is safe to apply globally.
     """
     rows = []
-    for r in csv.DictReader(open(path)):
-        if r.get('ETF Ticker', '') not in EXCLUDED_FUNDS:
-            rows.append(r)
+    with open(path, newline='') as fh:
+        for r in csv.DictReader(fh):
+            if r.get('ETF Ticker', '') not in EXCLUDED_FUNDS:
+                r['Sector'] = canonical_sector(r.get('Sector'))
+                rows.append(r)
 
     # Group by (fund, ticker) and keep the freshest row per group.
     seen: dict[tuple[str, str], dict] = {}
@@ -536,7 +732,42 @@ def _read_csv(path: str) -> list[dict]:
         # Empty / missing dates sort last, so a real date beats nothing.
         if r.get('holding_date', '') > existing.get('holding_date', ''):
             seen[key] = r
+    _apply_ticker_aliases(seen)
+    # Only curated labels are safe: symbols collide across exchanges and funds.
+    for r in seen.values():
+        if not r.get('Sector') and not r.get('Option_Type'):
+            r['Sector'] = _SECTOR_FALLBACK.get(_clean_ticker(r.get('Ticker', '')), '')
     return list(seen.values())
+
+
+def _apply_ticker_aliases(seen: dict[tuple[str, str], dict]) -> None:
+    """Fold _TICKER_ALIASES into the (fund, ticker) -> row map, in place.
+
+    Active-weight math is zero-sum within a fund, so a fund must never end up
+    with two rows for one ticker (the later would silently overwrite the
+    earlier in _build_map and its weight would vanish). When a fund holds both
+    lines, weight and market value are summed and the share count / price stay
+    those of the canonical (KRX) line: ADR and GDR share counts are in
+    depositary units, not comparable to ordinary shares, and mixing them would
+    fake a share delta. Option rows are never touched.
+    """
+    for key in [k for k in seen if k[1].strip() in _TICKER_ALIASES]:
+        row = seen[key]
+        if row.get('Option_Type'):
+            continue
+        fund = key[0]
+        canon = _TICKER_ALIASES[key[1].strip()]
+        del seen[key]
+        target = seen.get((fund, canon))
+        if target is None:
+            row['Ticker'] = canon
+            seen[(fund, canon)] = row
+        else:
+            target['Weight'] = repr(_safe_float(target.get('Weight')) + _safe_float(row.get('Weight')))
+            target['Market Value'] = repr(_safe_float(target.get('Market Value')) + _safe_float(row.get('Market Value')))
+    for (fund, t), row in seen.items():
+        if t in _ALIAS_DISPLAY_NAMES and not row.get('Option_Type'):
+            row['Name'] = _ALIAS_DISPLAY_NAMES[t]
 
 
 def _safe_float(v: str, default: float = 0.0) -> float:
@@ -561,15 +792,122 @@ def _nullable_float(v: str | None) -> float | None:
         return None
 
 
+@functools.lru_cache(maxsize=4)
+def _available_dates(history_dir: str, dir_mtime_ns: int) -> tuple[str, ...]:
+    files = [f for f in os.listdir(history_dir) if f.startswith('holdings_') and f.endswith('.csv')]
+    dates = [f.replace('holdings_', '').replace('.csv', '') for f in files]
+    return tuple(sorted([d for d in dates if _is_trading_day(d)], reverse=True))
+
+
 def get_available_dates() -> list[str]:
     """Return sorted (newest-first) list of *trading-day* dates with history files.
 
     Non-market-day files (weekend scrapes, holiday runs) are filtered out so that
     streaks and week/month lookbacks count real trading days only.
+
+    Memoized on the directory's mtime: this is called per-row from hot paths
+    (get_fund_aum -> get_as_of_date), and the rescan + trading-day filter was
+    ~95% of the cost of the institutional endpoints. A new or removed file
+    bumps the dir mtime, so the cache never goes stale.
     """
-    files = [f for f in os.listdir(HISTORY_DIR) if f.startswith('holdings_') and f.endswith('.csv')]
-    dates = [f.replace('holdings_', '').replace('.csv', '') for f in files]
-    return sorted([d for d in dates if _is_trading_day(d)], reverse=True)
+    return list(_available_dates(HISTORY_DIR, os.stat(HISTORY_DIR).st_mtime_ns))
+
+
+# ─── Row provenance & option-leg fields ──────────────────────────────────────
+# See docs/DATA_QUALITY_2026-09.md. The scraper now writes three additive
+# columns: Refreshed (False = carried forward from an earlier file because the
+# issuer fetch failed), Source_Date (the date the rows are really from) and
+# Is_Flex. Files written before 2026-09-27 lack them, so every reader below
+# falls back to deriving what it can from the columns that do exist.
+
+_FLEX_ROOT_RE = re.compile(r'^\d[A-Z]')
+
+
+def _iso_date(v: str | None) -> str | None:
+    """'2026-08-14', '08/14/2026' or '2026-08-14 00:00:00' → '2026-08-14'."""
+    v = (v or '').strip()
+    if not v:
+        return None
+    m = re.match(r'^(\d{4})-(\d{2})-(\d{2})', v)
+    if m:
+        return m.group(0)
+    m = re.match(r'^(\d{1,2})/(\d{1,2})/(\d{4})', v)
+    if m:
+        return f"{m.group(3)}-{int(m.group(1)):02d}-{int(m.group(2)):02d}"
+    return None
+
+
+def row_file_date(r: dict) -> str | None:
+    """The date a row's data is actually from: Source_Date, else the issuer's
+    own Date column. NOT the history file's name — that is the run date."""
+    return _iso_date(r.get('Source_Date')) or _iso_date(r.get('Date'))
+
+
+def row_refreshed(r: dict) -> bool | None:
+    """False when the scraper carried the row forward. None for files that
+    predate the Refreshed column (unknown — use `stale` instead)."""
+    v = (r.get('Refreshed') or '').strip().lower()
+    if v in ('true', '1'):
+        return True
+    if v in ('false', '0'):
+        return False
+    return None
+
+
+def row_is_flex(r: dict) -> bool | None:
+    """FLEX option leg. Mirrors scrape_avantis.is_flex_option (the API image
+    doesn't ship the scraper): OCC root with a leading digit, or a strike off
+    the $0.25 listing grid. None for non-option rows."""
+    if not (r.get('Option_Type') or '').strip():
+        return None
+    v = (r.get('Is_Flex') or '').strip().lower()
+    if v in ('true', 'false'):
+        return v == 'true'
+    for field in ('Ticker', 'Name'):
+        if _FLEX_ROOT_RE.match((r.get(field) or '').strip()):
+            return True
+    strike = _nullable_float(r.get('Option_Strike'))
+    return strike is not None and round(strike * 100) % 25 != 0
+
+
+def previous_trading_day(day: str) -> str:
+    """Weekday before `day` (ISO). Exchange holidays are not modelled — on the
+    day after one, a fund is judged against the holiday, which errs toward
+    calling it fresh."""
+    d = date.fromisoformat(day) - timedelta(days=1)
+    while d.weekday() >= 5:
+        d -= timedelta(days=1)
+    return d.isoformat()
+
+
+def is_stale(file_date: str | None, as_of: str | None = None) -> bool:
+    """File date older than the trading day before the snapshot. Issuers stamp
+    files T-1 or T, so both count as fresh; anything older is stale."""
+    as_of = as_of or get_as_of_date()
+    if not file_date or as_of == 'unknown':
+        return False
+    return file_date < previous_trading_day(as_of)
+
+
+def option_leg_fields(r: dict) -> dict:
+    """Option-leg fields for API rows. `optionType` is uppercase CALL/PUT (the
+    CSV stores 'Call'/'Put'); `contracts` is signed, negative = written."""
+    opt = (r.get('Option_Type') or '').strip()
+    return {
+        'underlying': (r.get('Underlying_Ticker') or '').strip() or None,
+        'optionType': opt.upper() or None,
+        'strike': _nullable_float(r.get('Option_Strike')),
+        'expiry': _iso_date(r.get('Option_Expiry')),
+        'contracts': _safe_float(r.get('Share Quantity', '0')),
+        'isFlex': row_is_flex(r),
+    }
+
+
+def option_leg_expired(r: dict, as_of: str | None = None) -> bool:
+    """Option already past expiry as of the snapshot date."""
+    exp = _iso_date(r.get('Option_Expiry'))
+    as_of = as_of or get_as_of_date()
+    return bool(exp and as_of != 'unknown' and exp < as_of)
 
 
 def get_as_of_date() -> str:
@@ -599,10 +937,8 @@ def _parse_iso(s: str) -> date | None:
         return None
 
 
-def _snapshot_for_lookback(days_back: int) -> list[dict]:
-    """
-    Holdings rows from the snapshot closest to `days_back` CALENDAR days
-    before the latest snapshot.
+def _lookback_date(days_back: int) -> str | None:
+    """The date of the snapshot a `days_back` calendar-day diff is measured against (None with < 2 snapshots).
 
     History files land on an irregular cadence — weekends are occasionally
     present, market holidays leave gaps — so counting files ("5 files ago")
@@ -612,13 +948,13 @@ def _snapshot_for_lookback(days_back: int) -> list[dict]:
     """
     dates = get_available_dates()  # ISO strings, newest-first
     if len(dates) < 2:
-        return []
+        return None
     latest = _parse_iso(dates[0])
     if latest is None:
         # Unparseable filename date — degrade gracefully to index-based lookup
         # (~5 trading days per 7 calendar days).
         idx = min(max(1, round(days_back * 5 / 7)), len(dates) - 1)
-        return _read_csv(os.path.join(HISTORY_DIR, f'holdings_{dates[idx]}.csv'))
+        return dates[idx]
     target = latest - timedelta(days=days_back)
     chosen = None
     for d in dates[1:]:  # skip the latest snapshot itself
@@ -628,7 +964,45 @@ def _snapshot_for_lookback(days_back: int) -> list[dict]:
             break
     if chosen is None:
         chosen = dates[-1]  # not enough history — use the oldest snapshot we have
-    return _read_csv(os.path.join(HISTORY_DIR, f'holdings_{chosen}.csv'))
+    return chosen
+
+
+def _snapshot_for_lookback(days_back: int) -> list[dict]:
+    """Holdings rows from the snapshot `_lookback_date(days_back)` picks."""
+    chosen = _lookback_date(days_back)
+    return _read_csv(os.path.join(HISTORY_DIR, f'holdings_{chosen}.csv')) if chosen else []
+
+
+def comparison_date(period: str = 'daily') -> str | None:
+    """The snapshot date the deltas of `period` (daily/weekly/monthly) are measured against, using the SAME choice the diff makes
+    (daily = the previous trading-day file, weekly/monthly = `_lookback_date`)."""
+    if period == 'weekly':
+        return _lookback_date(7)
+    if period == 'monthly':
+        return _lookback_date(30)
+    dates = get_available_dates()
+    return dates[1] if len(dates) > 1 else None
+
+
+def trading_days_between(previous: str | None, as_of: str | None) -> int | None:
+    """Trading days in (previous, as_of]: 1 for consecutive sessions, more across a holiday or a missed scrape (the
+    skipped session is still a trading day the delta spans). None when either date is unknown."""
+    a, b = _parse_iso(previous or ''), _parse_iso(as_of or '')
+    if a is None or b is None or b <= a:
+        return None
+    n, d = 0, a
+    while d < b:
+        d += timedelta(days=1)
+        if _is_trading_day(d.isoformat()):
+            n += 1
+    return n
+
+
+def comparison_info(period: str = 'daily', as_of: str | None = None) -> dict:
+    """`previousDate` (what the deltas are measured against) and `comparisonTradingDays` (how many sessions that spans).
+    A catch-up fund's own span is catchUpSince -> asOfDate, and its deltas are null (see get_catch_up_funds)."""
+    prev = comparison_date(period)
+    return {'previousDate': prev, 'comparisonTradingDays': trading_days_between(prev, as_of or get_as_of_date())}
 
 
 def _row_price(r: dict) -> float:
@@ -668,6 +1042,75 @@ def _build_map(rows: list[dict]) -> dict:
     return m
 
 
+class _Rows(list):
+    """Snapshot rows plus `fund_meta`, computed once per file by _read_csv."""
+    fund_meta: dict
+
+
+def _fund_meta(rows) -> dict[str, tuple[bool, str | None]]:
+    """fund -> (every row carried forward?, latest real date of the carried rows).
+
+    Computed once per file (see _read_csv), not per diff: it only needs the
+    Refreshed flag and, for carried rows, their Source_Date.
+    """
+    n: dict[str, int] = defaultdict(int)
+    n_false: dict[str, int] = defaultdict(int)
+    last: dict[str, str] = {}
+    for r in rows:
+        fund = r.get('ETF Ticker', '')
+        n[fund] += 1
+        if row_refreshed(r) is False:
+            n_false[fund] += 1
+            d = row_file_date(r)
+            if d and d > last.get(fund, ''):
+                last[fund] = d
+    return {f: (n_false[f] == n[f], last.get(f)) for f in n}
+
+
+def _meta_of(rows) -> dict:
+    if isinstance(rows, dict):          # already a fund_meta
+        return rows
+    return getattr(rows, 'fund_meta', None) or _fund_meta(rows)
+
+
+def _catch_up_funds(curr_rows, prev_rows) -> dict[str, str | None]:
+    """Funds whose `prev` rows were all carried forward (Refreshed=False) while
+    `curr` is fresh: fund -> date the old rows are really from.
+
+    A fund the scraper couldn't fetch is carried forward day after day. When its
+    issuer file comes back, the diff against the carried rows is the whole gap's
+    trading (ARK: 2026-09-25 -> 2026-10-12) — not one day's. Reading that as
+    "today's" change would plant weeks of trades in signals, streaks and
+    divergences, so callers drop these funds from the pair instead.
+
+    Invariant this leans on: the scraper stamps or carries a WHOLE fund at once
+    (scrape_avantis.carry_forward_rows). A fund whose rows are only partly
+    carried is deliberately NOT guarded — tests/test_catch_up.py pins that.
+    A current fund with no Refreshed flag (None) counts as fresh.
+    """
+    cm, pm = _meta_of(curr_rows), _meta_of(prev_rows)
+    return {fund: since for fund, (all_false, since) in pm.items()
+            if all_false and fund in cm and not cm[fund][0]}
+
+
+def _without_funds(m: dict, funds) -> dict:
+    return {k: v for k, v in m.items() if v['fund'] not in funds} if funds else m
+
+
+def catch_up_funds_between(curr_rows, prev_rows) -> dict[str, str | None]:
+    return _catch_up_funds(curr_rows, prev_rows)
+
+
+def drop_funds_from_rows(rows: list[dict], funds) -> list[dict]:
+    return [r for r in rows if r.get('ETF Ticker', '') not in funds] if funds else rows
+
+
+def get_catch_up_funds() -> dict[str, str | None]:
+    """Funds whose latest daily change is a catch-up (see `_catch_up_funds`):
+    fund -> `sinceDate`, the last real disclosure the delta would span."""
+    return _catch_up_funds(get_latest_holdings(), get_previous_holdings())
+
+
 # Share ratios a corporate action can plausibly produce. A split multiplies
 # shares by k and divides price by k, leaving the position's VALUE untouched —
 # which is exactly how we tell it apart from a trade.
@@ -703,6 +1146,54 @@ def _split_factor(prev_shares: float, curr_shares: float,
         if abs(share_ratio / k - 1.0) < 0.02 and abs(price_ratio * k - 1.0) < 0.15:
             return k
     return 1.0
+
+
+# Day-over-day implied price ratios outside this band, with no recognisable
+# split, mean the share/value columns can't be trusted for that position.
+_MIN_PLAUSIBLE_PRICE_RATIO = 0.2
+_MAX_PLAUSIBLE_PRICE_RATIO = 5.0
+
+
+def _shares_traded(prev_shares: float, curr_shares: float, split: float = 1.0) -> float | None:
+    """Split-adjusted share change, or None when either side has no usable count.
+
+    A 4:1 split turns 100 shares into 400 with nothing bought; the trade is
+    `curr - prev * split`. Written options carry negative counts and funds that
+    report only weights carry 0 — both read as "unknown", never as a trade.
+    """
+    if prev_shares <= 0 or curr_shares <= 0:
+        return None
+    traded = curr_shares - prev_shares * split
+    return 0.0 if abs(traded) < 1e-6 else traded
+
+
+def change_direction(kind: str, active: float, prev_shares: float = 0.0,
+                     curr_shares: float = 0.0, split: float = 1.0) -> str:
+    """'buying' / 'selling' / 'unchanged': which way the position was TRADED.
+
+    The badge truth, not the signal. `activeWeightDelta` nets each trade against
+    the fund's pro-rata flow, so a buy smaller than the day's creation units
+    comes out slightly negative (2026-10-20: AVUS added 5,170 AMZN and the app
+    said TRIM; 1,123 of 3,381 rows with a real share move carried the opposite
+    sign). The share count is what the fund actually did: a position whose
+    count rose is never 'selling', one whose count fell is never 'buying'. NEW
+    is buying and REMOVED is selling. Only when no share count is usable does
+    the active figure decide. Significance, conviction, ranking, streaks and
+    divergences still key off `activeWeightDelta`; streaks additionally
+    require the share count to agree (see _compute_streaks).
+    """
+    if kind == 'NEW':
+        return 'buying'
+    if kind == 'REMOVED':
+        return 'selling'
+    traded = _shares_traded(prev_shares, curr_shares, split)
+    if traded is None:
+        traded = active
+    if traded > 0:
+        return 'buying'
+    if traded < 0:
+        return 'selling'
+    return 'unchanged'
 
 
 def _active_weight_deltas(curr: dict, prev: dict) -> dict[tuple[str, str], float]:
@@ -753,6 +1244,7 @@ def _active_weight_deltas(curr: dict, prev: dict) -> dict[tuple[str, str], float
         prev_by_fund[key[0]].append(key)
 
     active: dict[tuple[str, str], float] = {}
+    unreliable: set[tuple[str, str]] = set()
     for _fund, keys in prev_by_fund.items():
         prev_sum = sum(prev[k]['weight'] for k in keys)
         if prev_sum <= 0:
@@ -771,7 +1263,16 @@ def _active_weight_deltas(curr: dict, prev: dict) -> dict[tuple[str, str], float
                 # k * price_ratio, not price_ratio. Without this the split
                 # reads as a massive discretionary buy.
                 split = _split_factor(p['shares'], c['shares'], p['price'], c['price'])
-                ratio = (c['price'] / p['price']) * split
+                price_ratio = c['price'] / p['price']
+                if split == 1.0 and not (_MIN_PLAUSIBLE_PRICE_RATIO <= price_ratio <= _MAX_PLAUSIBLE_PRICE_RATIO):
+                    # Implied price (value / shares) moved >5x overnight and it
+                    # is not a recognised split: a corporate action or provider
+                    # restatement we can't model (AVIV IAG: shares 1,333,518 ->
+                    # 25,381, implied price ~26x, came out as a fake -8.77pp
+                    # "active" sell). Treat as no drift and report 0 below.
+                    unreliable.add(k)
+                else:
+                    ratio = price_ratio * split
             ratios[k] = ratio
             denom += p['weight'] * ratio
         if denom <= 0:
@@ -779,7 +1280,7 @@ def _active_weight_deltas(curr: dict, prev: dict) -> dict[tuple[str, str], float
         for k in keys:
             drift = prev[k]['weight'] * ratios[k] / denom * prev_sum
             curr_weight = curr[k]['weight'] if k in curr else 0.0
-            active[k] = curr_weight - drift
+            active[k] = 0.0 if k in unreliable else curr_weight - drift
 
     # A position with no previous snapshot has no drift to subtract — all of it
     # is a decision the manager made today.
@@ -802,17 +1303,30 @@ def _changes_between(curr_rows: list[dict], prev_rows: list[dict], *, include_op
     see `_active_weight_deltas`). Direction and conviction downstream key off
     the active figure; the raw one is retained so existing consumers and the
     fund-level "how did this position's weight actually move" view still work.
+
+    `direction` ('buying' / 'selling' / 'unchanged') is the split-adjusted
+    share-count direction (`change_direction`): what the ADD/TRIM badge shows.
+    It can disagree with the sign of `activeWeightDelta` (a buy smaller than
+    the fund's inflow is 'buying' with a slightly negative active tilt) — that
+    is the point. Filters on `direction=` keep the active-sign (signal) meaning.
     """
     curr = _build_map(curr_rows)
     prev = _build_map(prev_rows)
+    # A fund coming back from carried-forward rows would report its whole gap
+    # as one window's trades — in daily, weekly and monthly alike, since all
+    # three come through here. Drop it from both sides (before the per-fund
+    # renormalization in _active_weight_deltas, which is zero-sum per fund).
+    catch_up = _catch_up_funds(curr_rows, prev_rows)
+    curr, prev = _without_funds(curr, catch_up), _without_funds(prev, catch_up)
     # Computed over the FULL maps (options + cash included) before any junk or
     # option filtering, so the per-fund renormalization sees the whole book.
     active = _active_weight_deltas(curr, prev)
     changes: list[dict] = []
+    aum_usd_by_fund: dict[str, int | None] = {}
 
     def _record(c: dict, kind: str, weight_delta: float, shares_delta: float,
                 active_delta: float, prev_weight: float = 0.0,
-                prev_shares: float = 0.0) -> dict:
+                prev_shares: float = 0.0, split: float = 1.0) -> dict:
         is_option = bool(c.get('option_type'))
         rec: dict = {
             'fund': c['fund'],
@@ -821,15 +1335,25 @@ def _changes_between(curr_rows: list[dict], prev_rows: list[dict], *, include_op
             'sector': c['sector'],
             'weightDelta': round(weight_delta, 4),
             'activeWeightDelta': round(active_delta, 4),
+            'direction': change_direction(kind, active_delta, prev_shares, c['shares'], split),
             'sharesDelta': round(shares_delta, 2),
             'currentWeight': round(c['weight'], 4),
             'previousWeight': round(prev_weight, 4),
             'currentShares': round(c['shares'], 2),
             'previousShares': round(prev_shares, 2),
+            # The fund's own per-share mark (market value / shares) on the
+            # snapshot date: an end-of-day valuation, never an execution price.
+            'price': round(c['price'], 4) if c.get('price') else None,
             'type': kind,
             'isOption': is_option,
             'fundCategory': get_fund_category(c['fund']),
         }
+        fund = c['fund']
+        if fund not in aum_usd_by_fund:
+            aum_usd_by_fund[fund] = get_fund_aum_usd(fund)
+        aum_usd = aum_usd_by_fund[fund]
+        rec['positionUsd'] = round(c['weight'] / 100 * aum_usd) if aum_usd is not None else None
+        rec['activeFlowUsd'] = round(rec['activeWeightDelta'] / 100 * aum_usd) if aum_usd is not None else None
         if include_options and is_option:
             rec['optionDetails'] = {
                 'type': c.get('option_type', ''),
@@ -853,12 +1377,12 @@ def _changes_between(curr_rows: list[dict], prev_rows: list[dict], *, include_op
             wd = c['weight'] - p['weight']
             sd = c['shares'] - p['shares']
             if abs(wd) > 0.0001 or abs(sd) > 0:
+                split = _split_factor(p['shares'], c['shares'], p['price'], c['price'])
                 rec = _record(c, 'CHANGED', wd, sd, active.get(key, wd),
-                              prev_weight=p['weight'], prev_shares=p['shares'])
+                              prev_weight=p['weight'], prev_shares=p['shares'], split=split)
                 # A 4:1 split shows sharesDelta=+13,185 while nothing was
                 # bought. Flag it so consumers don't read the raw share move as
-                # a purchase; activeWeightDelta already accounts for it.
-                split = _split_factor(p['shares'], c['shares'], p['price'], c['price'])
+                # a purchase; activeWeightDelta and direction already account for it.
                 if split != 1.0:
                     rec['splitFactor'] = round(split, 4)
                 changes.append(rec)
@@ -921,6 +1445,7 @@ def compute_monthly_changes(*, include_options: bool = False) -> list[dict]:
     return _changes_between(get_latest_holdings(), older, include_options=include_options)
 
 
+@_with_aum_snapshot
 def _blend_institutional(rows: list[dict], total_aum: float) -> tuple[dict, dict, dict, dict]:
     """AUM-weighted blended portfolio weight per underlying ticker.
 
@@ -943,7 +1468,7 @@ def _blend_institutional(rows: list[dict], total_aum: float) -> tuple[dict, dict
         if not is_institutional_fund(fund):
             continue
         aum = get_fund_aum(fund)
-        if aum <= 0:
+        if aum is None or aum <= 0:
             continue
         ticker = _clean_ticker(r.get('Ticker', ''))
         if _is_junk_ticker(ticker):
@@ -956,7 +1481,17 @@ def _blend_institutional(rows: list[dict], total_aum: float) -> tuple[dict, dict
     return weight, name, sector, funds
 
 
+@functools.lru_cache(maxsize=16)
+def _institutional_flow_cached(as_of: str, period: str, limit: int) -> dict:
+    return _compute_institutional_flow(period, limit)
+
+
 def compute_institutional_flow(period: str = 'daily', limit: int = 25) -> dict:
+    """Memoized per data date — the result only changes when a new snapshot lands."""
+    return _institutional_flow_cached(get_as_of_date(), period, limit)
+
+
+def _compute_institutional_flow(period: str = 'daily', limit: int = 25) -> dict:
     """Cross-fund 'institutions as a whole' flow over a daily/weekly/monthly window.
 
     Blends every stock-picking fund (income funds excluded) into one
@@ -984,12 +1519,17 @@ def compute_institutional_flow(period: str = 'daily', limit: int = 25) -> dict:
     # which correctly surfaces a freshly built position.
     inst_funds = {r.get('ETF Ticker', '') for r in latest
                   if is_institutional_fund(r.get('ETF Ticker', ''))}
-    total_aum = sum(get_fund_aum(f) for f in inst_funds)
+    total_aum = sum(get_fund_aum(f) or 0 for f in inst_funds)
     if total_aum <= 0:
         return empty
 
-    new_w, name, sector, funds_now = _blend_institutional(latest, total_aum)
-    old_w, _, _, _ = _blend_institutional(older, total_aum)
+    # A fund returning from carried-forward rows would add its whole gap to
+    # this window; drop it from BOTH sides. The denominator stays put so every
+    # other ticker's number is unchanged.
+    catch_up = catch_up_funds_between(latest, older)
+    new_w, name, sector, funds_now = _blend_institutional(
+        drop_funds_from_rows(latest, catch_up), total_aum)
+    old_w, _, _, _ = _blend_institutional(drop_funds_from_rows(older, catch_up), total_aum)
 
     rows: list[dict] = []
     for ticker in set(new_w) | set(old_w):
@@ -1009,9 +1549,9 @@ def compute_institutional_flow(period: str = 'daily', limit: int = 25) -> dict:
         })
 
     buying = sorted([r for r in rows if r['weightDelta'] > 0],
-                    key=lambda x: -x['weightDelta'])[:limit]
+                    key=lambda x: (-x['weightDelta'], x['ticker']))[:limit]
     selling = sorted([r for r in rows if r['weightDelta'] < 0],
-                     key=lambda x: x['weightDelta'])[:limit]
+                     key=lambda x: (x['weightDelta'], x['ticker']))[:limit]
     return {
         'period': period,
         'asOfDate': get_as_of_date(),
@@ -1036,7 +1576,17 @@ def _trend_signal(monthly: float, weekly: float, daily: float) -> str:
     return 'distributing' if daily <= 0 else 'bottoming'
 
 
+@functools.lru_cache(maxsize=16)
+def _institutional_trend_cached(as_of: str, limit: int) -> dict:
+    return _compute_institutional_trend(limit)
+
+
 def compute_institutional_trend(limit: int = 15) -> dict:
+    """Memoized per data date — the result only changes when a new snapshot lands."""
+    return _institutional_trend_cached(get_as_of_date(), limit)
+
+
+def _compute_institutional_trend(limit: int = 15) -> dict:
     """Per-ticker institutional flow across all three horizons at once.
 
     Blends every stock-picking fund into one AUM-weighted book (income funds
@@ -1054,23 +1604,36 @@ def compute_institutional_trend(limit: int = 15) -> dict:
 
     inst_funds = {r.get('ETF Ticker', '') for r in latest
                   if is_institutional_fund(r.get('ETF Ticker', ''))}
-    total_aum = sum(get_fund_aum(f) for f in inst_funds)
+    total_aum = sum(get_fund_aum(f) or 0 for f in inst_funds)
     if total_aum <= 0:
         return empty
 
     cur_w, name, sector, funds_now = _blend_institutional(latest, total_aum)
     prev = get_previous_holdings()
     wk = _snapshot_for_lookback(7)
-    prev_w = _blend_institutional(prev, total_aum)[0] if prev else {}
-    wk_w = _blend_institutional(wk, total_aum)[0] if wk else {}
-    mo_w = _blend_institutional(mo, total_aum)[0]
+    # Each horizon compares today against its own start snapshot. If a fund's
+    # rows at that start were carried forward (a stale stretch ending today),
+    # the delta is the whole gap, so the fund is dropped from both sides of
+    # THAT horizon (see _catch_up_funds). Denominator unchanged.
+    def _horizon(older):
+        if not older:
+            return cur_w, {}
+        drop = catch_up_funds_between(latest, older)
+        if not drop:
+            return cur_w, _blend_institutional(older, total_aum)[0]
+        return (_blend_institutional(drop_funds_from_rows(latest, drop), total_aum)[0],
+                _blend_institutional(drop_funds_from_rows(older, drop), total_aum)[0])
+
+    cur_d, prev_w = _horizon(prev)
+    cur_wk, wk_w = _horizon(wk)
+    cur_mo, mo_w = _horizon(mo)
 
     rows = []
     for t in set(cur_w) | set(mo_w):
         cur = cur_w.get(t, 0.0)
-        daily = cur - prev_w.get(t, 0.0)
-        weekly = cur - wk_w.get(t, 0.0)
-        monthly = cur - mo_w.get(t, 0.0)
+        daily = (cur_d.get(t, 0.0) if prev else cur) - prev_w.get(t, 0.0)
+        weekly = (cur_wk.get(t, 0.0) if wk else cur) - wk_w.get(t, 0.0)
+        monthly = cur_mo.get(t, 0.0) - mo_w.get(t, 0.0)
         if round(monthly, 4) == 0 and round(weekly, 4) == 0 and round(daily, 4) == 0:
             continue
         rows.append({
@@ -1093,16 +1656,24 @@ def compute_institutional_trend(limit: int = 15) -> dict:
     }
 
 
+def tracked_funds(latest: list[dict]) -> set[str]:
+    """Funds with at least one row in the latest file, minus EXCLUDED_FUNDS.
+
+    The single definition behind both /stats `fundsTracked` and the length of
+    the /funds list, so the two can never disagree.
+    """
+    return {r.get('ETF Ticker', '') for r in latest} - EXCLUDED_FUNDS - {''}
+
+
 def get_global_stats(changes: list[dict] | None = None) -> dict:
     latest = get_latest_holdings()
-    funds = set()
+    funds = tracked_funds(latest)
     tickers = set()
     options = 0
     puts = 0
     calls = 0
 
     for r in latest:
-        funds.add(r.get('ETF Ticker', ''))
         if r.get('Option_Type', ''):
             options += 1
             if r.get('Option_Type', '') == 'Put':
@@ -1161,11 +1732,257 @@ def _filter_streaks_by_category(streaks: dict[tuple[str, str], int],
     return {k: v for k, v in streaks.items() if get_fund_category(k[0]) == category}
 
 
+# ─── Per-snapshot result memo ────────────────────────────────────────────────
+# get_signals / get_briefing / get_full_payload recompute everything per request
+# (~3s warm: _compute_streaks alone re-parses and re-diffs ten CSVs, and the
+# 5-slot CSV cache thrashes on that ten-file scan). The answer only changes when
+# the data does, so cache the FULL result keyed on a signature of the history
+# files the call can read: directory mtime plus (date, mtime_ns, size) of the
+# newest N files. That is the same (mtime, size) notion _read_csv_cached and
+# _fund_aum_map already use, so a same-day re-scrape (rewritten file) and a new
+# day's file both invalidate. Two uvicorn workers each keep their own memo.
+#
+# WHAT EACH MEMOIZED FUNCTION READS (the signature must cover all of it):
+#   get_signals(category)       newest 2 history CSVs (latest + previous, for the daily
+#                               changes and the catch-up check) + newest 10 (streaks);
+#                               fund AUM derives from the LATEST CSV (_fund_aum_map)
+#   get_briefing(category)      same files as get_signals (options rows live in the same CSVs)
+#   get_full_payload(category)  same files, plus get_global_stats / get_catch_up_funds,
+#                               which read only latest + previous
+#   _compute_streaks(max_days)  the newest `max_days` CSVs (default 10)
+#   Not history files: FUND_AUM, _SECTOR_FALLBACK, EXCLUDED_FUNDS, _BROAD_FUNDS and the
+#   category tables are in-code constants (they change only with a deploy, which also
+#   resets this per-process memo). Nothing here reads a JSON snapshot, the clock, or
+#   the network. `_is_trading_day` is date arithmetic on the file names.
+# So depth = _SIGNATURE_FILES (12 = 10 streak files + latest/previous margin) for the
+# three public functions, and max(12, max_days + 2) for _compute_streaks: the
+# signature is derived from the call's own parameters, never a fixed window that a
+# deeper call can read past.
+_SIGNATURE_FILES = 12
+_MEMO_MAX = 16
+_memo: "OrderedDict[tuple, tuple]" = OrderedDict()   # key -> (signature, depth, value)
+_memo_lock = threading.Lock()
+_memo_key_locks: dict[tuple, threading.Lock] = {}
+
+
+def snapshot_signature(depth: int = _SIGNATURE_FILES) -> tuple:
+    """Changes whenever one of the newest `depth` history files is added or rewritten."""
+    try:
+        dir_mtime = os.stat(HISTORY_DIR).st_mtime_ns
+    except OSError:
+        return (HISTORY_DIR, None, ())
+    parts = []
+    for d in get_available_dates()[:depth]:
+        try:
+            st = os.stat(os.path.join(HISTORY_DIR, f'holdings_{d}.csv'))
+            parts.append((d, st.st_mtime_ns, st.st_size))
+        except OSError:
+            parts.append((d, None, None))
+    return (HISTORY_DIR, dir_mtime, tuple(parts))
+
+
+def _memoize_per_snapshot(fn=None, *, depth=None, copy_result=True):
+    """Memoize a pure, keyword-parameterised data function per snapshot signature.
+
+    `depth` is an int, or a callable (args, kwargs) -> int giving how many of the
+    newest history files THIS call can read (default _SIGNATURE_FILES). Returns a
+    deep copy so callers (REST, MCP, notifications) may mutate the result freely.
+    `fn.__wrapped__` is the uncached original. Entries of the same depth from an
+    older signature are dropped on insert, and the table is size-bounded.
+    `copy_result=False` returns the SHARED cached object (callers must treat it as
+    read-only and copy what they hand out): used for the large full-ranked-list
+    entries that many `limit` slices are cut from.
+    """
+    def decorate(fn):
+        @functools.wraps(fn)
+        def wrapper(*args, **kwargs):
+            n = depth(args, kwargs) if callable(depth) else (depth or _SIGNATURE_FILES)
+            sig = snapshot_signature(n)
+            key = (fn.__name__, args, tuple(sorted(kwargs.items())))
+            with _memo_lock:
+                hit = _memo.get(key)
+                if hit is not None and hit[0] == sig:
+                    _memo.move_to_end(key)
+                    return copy.deepcopy(hit[2]) if copy_result else hit[2]
+                klock = _memo_key_locks.setdefault(key, threading.Lock())
+            with klock:                       # one computation per key; others wait for it
+                with _memo_lock:
+                    hit = _memo.get(key)
+                    if hit is not None and hit[0] == sig:
+                        return copy.deepcopy(hit[2]) if copy_result else hit[2]
+                with aum_snapshot_scope():
+                    value = fn(*args, **kwargs)
+                with _memo_lock:
+                    for k in [k for k, (s_, d_, _) in _memo.items() if d_ == n and s_ != sig]:
+                        del _memo[k]          # stale snapshot (same depth): free it
+                    _memo[key] = (sig, n, value)
+                    _memo.move_to_end(key)
+                    while len(_memo) > _MEMO_MAX:
+                        _memo.popitem(last=False)
+                return copy.deepcopy(value) if copy_result else value
+        return wrapper
+    return decorate(fn) if fn is not None else decorate
+
+
+def clear_result_memo() -> None:
+    with _memo_lock:
+        _memo.clear()
+
+
+def _changes_signature_depth(period: str) -> int:
+    """Cover the actual calendar-lookback file, even with very sparse history."""
+    if period == 'daily':
+        return 2
+    dates = get_available_dates()
+    if len(dates) < 2:
+        return max(2, len(dates))
+    latest = _parse_iso(dates[0])
+    days = 7 if period == 'weekly' else 30
+    if latest is None:
+        return min(max(1, round(days * 5 / 7)), len(dates) - 1) + 1
+    target = latest - timedelta(days=days)
+    for i, d in enumerate(dates[1:], 1):
+        parsed = _parse_iso(d)
+        if parsed is not None and parsed <= target:
+            return i + 1
+    return len(dates)
+
+
+@_memoize_per_snapshot(depth=lambda args, kwargs: _changes_signature_depth(args[0] if args else kwargs.get('period', 'daily')))
+def _full_changes(period: str = 'daily') -> dict:
+    """Full guarded equity book, memoized before request filters/paging.
+
+    Inputs: latest + previous (daily), or latest + chosen calendar lookback
+    (weekly/monthly); latest also supplies AUM. Fund/sector/category rules are
+    deployed constants. No JSON snapshots, network, wall clock or option rows.
+    Token is checked around computation so a sync cannot publish mixed data.
+    """
+    for _ in range(3):
+        before = snapshot_signature(_changes_signature_depth(period))
+        compute = {'daily': compute_daily_changes, 'weekly': compute_weekly_changes,
+                   'monthly': compute_monthly_changes}[period]
+        rows = compute()
+        as_of = get_as_of_date()
+        after = snapshot_signature(_changes_signature_depth(period))
+        if before == after:
+            return {'asOfDate': as_of, **comparison_info(period, as_of), 'snapshot': hashlib.sha256(repr(after).encode()).hexdigest(),
+                    'changes': rows}
+    raise RuntimeError('Snapshot changed while computing changes; retry.')
+
+
+def query_changes(*, period: str = 'daily', fund: str | None = None,
+                  provider: str | None = None, direction: str | None = None,
+                  category: str | None = None, sector: str | None = None,
+                  q: str | None = None, change_type: str | None = None,
+                  stable: bool = True) -> dict:
+    """Apply filters to the full snapshot memo. Legacy ordering is opt-in retained."""
+    result = _full_changes(period=period)
+    rows = result['changes']
+    if category:
+        rows = [r for r in rows if r.get('fundCategory') == category]
+    if fund:  # Existing contract: explicit fund takes precedence over provider.
+        rows = [r for r in rows if r['fund'] == fund.upper()]
+    elif provider:
+        rows = [r for r in rows if FUND_PROVIDERS.get(r['fund'], r['fund']) == provider]
+    if direction == 'buying':
+        rows = [r for r in rows if r.get('activeWeightDelta') is not None and r['activeWeightDelta'] > 0]
+    elif direction == 'selling':
+        rows = [r for r in rows if r.get('activeWeightDelta') is not None and r['activeWeightDelta'] < 0]
+    if sector:
+        rows = [r for r in rows if r.get('sector') == sector]
+    if q:
+        needle = q.strip().casefold()
+        rows = [r for r in rows if any(needle in str(r.get(k) or '').casefold()
+                                      for k in ('ticker', 'name', 'fund'))]
+    if change_type:
+        rows = [r for r in rows if r.get('type') == change_type]
+    if stable:
+        rows.sort(key=lambda r: (r.get('activeWeightDelta') is None,
+                                 -abs(r.get('activeWeightDelta') or 0), r['fund'],
+                                 r['ticker'], r['type']))
+    return {**result, 'changes': rows}
+
+
+def prewarm_snapshot_caches(should_stop=lambda: False) -> bool:
+    """Compute the common requests so the first real one is instant.
+
+    `should_stop` is checked between units of work (a single unit, ~3s, cannot be
+    interrupted). Returns True if every unit ran, False if it stopped early."""
+    for category in (None, 'active-equity'):
+        for unit in (get_full_payload, get_briefing, get_signals):
+            if should_stop():
+                return False
+            unit(category=category)
+    if should_stop():
+        return False
+    query_holdings()          # the /holdings book (first page request is then instant)
+    if should_stop():
+        return False
+    _full_changes(period='daily')  # reuse the guarded daily book for discovery pages
+    if should_stop():
+        return False
+    _ticker_snapshot_index(get_latest_holdings)
+    if should_stop():
+        return False
+    # Same positional argument get_stock_detail uses: the memo key includes args, so
+    # `_stock_history_index()` and `_stock_history_index(30)` would be two cached copies.
+    _stock_history_index(30)
+    return True
+
+
+class SnapshotPrewarmer:
+    """Background thread: prewarm at startup and again whenever the snapshot
+    signature changes (a data-only sync adds a CSV with NO restart, so this is
+    what keeps the first post-sync request fast). Each uvicorn worker runs its
+    own. Failures are swallowed: prewarming is an optimisation, never a dependency."""
+
+    def __init__(self, interval_s: float = 30.0, on_error=None):
+        self._interval = interval_s
+        self._stop = threading.Event()
+        self._thread: threading.Thread | None = None
+        self._on_error = on_error or (lambda e: None)
+        self._last: tuple | None = None
+
+    def _tick(self) -> None:
+        try:
+            sig = snapshot_signature(_stock_signature_depth())
+            if sig != self._last and prewarm_snapshot_caches(self._stop.is_set) is not False:
+                self._last = sig            # only a COMPLETE warm counts as done
+        except Exception as e:  # noqa: BLE001
+            self._on_error(e)
+
+    def _run(self) -> None:
+        while not self._stop.is_set():
+            self._tick()
+            self._stop.wait(self._interval)
+
+    def start(self) -> None:
+        if self._thread is None:
+            self._thread = threading.Thread(target=self._run, name="snapshot-prewarm", daemon=True)
+            self._thread.start()
+
+    def stop(self, timeout: float = 10.0) -> bool:
+        """Ask the thread to stop and wait up to `timeout`s. Returns True once it is dead.
+        An in-flight unit of work (<= a few seconds) finishes first; no further unit starts."""
+        self._stop.set()
+        t = self._thread
+        if t is None:
+            return True
+        t.join(timeout)
+        return not t.is_alive()
+
+
+@_memoize_per_snapshot(depth=lambda args, kwargs: max(_SIGNATURE_FILES, int(args[0] if args else kwargs.get('max_days', 10)) + 2))
 def _compute_streaks(max_days: int = 10) -> dict[tuple[str, str], int]:
     """
     Read up to `max_days` of history files and compute consecutive-day
     streaks per (fund, ticker). Positive = accumulating, negative = reducing.
     Only streaks of magnitude >= 2 are returned.
+
+    A day counts only when the share count moved the same way as the active
+    weight (funds that report no usable count fall back to the weight alone):
+    an unchanged count is drift, and a count moving against the active sign is
+    a creation or redemption basket, not a call.
 
     Mirrors getStreaks() from holdings.ts (review #10).
 
@@ -1179,30 +1996,53 @@ def _compute_streaks(max_days: int = 10) -> dict[tuple[str, str], int]:
         return {}
 
     snapshots: list[dict[tuple[str, str], dict]] = []
+    snapshot_meta: list[dict] = []
     for d in dates[:max_days]:
         rows = _read_csv(os.path.join(HISTORY_DIR, f'holdings_{d}.csv'))
         snapshots.append(_build_map(rows))
+        snapshot_meta.append(_meta_of(rows))
 
     # pair_active[i] = drift-adjusted move from snapshots[i] (older) into
     # snapshots[i-1] (newer). Index 0 is unused; days are newest-first.
     pair_active: list[dict | None] = [None]
+    pair_catch_up: list[dict] = [{}]
     for i in range(1, len(snapshots)):
-        pair_active.append(_active_weight_deltas(snapshots[i - 1], snapshots[i]))
+        catch_up = _catch_up_funds(snapshot_meta[i - 1], snapshot_meta[i])
+        pair_catch_up.append(catch_up)
+        pair_active.append(_active_weight_deltas(_without_funds(snapshots[i - 1], catch_up),
+                                                 _without_funds(snapshots[i], catch_up)))
 
     streaks: dict[tuple[str, str], int] = {}
     newest = snapshots[0]
     for key, curr in newest.items():
-        if curr['option_type']:
+        # Cash sleeves, money-market funds, CUSIPs and swap legs roll every day
+        # and won every streak on the board (FDRX's TRS leg, 8 days, 2026-12-03).
+        if curr['option_type'] or _is_junk_ticker(key[1]):
             continue
         streak = 0
         for i in range(1, len(snapshots)):
+            if key[0] in pair_catch_up[i]:
+                break                       # gap, not a day: the streak ends here
             prev = snapshots[i].get(key)
             if prev is None:
                 if streak == 0:
                     streak = 1
                 break
-            raw_delta = snapshots[i - 1].get(key, {}).get('weight', 0.0) - prev['weight']
+            curr_i = snapshots[i - 1].get(key, {})
+            raw_delta = curr_i.get('weight', 0.0) - prev['weight']
             day_delta = (pair_active[i] or {}).get(key, raw_delta)
+            # The share count is what the fund did (see change_direction). A day
+            # whose count did not move is drift, not a trade, and one whose count
+            # moved against the active sign is a pro-rata creation/redemption
+            # the manager under- or over-filled: either ends the streak. CQTM
+            # 2026-12-03 added ~28% to every holding (RGTI +64,386 shares) and
+            # the briefing called it a 6-day RGTI selling streak.
+            traded = _shares_traded(
+                prev.get('shares', 0.0), curr_i.get('shares', 0.0),
+                _split_factor(prev.get('shares', 0.0), curr_i.get('shares', 0.0),
+                              prev.get('price', 0.0), curr_i.get('price', 0.0)))
+            if traded is not None and (traded == 0 or (traded > 0) != (day_delta > 0)):
+                break
             if day_delta > 0.001:
                 if streak >= 0:
                     streak += 1
@@ -1220,7 +2060,7 @@ def _compute_streaks(max_days: int = 10) -> dict[tuple[str, str], int]:
     return streaks
 
 
-def _signals_from(changes: list[dict], streaks: dict[tuple[str, str], int] | None = None) -> dict:
+def _signals_from(changes: list[dict], streaks: dict[tuple[str, str], int] | None = None, *, limit: int | None = 10) -> dict:
     """
     Compute top buying/selling signals from a precomputed changes list.
 
@@ -1240,6 +2080,8 @@ def _signals_from(changes: list[dict], streaks: dict[tuple[str, str], int] | Non
     if streaks is None:
         streaks = {}
 
+    # Resolve each participating fund once, then reuse for rows and scoring.
+    fund_aums: dict[str, float | None] = {}
     # Group equity changes by ticker (options live in their own bucket)
     by_ticker: dict[str, dict] = defaultdict(lambda: {
         'name': '', 'sector': '',
@@ -1252,6 +2094,10 @@ def _signals_from(changes: list[dict], streaks: dict[tuple[str, str], int] | Non
         threshold = _significance_threshold(c['fund'])
         if abs(c['activeWeightDelta']) < threshold:
             continue
+        fund = c['fund']
+        if fund not in fund_aums:
+            fund_aums[fund] = get_fund_aum(fund)
+        aum = fund_aums[fund]
         entry = by_ticker[c['ticker']]
         entry['name'] = c['name'] or entry['name']
         entry['sector'] = c['sector'] or entry['sector']
@@ -1266,7 +2112,8 @@ def _signals_from(changes: list[dict], streaks: dict[tuple[str, str], int] | Non
             # $B, from get_fund_aum() — lets consumers (dashboard/equity page
             # dollar-exposure estimates) read AUM straight off the signal
             # instead of re-deriving it client-side.
-            'aum': get_fund_aum(c['fund']),
+            'aum': aum,
+            'aumUsd': round(aum * 1e9) if aum is not None else None,
         })
 
     signals: list[dict] = []
@@ -1279,7 +2126,7 @@ def _signals_from(changes: list[dict], streaks: dict[tuple[str, str], int] | Non
             total_wd = sum(f['activeWeightDelta'] for f in side_funds)
             total_raw_wd = sum(f['rawWeightDelta'] for f in side_funds)
             providers = sorted({FUND_PROVIDERS.get(f['fund'], f['fund']) for f in side_funds})
-            aum_total = sum(get_fund_aum(f['fund']) or 0.01 for f in side_funds)
+            aum_total = sum(fund_aums[f['fund']] or 0.01 for f in side_funds)
             avg_aum = aum_total / len(side_funds)
             # Streak — max abs streak across funds in this signal
             streak = 0
@@ -1317,9 +2164,11 @@ def _signals_from(changes: list[dict], streaks: dict[tuple[str, str], int] | Non
     # - 'convictionScore' (new, dashboard-shaped) is the additive richer score
     # We sort by convictionScore since that's what the dashboard uses.
     signals.sort(key=lambda x: -x['convictionScore'])
+    # `limit` only truncates the one shared ranking: None returns every signal, in
+    # exactly the order the default top-10 is cut from.
     return {
-        'buying': [s for s in signals if s['direction'] == 'buying'][:10],
-        'selling': [s for s in signals if s['direction'] == 'selling'][:10],
+        'buying': [s for s in signals if s['direction'] == 'buying'][:limit],
+        'selling': [s for s in signals if s['direction'] == 'selling'][:limit],
     }
 
 
@@ -1339,10 +2188,14 @@ def _activity_from(changes: list[dict]) -> dict:
     reducing: list[dict] = []
     options_activity: list[dict] = []
     for r in changes:
-        if _is_junk_ticker(r['ticker']):
-            continue
         if r.get('isOption'):
+            # Option contract tickers ("MSTR  261016C00095000") are deliberately
+            # junk-shaped, so they must skip the equity junk filter (as
+            # _changes_between does). Checking junk first emptied optionsActivity
+            # and the briefing's notableOptions entirely.
             options_activity.append(r)
+            continue
+        if _is_junk_ticker(r['ticker']):
             continue
         if abs(r['activeWeightDelta']) < _significance_threshold(r['fund']):
             continue
@@ -1385,6 +2238,8 @@ def _briefing_from(
     signals: dict,
     activity: dict,
     streaks: dict[tuple[str, str], int],
+    *,
+    everything: bool = False,
 ) -> dict:
     """
     Pre-market briefing: top buys/sells, multi-provider convergence, active
@@ -1397,7 +2252,9 @@ def _briefing_from(
     cross_fund = sorted(
         [s for s in buying + selling if s.get('providerCount', 0) >= 2],
         key=lambda s: -s.get('convictionScore', 0),
-    )[:5]
+    )
+    if not everything:
+        cross_fund = cross_fund[:5]
 
     notable_options: list[dict] = []
     for r in activity.get('optionsActivity', [])[:5]:
@@ -1419,12 +2276,24 @@ def _briefing_from(
     ]
     active_streaks.sort(key=lambda s: -s['days'])
 
+    # Brand-new equity positions, biggest dollar bet first. A $124M MRNA entry
+    # by CGGO ranked 8th on conviction (one fund, mid-sized AUM) and was
+    # invisible on the briefing; a manager going from 0 to a 1% position is the
+    # clearest call on the board and deserves its own line.
+    notable_entries = sorted(
+        [r for r in activity.get('accumulating', []) if r.get('type') == 'NEW'],
+        key=lambda r: (-(r.get('positionUsd') or 0), -r.get('currentWeight', 0)),
+    )
+
+    # everything=True keeps the full ranked lists (the `limit` slices are cut from
+    # these); the default keeps today's 3 / 3 / 5 / 10 / 5.
     return {
-        'topBuys': buying[:3],
-        'topSells': selling[:3],
+        'topBuys': buying if everything else buying[:3],
+        'topSells': selling if everything else selling[:3],
         'crossFundConvergence': cross_fund,
-        'activeStreaks': active_streaks[:10],
+        'activeStreaks': active_streaks if everything else active_streaks[:10],
         'notableOptions': notable_options,
+        'notableEntries': notable_entries if everything else notable_entries[:5],
     }
 
 
@@ -1522,6 +2391,7 @@ def _divergences_from(changes: list[dict]) -> list[dict]:
 
 
 # ─── Public wrappers (each still callable standalone) ──────────────
+@_memoize_per_snapshot
 def get_signals(*, category: str | None = None) -> dict:
     """Top buying/selling signals with conviction scores.
 
@@ -1581,8 +2451,11 @@ def compute_layering_patterns(window_days: int = 5, min_funds: int = 3,
 
     # Read each needed snapshot once; index maps by trading-day position.
     maps: dict[int, dict] = {}
+    metas: dict[int, dict] = {}
     for i in range(start - 1, len(ordered)):
-        maps[i] = _build_map(_read_csv(os.path.join(HISTORY_DIR, f'holdings_{ordered[i]}.csv')))
+        rows = _read_csv(os.path.join(HISTORY_DIR, f'holdings_{ordered[i]}.csv'))
+        maps[i] = _build_map(rows)
+        metas[i] = _meta_of(rows)
 
     def _held(m: dict, fund: str, ticker: str) -> bool:
         row = m.get((fund, ticker))
@@ -1593,9 +2466,12 @@ def compute_layering_patterns(window_days: int = 5, min_funds: int = 3,
     events: dict[str, dict[str, dict]] = defaultdict(dict)
     for i in range(start, len(ordered)):
         curr, prev = maps[i], maps[i - 1]
+        catch_up = _catch_up_funds(metas[i], metas[i - 1])
         for (fund, ticker), row in curr.items():
             if row.get('option_type') or row.get('weight', 0) <= 0:
                 continue
+            if fund in catch_up:
+                continue                    # positions since the gap, not new today
             if not ticker or _is_junk_ticker(ticker) or not is_institutional_fund(fund):
                 continue
             if _held(prev, fund, ticker):
@@ -1622,21 +2498,27 @@ def compute_layering_patterns(window_days: int = 5, min_funds: int = 3,
 
         funds = [f for f, _ in best]
         providers = sorted({FUND_PROVIDERS.get(f, f) for f in funds})
-        consensus_aum = round(sum(get_fund_aum(f) for f in funds), 3)
+        fund_aums = [get_fund_aum(f) for f in funds]
+        known_aum = sum(aum or 0 for aum in fund_aums)
+        consensus_aum = round(known_aum, 3) if all(aum is not None for aum in fund_aums) else None
         first_idx = best[0][1]['idx']
         meta = best[-1][1]                  # freshest entry carries name/sector
         seq = [{
             'fund': f, 'provider': FUND_PROVIDERS.get(f, f),
             'entryDate': ev['date'], 'weight': ev['weight'],
-            'aum': get_fund_aum(f), 'daysIntoLayering': ev['idx'] - first_idx,
+            'positionUsd': estimate_position_usd(f, ev['weight']),
+            'aum': get_fund_aum(f), 'aumUsd': get_fund_aum_usd(f),
+            'daysIntoLayering': ev['idx'] - first_idx,
         } for f, ev in best]
         # Cross-FAMILY layering (independent shops agreeing) is the strong
         # signal, so distinct providers carry more weight than raw fund count.
-        raw = len(funds) + 1.25 * len(providers) + 0.3 * (consensus_aum ** 0.5)
+        raw = len(funds) + 1.25 * len(providers) + 0.3 * (known_aum ** 0.5)
         patterns.append({
             'ticker': ticker, 'name': meta['name'], 'sector': meta['sector'],
             'distinctFunds': len(funds), 'distinctProviders': len(providers),
             'providers': providers, 'consensusAum': consensus_aum,
+            'consensusAumUsd': _sum_known([e['aumUsd'] for e in seq]),
+            'positionUsdTotal': _sum_known([e['positionUsd'] for e in seq]),
             'firstEntry': best[0][1]['date'], 'lastEntry': best[-1][1]['date'],
             'entrySequence': seq, '_raw': raw,
         })
@@ -1667,23 +2549,164 @@ def get_activity(period: str = 'daily', *, category: str | None = None) -> dict:
     return _activity_from(_filter_by_category(changes, category))
 
 
-def _build_briefing() -> dict:
+@_memoize_per_snapshot
+def get_briefing(*, category: str | None = None) -> dict:
     """Pre-market briefing — top moves, multi-provider convergence, streaks, options."""
-    changes = compute_daily_changes_with_options()
-    streaks = _compute_streaks()
+    changes = _filter_by_category(compute_daily_changes_with_options(), category)
+    streaks = _filter_streaks_by_category(_compute_streaks(), category)
     signals = _signals_from([c for c in changes if not c.get('isOption')], streaks)
     activity = _activity_from(changes)
     return _briefing_from(signals, activity, streaks)
 
 
-def get_all_holdings() -> dict:
+# ─── `limit`: the same ranking, cut longer ───────────────────────────────────────
+# The default endpoints keep their fixed top-N (and stay byte-identical). A request with
+# `limit` is served from ONE full ranked payload per snapshot and category, memoized once
+# and shared; each limit is just a slice of it, so different limits never multiply
+# compute or memory. Only the default (no limit) is prewarmed.
+MAX_LIMIT = 200
+
+
+@_memoize_per_snapshot(copy_result=False)
+def _full_payload_everything(*, category: str | None = None) -> dict:
+    """get_full_payload with every signal / briefing list untruncated. Shared: read-only."""
+    changes_all = _filter_by_category(compute_daily_changes_with_options(), category)
+    changes_eq = [c for c in changes_all if not c.get('isOption')]
+    streaks = _filter_streaks_by_category(_compute_streaks(), category)
+    signals = _signals_from(changes_eq, streaks, limit=None)
+    activity = _activity_from(changes_all)
+    return {
+        '_meta': {
+            'endpoint': '/api/v1/signals',
+            'description': 'TickerTrace public API — institutional ETF activity signals.',
+            'source': 'FastAPI + FastMCP',
+        },
+        'asOfDate': get_as_of_date(),
+        **comparison_info('daily'),
+        'category': category,
+        'stats': get_global_stats(changes_eq),
+        'signals': signals,
+        'changes': changes_eq[:50],
+        'sectorFlow': _sector_flow_from(changes_eq),
+        'divergences': _divergences_from(changes_eq),
+        'briefing': _briefing_from(signals, activity, streaks, everything=True),
+        'activity': activity,
+        'catchUp': get_catch_up_funds(),
+    }
+
+
+def _slice_briefing(b: dict, limit: int) -> dict:
+    return {**b, 'topBuys': b['topBuys'][:limit], 'topSells': b['topSells'][:limit],
+            'crossFundConvergence': b['crossFundConvergence'][:limit], 'activeStreaks': b['activeStreaks'][:limit],
+            'notableEntries': b.get('notableEntries', [])[:limit]}
+
+
+def get_full_payload_limited(*, category: str | None = None, limit: int) -> dict:
+    """/api/v1/signals with `limit` per list. Same order as the default; `limit` is echoed back."""
+    full = _full_payload_everything(category=category)
+    return copy.deepcopy({
+        **full,
+        'limit': limit,
+        'signals': {'buying': full['signals']['buying'][:limit], 'selling': full['signals']['selling'][:limit]},
+        'briefing': _slice_briefing(full['briefing'], limit),
+    })
+
+
+def get_signals_limited(*, category: str | None = None, limit: int) -> dict:
+    full = _full_payload_everything(category=category)['signals']
+    return copy.deepcopy({'buying': full['buying'][:limit], 'selling': full['selling'][:limit]})
+
+
+def get_briefing_limited(*, category: str | None = None, limit: int) -> dict:
+    return copy.deepcopy({**_slice_briefing(_full_payload_everything(category=category)['briefing'], limit), 'limit': limit})
+
+
+_CASH_TYPES = {'cash', 'cash_fx', 'money_market'}
+_COMPANY_NAME_RE = re.compile(
+    r'\b(COMMON STOCK|INC|CORP|CORPORATION|LTD|PLC|HOLDINGS|BANCORP|FINANCIAL|ADR|CO|COMPANY|GROUP|SA|NV|AG)\b', re.I)
+
+
+def is_cash_placeholder(ticker: str, name: str) -> bool:
+    """A literal CASH/USD/MARGIN ticker is a cash line only when the NAME isn't a
+    company: Pathward Financial (a real AVUV stock) trades under the ticker CASH."""
+    return (ticker or '').strip().upper() in ('CASH', 'USD', 'MARGIN') and not _COMPANY_NAME_RE.search(name or '')
+
+
+
+def _is_company_name(name: str) -> bool:
+    """A name that reads as a company or a share class (COMMON STOCK, LTD, INC, PLC, ORD, ADR ...) is never a cash line."""
+    return bool(_STOCK_NAME_RE.search(name or '') or _COMPANY_NAME_RE.search(name or ''))
+
+
+_CASH_WORD_RE = re.compile(r'\bCASH\b', re.I)
+
+
+def is_cash_name(name: str) -> bool:
+    """A cash line by NAME: "CASH", "CASH & OTHER", "CASH EQUIVALENT", "USD CASH" ... The word CASH must be a whole token, never
+    the start of a company ("CASHBUILD LTD COMMON STOCK", "EUROCASH", "FirstCash" are stocks), and a company or share-class
+    name can never be cash whatever it contains."""
+    return not _is_company_name(name) and bool(_CASH_WORD_RE.search(name or ''))
+
+
+# Money-market / government-obligations FUNDS held as the cash sleeve (FGXXX, FIGXX, AGPXX, CMQXX, Goldman
+# FS Treasury Obligations ...). They are funds, not stocks, so they must read as cash everywhere. Names are
+# matched with phrases (never a bare "CASH"/"TREASURY"/"FUND": EUROCASH, FirstCash, Treasury Wine Estates and
+# the closed-end funds YYY holds are real equities).
+_MONEY_MARKET_NAME_RE = re.compile(
+    r'(GOVERNMENT|GOVT|GOV|TREASURY|TRSY)\s+OBLIG|MONEY\s+MARKET|\bMMKT\b|\bMM\b|'
+    r'(TREASURY|GOVERNMENT|GOVT)\s+(PLUS\s+)?PORTFOLIO|GOVERNMENT\s*(&|AND)\s*AGENCY|'
+    r'CENTRAL\s+CASH\s+FUN|LIQUID\s+ASSETS|MONEY\s+FUND', re.I)
+_STOCK_NAME_RE = re.compile(r'COMMON STOCK|\bORD\b|\bADR\b|\bETF\b', re.I)
+
+
+def is_money_market(ticker: str, name: str) -> bool:
+    """A money-market / government-obligations fund line (cash), not a stock.
+
+    A known money-market ticker (allowlist, or the 5-letter-XX shape rule above), or a name that says so. A name that reads as a
+    common stock never matches, so real companies are not swept up."""
+    if _STOCK_NAME_RE.search(name or ''):
+        return False
+    t = (ticker or '').strip().upper()
+    return _is_money_market(t) or bool(_MONEY_MARKET_NAME_RE.search(name or ''))   # ticker rule: the junk-ticker allowlist/shape above
+
+
+def holding_asset_class(r: dict) -> str:
+    """equity | option | cash | treasury | swap | other, from the CSV's own typing.
+
+    holding_type (when the scraper set it) wins; otherwise Security Type / name.
+    Cash and treasuries stay IN the book (the website's /holdings hides them, the
+    API does not) — this label is how a client tells them apart from stocks.
     """
-    Return every latest holding row across every tracked fund, enriched with
-    today's weightDelta + sharesDelta. Used by the dashboard's full-holdings
-    page (review #10 finale).
-    """
+    if (r.get('Option_Type') or '').strip():
+        return 'option'
+    ht = (r.get('holding_type') or '').strip().lower()
+    st = (r.get('Security Type') or '').strip().lower()
+    name = (r.get('Name') or '').lower()
+    ticker = (r.get('Ticker') or '').strip().upper()
+    if ht == 'swap' or 'swap' in name or 'total return' in name:
+        return 'swap'
+    if ht == 'treasury' or ticker == 'TBILL' or 'treasury bill' in name or 'treasury note' in name or 'treasury bond' in name:
+        return 'treasury'
+    if ht in _CASH_TYPES or st in ('cash & equivalent', 'spot fx', 'sweep investment vehicle') \
+            or is_cash_placeholder(ticker, r.get('Name') or '') or is_cash_name(r.get('Name') or '') \
+            or is_money_market(ticker, r.get('Name') or ''):
+        return 'cash'
+    if ht in ('', 'equity') and ticker not in ('OTHER', ''):
+        return 'equity'
+    return 'other'
+
+
+@functools.lru_cache(maxsize=2)
+def _holdings_book(signature: tuple) -> tuple:
+    """The enriched latest book, built once per snapshot signature and shared
+    (treat as read-only). 20k rows: building it is ~0.5s, slicing a page ~ms."""
     latest = get_latest_holdings()
-    # Build a prev-day map keyed on (fund, ticker) for delta computation.
+    as_of = get_as_of_date()
+    # Same guarded active Δ the daily changes/signals use: price drift removed,
+    # splits excluded, catch-up funds dropped. Position-for-position equal to the
+    # website's computeDiff (tests/test_holdings_query.py pins this with a golden).
+    active = {(c['fund'], c['ticker']): c['activeWeightDelta']
+              for c in compute_daily_changes_with_options()}
     prev_map: dict[tuple[str, str], dict] = {}
     for r in get_previous_holdings():
         key = (r.get('ETF Ticker', ''), _clean_ticker(r.get('Ticker', '')))
@@ -1691,7 +2714,9 @@ def get_all_holdings() -> dict:
             'weight': _safe_float(r.get('Weight', '0')),
             'shares': _safe_float(r.get('Share Quantity', '0')),
         }
-
+    # A catch-up fund's delta against the carried rows is the whole gap, not a
+    # day: null (unknown), with catchUpSince so clients can say why.
+    catch_up = get_catch_up_funds()
     rows: list[dict] = []
     for r in latest:
         fund = r.get('ETF Ticker', '')
@@ -1699,23 +2724,176 @@ def get_all_holdings() -> dict:
         weight = _safe_float(r.get('Weight', '0'))
         shares = _safe_float(r.get('Share Quantity', '0'))
         prev = prev_map.get((fund, ticker))
+        is_option = bool(r.get('Option_Type'))
+        file_date = row_file_date(r)
+        caught = fund in catch_up
         rows.append({
             'fund': fund,
             'ticker': ticker,
             'name': r.get('Name', ''),
             'sector': r.get('Sector', '') or _SECTOR_FALLBACK.get(ticker, ''),
             'weight': weight,
+            'positionUsd': estimate_position_usd(fund, weight),
             'shares': shares,
-            'weightDelta': round(weight - prev['weight'], 4) if prev else 0.0,
-            'sharesDelta': round(shares - prev['shares'], 2) if prev else 0.0,
-            'isOption': bool(r.get('Option_Type')),
+            'weightDelta': (None if caught
+                            else round(weight - prev['weight'], 4) if prev else 0.0),
+            'sharesDelta': (None if caught
+                            else round(shares - prev['shares'], 2) if prev else 0.0),
+            # Drift-adjusted (manager-attributable) Δ, the figure the website's
+            # /holdings Δ Weight column shows. 0.0 = no change; null = catch-up fund.
+            'activeWeightDelta': None if caught else active.get((fund, ticker), 0.0),
+            **({'catchUpSince': catch_up[fund]} if caught else {}),
+            'isOption': is_option,
+            'assetClass': holding_asset_class(r),
             'cusip': r.get('CUSIP', ''),
+            # ── Added 2026-09-27 (additive; see docs/DATA_QUALITY_2026-09.md) ──
+            # `shares` is unchanged: on option rows it is the signed contract
+            # count (negative = written), repeated as `contracts` below.
+            'marketValue': _nullable_float(r.get('Market Value')),
+            'fileDate': file_date,
+            'refreshed': row_refreshed(r),
+            'stale': is_stale(file_date, as_of),
+            # Snapshot DTE straight from the CSV (null on non-options / blank) —
+            # not recomputed from today's date, so it matches the issuer file.
+            'dte': _nullable_float(r.get('DTE')) if is_option else None,
+            **(option_leg_fields(r) if is_option else {
+                'underlying': None, 'optionType': None, 'strike': None,
+                'expiry': None, 'contracts': None, 'isFlex': None,
+            }),
         })
+    return as_of, tuple(rows)
+
+
+# ─── Rotation reports & MWF schedule ─────────────────────────────────────────
+# ULTI/ULTY rotation JSON is written nightly by scripts/rotation_tracker.py into the
+# same public/data directory the API already mounts read-only, so it is served from
+# there verbatim (every field kept) plus two additive freshness fields.
+
+_ROTATION_FUND_RE = re.compile(r'^[A-Za-z0-9]{2,10}$')
+
+
+def _public_data_dir() -> str:
+    return os.path.dirname(HISTORY_DIR)
+
+
+def list_rotation_funds() -> list[str]:
+    try:
+        names = os.listdir(_public_data_dir())
+    except OSError:
+        return []
+    return sorted(n[:-len('_rotation.json')].upper() for n in names if n.endswith('_rotation.json'))
+
+
+def get_rotation_report(fund: str) -> dict | None:
+    """The fund's rotation report, unchanged, or None when it has none.
+
+    Added: `stale` (the report's own `asOf` is older than the previous trading
+    day relative to the API's snapshot) and `snapshotAsOfDate`. `asOf` itself is
+    the report's date, exactly as written."""
+    import json
+    if not _ROTATION_FUND_RE.match(fund or ''):
+        return None
+    path = os.path.join(_public_data_dir(), f'{fund.lower()}_rotation.json')
+    try:
+        with open(path, encoding='utf-8') as f:
+            report = json.load(f)
+    except (OSError, ValueError):
+        return None
+    if not isinstance(report, dict):
+        return None
+    as_of = get_as_of_date()
+    report['stale'] = is_stale(_iso_date(report.get('asOf')), as_of)
+    report['snapshotAsOfDate'] = as_of
+    return report
+
+
+# "MWF Elite": the 12 non-SPY/QQQ symbols approved for Monday/Wednesday/Friday weekly
+# options. Mirrors MWF_TICKERS in etf-dashboard/lib/marketHours.ts (a test pins the
+# two lists and the holiday sets together).
+MWF_TICKERS = ('GLD', 'IBIT', 'SLV', 'TLT', 'AAPL', 'AMZN', 'AVGO', 'GOOGL',
+               'META', 'MSFT', 'NVDA', 'TSLA')
+_DAY_NAMES = ('Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday')
+
+
+def get_mwf_schedule(now=None) -> dict:
+    """Eligible MWF symbols plus the Mon/Wed/Fri expiration calendar in ET.
+
+    Same rules as getMWFExpirationStatus() on the website: today is an
+    expiration day on Mon/Wed/Fri unless it is an NYSE holiday; the next one
+    is the first later M/W/F (within 14 days) that is not a holiday."""
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    et = (now or datetime.now(ZoneInfo('America/New_York'))).astimezone(ZoneInfo('America/New_York'))
+    today = et.date()
+    is_exp = today.weekday() in (0, 2, 4) and today.isoformat() not in _NYSE_HOLIDAYS
+    nxt = None
+    for i in range(1, 15):
+        d = today + timedelta(days=i)
+        if d.weekday() in (0, 2, 4) and d.isoformat() not in _NYSE_HOLIDAYS:
+            nxt = d
+            break
     return {
-        'asOfDate': get_as_of_date(),
-        'count': len(rows),
-        'holdings': rows,
+        'tickers': list(MWF_TICKERS),
+        'excludes': ['SPY', 'QQQ'],
+        'expirationWeekdays': ['Monday', 'Wednesday', 'Friday'],
+        'timezone': 'America/New_York',
+        'today': today.isoformat(),
+        'dayName': _DAY_NAMES[today.weekday()],
+        'isExpirationDay': is_exp,
+        'nextExpirationDay': _DAY_NAMES[nxt.weekday()] if nxt else 'Monday',
+        'nextExpirationDate': nxt.isoformat() if nxt else None,
+        'holidays': sorted(h for h in _NYSE_HOLIDAYS if h >= today.isoformat()),
     }
+
+
+HOLDINGS_ASSETS = ('equity', 'option', 'cash', 'treasury', 'swap', 'other')
+HOLDINGS_SORTS = ('value', 'weight', 'delta', 'absdelta', 'expiry')
+_HOLDINGS_SORT_KEY = {
+    'value': lambda r: r['marketValue'],
+    'weight': lambda r: r['weight'],
+    'delta': lambda r: r['activeWeightDelta'],
+    'absdelta': lambda r: abs(r['activeWeightDelta']) if r['activeWeightDelta'] is not None else None,
+    'expiry': lambda r: r['expiry'],
+}
+
+
+def query_holdings(*, fund: str | None = None, asset: str | None = None, q: str | None = None,
+                   sort: str | None = None, desc: bool = True) -> tuple[str, list[dict]]:
+    """Filter + sort the cached book. Returns (asOfDate, rows) — rows are the
+    shared cached dicts: callers copy before mutating."""
+    # Key = files on disk + the identity of the readers (so a patched reader, as in
+    # tests, can never be served another snapshot's cached book).
+    sig = (snapshot_signature(2), id(get_latest_holdings), id(get_previous_holdings),
+           id(get_as_of_date), id(compute_daily_changes_with_options))
+    as_of, book = _holdings_book(sig)
+    rows = list(book)
+    if fund:
+        f = fund.strip().upper()
+        rows = [r for r in rows if r['fund'] == f]
+    if asset:
+        rows = [r for r in rows if r['assetClass'] == asset]
+    if q:
+        needle = q.strip().lower()
+        rows = [r for r in rows if needle in r['ticker'].lower() or needle in (r['name'] or '').lower()
+                or needle in (r['underlying'] or '').lower()]
+    if sort:
+        key = _HOLDINGS_SORT_KEY[sort]
+        have = [r for r in rows if key(r) is not None]
+        missing = [r for r in rows if key(r) is None]     # blanks always sink to the bottom
+        have.sort(key=key, reverse=desc)
+        rows = have + missing
+    return as_of, rows
+
+
+def get_all_holdings(fund: str | None = None) -> dict:
+    """The book — legacy shape (asOfDate, count, holdings), with activeWeightDelta /
+    assetClass / dte per row. `fund` restricts to one fund's full book (rows identical
+    to the same rows of the unfiltered call) and adds `fund` to the response."""
+    as_of, rows = query_holdings(fund=fund)
+    out = {'asOfDate': as_of, **comparison_info('daily', as_of), 'count': len(rows), 'holdings': [dict(r) for r in rows]}
+    if fund:
+        out['fund'] = fund.upper()
+    return out
 
 
 def get_fund_detail(fund: str) -> dict | None:
@@ -1729,6 +2907,8 @@ def get_fund_detail(fund: str) -> dict | None:
         return None
 
     # Previous-day map for delta computation
+    catch_up = get_catch_up_funds()
+    is_catch_up = fund in catch_up
     prev_map: dict[str, dict] = {}
     for r in get_previous_holdings():
         if r.get('ETF Ticker') == fund and not r.get('Option_Type') and not _is_junk_ticker(r.get('Ticker', '')):
@@ -1739,9 +2919,12 @@ def get_fund_detail(fund: str) -> dict | None:
 
     equities = []
     options = []
+    others = []  # Treasuries, cash, money-market, swaps: part of the book, not stocks
     for r in fund_rows:
         if r.get('Option_Type', ''):
             options.append(r)
+        elif _is_junk_ticker(r.get('Ticker', '')):
+            others.append(r)
         elif not _is_junk_ticker(r.get('Ticker', '')):
             ticker = _clean_ticker(r.get('Ticker', ''))
             weight = _safe_float(r.get('Weight', '0'))
@@ -1751,13 +2934,30 @@ def get_fund_detail(fund: str) -> dict | None:
                 'ticker': ticker,
                 'name': r.get('Name', ''),
                 'weight': weight,
+                'positionUsd': estimate_position_usd(fund, weight),
                 'shares': shares,
                 'sector': r.get('Sector', '') or _SECTOR_FALLBACK.get(ticker, ''),
-                'weightDelta': round(weight - prev['weight'], 4) if prev else 0.0,
-                'sharesDelta': round(shares - prev['shares'], 2) if prev else 0.0,
+                # Catch-up fund: the delta spans a carried-forward gap — unknown (null).
+                'weightDelta': (None if is_catch_up
+                                else round(weight - prev['weight'], 4) if prev else 0.0),
+                'sharesDelta': (None if is_catch_up
+                                else round(shares - prev['shares'], 2) if prev else 0.0),
             })
 
     equities.sort(key=lambda x: -x['weight'])
+
+    # The rest of the non-option book, so a fund whose stock sleeve is empty
+    # (a FLEX-only book of T-bills + cash) still lists every position.
+    other_holdings = [{
+        'ticker': r.get('Ticker', '').strip(),
+        'name': r.get('Name', ''),
+        'weight': _safe_float(r.get('Weight', '0')),
+        'positionUsd': estimate_position_usd(fund, _safe_float(r.get('Weight', '0'))),
+        'shares': _safe_float(r.get('Share Quantity', '0')),
+        'assetClass': holding_asset_class(r),
+        'marketValue': _nullable_float(r.get('Market Value')),
+    } for r in others]
+    other_holdings.sort(key=lambda x: -x['weight'])
 
     # Current option book — the fund's live option positions (type/strike/
     # expiry/underlying). Used by the income-fund Portfolio section.
@@ -1767,6 +2967,7 @@ def get_fund_detail(fund: str) -> dict | None:
             'ticker': _clean_ticker(r.get('Ticker', '')),
             'name': r.get('Name', ''),
             'weight': _safe_float(r.get('Weight', '0')),
+            'positionUsd': estimate_position_usd(fund, _safe_float(r.get('Weight', '0'))),
             'shares': _safe_float(r.get('Share Quantity', '0')),
             'optionType': r.get('Option_Type', ''),
             'underlying': r.get('Underlying_Ticker', ''),
@@ -1779,6 +2980,8 @@ def get_fund_detail(fund: str) -> dict | None:
             'dte': _nullable_float(r.get('DTE')),
             'moneyness': _nullable_float(r.get('Moneyness')),
             'underlyingPrice': _nullable_float(r.get('Underlying_Price')),
+            'isFlex': row_is_flex(r),
+            'marketValue': _nullable_float(r.get('Market Value')),
         })
     option_holdings.sort(key=lambda x: -abs(x['weight']))
 
@@ -1795,7 +2998,7 @@ def get_fund_detail(fund: str) -> dict | None:
         if not c.get('isOption')
     }
     for e in equities:
-        e['activeWeightDelta'] = _active_map.get(e['ticker'], 0.0)
+        e['activeWeightDelta'] = None if is_catch_up else _active_map.get(e['ticker'], 0.0)
 
     # Active accumulation / distribution streaks among this fund's holdings —
     # consecutive-day weight moves of magnitude >= 2 days. Drives the streak
@@ -1893,80 +3096,109 @@ def get_fund_detail(fund: str) -> dict | None:
         'provider': FUND_PROVIDERS.get(fund, fund),
         'category': get_fund_category(fund),
         'aum': get_fund_aum(fund),
+        'aumUsd': get_fund_aum_usd(fund),
         'asOfDate': get_as_of_date(),
-        'holdingsCount': len(equities),
+        **comparison_info('daily'),
+        # Every non-option position (stocks + Treasuries + cash + swaps), so a
+        # FLEX-only / T-bill book never reads "0 holdings". Option legs are
+        # counted separately in optionsCount.
+        'holdingsCount': len(equities) + len(other_holdings),
         'optionsCount': len(options),
-        'totalWeight': round(sum(e['weight'] for e in equities), 2),
+        'totalWeight': round(sum(e['weight'] for e in equities) + sum(o['weight'] for o in other_holdings), 2),
         'topHoldings': equities[:20],
+        'otherHoldings': other_holdings,
         'optionHoldings': option_holdings,
         'recentChanges': recent_changes,
         'streaks': fund_streaks,
         'flow': flow,
         'optionRolls': option_rolls,
+        # The fund's own holdings date — asOfDate is the snapshot (run) date,
+        # which a frozen or carried-forward fund doesn't actually match.
+        **_fund_freshness(fund_rows),
+        'catchUp': is_catch_up,
+        'catchUpSince': catch_up.get(fund),
     }
+
+
+def _fund_freshness(fund_rows: list[dict]) -> dict:
+    dates = [fd for fd in (row_file_date(r) for r in fund_rows) if fd]
+    holdings_date = max(dates) if dates else None
+    flags = [f for f in (row_refreshed(r) for r in fund_rows) if f is not None]
+    return {
+        'holdingsDate': holdings_date,
+        'stale': is_stale(holdings_date),
+        'refreshed': (all(flags) if flags else None),
+    }
+
+
+@_memoize_per_snapshot(depth=2, copy_result=False)
+def _ticker_snapshot_index(reader=None) -> dict:
+    """All cross-fund holders + guarded daily changes, built once per snapshot.
+
+    Latest/previous CSVs, latest AUM and deployed taxonomy are the only inputs.
+    Shared internally; get_ticker_detail copies only the requested ticker.
+    """
+    latest = (reader or get_latest_holdings)()
+    as_of = get_as_of_date()
+    aums = {f: get_fund_aum(f) for f in {r.get('ETF Ticker', '') for r in latest}}
+    matches = defaultdict(list)
+    for r in latest:
+        for t in {_clean_ticker(r.get('Ticker', '')), r.get('Underlying_Ticker', '')} - {''}:
+            matches[t].append(r)
+    changes = defaultdict(list)
+    for c in compute_daily_changes_with_options():
+        keys = {c['ticker']}
+        if c.get('isOption'):
+            keys.add(c.get('optionDetails', {}).get('underlying', ''))
+        for t in keys - {''}:
+            changes[t].append(c)
+    out = {}
+    for ticker, rows in matches.items():
+        funds = []
+        for r in rows:
+            fund = r.get('ETF Ticker', '')
+            is_option = bool(r.get('Option_Type'))
+            if is_option and option_leg_expired(r, as_of):
+                continue
+            weight = _safe_float(r.get('Weight', '0'))
+            aum = aums.get(fund)
+            file_date = row_file_date(r)
+            entry = {
+                'fund': fund, 'provider': FUND_PROVIDERS.get(fund, fund),
+                'weight': weight,
+                'positionUsd': round(weight / 100 * round(aum * 1e9)) if aum is not None else None,
+                'shares': _safe_float(r.get('Share Quantity', '0')),
+                'isOption': is_option, 'aum': aum,
+                'aumUsd': round(aum * 1e9) if aum is not None else None,
+                'fileDate': file_date, 'stale': is_stale(file_date, as_of),
+                'refreshed': row_refreshed(r),
+            }
+            if is_option:
+                entry['optionDetails'] = {
+                    'type': r.get('Option_Type', ''),
+                    'strike': _safe_float(r.get('Option_Strike', '0')),
+                    'expiry': r.get('Option_Expiry', ''), **option_leg_fields(r),
+                }
+            funds.append(entry)
+        funds.sort(key=lambda x: -x['weight'])
+        name_src = next((r for r in rows if not r.get('Option_Type')), rows[0])
+        out[ticker] = {
+            'ticker': ticker, 'name': name_src.get('Name', ''),
+            'asOfDate': as_of, **comparison_info('daily', as_of),
+            'sector': name_src.get('Sector', '') or _SECTOR_FALLBACK.get(ticker, ''),
+            'fundCount': len({f['fund'] for f in funds}), 'holdings': funds,
+            'totalWeight': round(sum(f['weight'] for f in funds if not f['isOption']), 4),
+            'changes': changes.get(ticker, []),
+        }
+    return out
 
 
 def get_ticker_detail(ticker: str) -> dict | None:
-    """
-    Cross-fund detail for a specific ticker. Enriched in review #10 with
-    optionDetails per option holding and a `changes` list of recent moves.
-    """
-    latest = get_latest_holdings()
-    matches = [
-        r for r in latest
-        if _clean_ticker(r.get('Ticker', '')) == ticker
-        or r.get('Underlying_Ticker', '') == ticker
-    ]
-    if not matches:
-        return None
-
-    funds = []
-    for r in matches:
-        fund = r.get('ETF Ticker', '')
-        is_option = bool(r.get('Option_Type'))
-        entry: dict = {
-            'fund': fund,
-            'provider': FUND_PROVIDERS.get(fund, fund),
-            'weight': _safe_float(r.get('Weight', '0')),
-            'shares': _safe_float(r.get('Share Quantity', '0')),
-            'isOption': is_option,
-            # $B, from get_fund_aum() — added so /api/v1/ticker/{t} can drive
-            # dollar-exposure estimates without a separate client-side lookup.
-            'aum': get_fund_aum(fund),
-        }
-        if is_option:
-            entry['optionDetails'] = {
-                'type': r.get('Option_Type', ''),
-                'strike': _safe_float(r.get('Option_Strike', '0')),
-                'expiry': r.get('Option_Expiry', ''),
-            }
-        funds.append(entry)
-
-    funds.sort(key=lambda x: -x['weight'])
-
-    # Name/sector from an EQUITY row, not an option (an option row's Name is the
-    # contract string, e.g. "NVDA 06/18/2026 186 C" — wrong for the header).
-    name_src = next((m for m in matches if not m.get('Option_Type')), matches[0])
-
-    # Recent changes that match this ticker (or its option underlying)
-    all_changes = compute_daily_changes_with_options()
-    changes = [
-        c for c in all_changes
-        if c['ticker'] == ticker
-        or (c.get('isOption') and c.get('optionDetails', {}).get('underlying') == ticker)
-    ]
-
-    return {
-        'ticker': ticker,
-        'name': name_src.get('Name', ''),
-        'sector': name_src.get('Sector', '') or _SECTOR_FALLBACK.get(ticker, ''),
-        'fundCount': len({f['fund'] for f in funds}),
-        'holdings': funds,
-        'totalWeight': round(sum(f['weight'] for f in funds if not f['isOption']), 4),
-        'changes': changes,
-    }
+    value = _ticker_snapshot_index(get_latest_holdings).get(ticker)
+    return copy.deepcopy(value) if value is not None else None
 
 
+@_with_aum_snapshot
 def _blended_weight_for(rows: list[dict], ticker: str, total_aum: float) -> tuple[float, int]:
     """AUM-blended institutional weight of a single ticker in one snapshot.
 
@@ -1983,7 +3215,7 @@ def _blended_weight_for(rows: list[dict], ticker: str, total_aum: float) -> tupl
         if not is_institutional_fund(fund):
             continue
         aum = get_fund_aum(fund)
-        if aum <= 0:
+        if aum is None or aum <= 0:
             continue
         if _clean_ticker(r.get('Ticker', '')) != ticker:
             continue
@@ -1992,82 +3224,224 @@ def _blended_weight_for(rows: list[dict], ticker: str, total_aum: float) -> tupl
     return w, funds
 
 
-def get_stock_detail(ticker: str, history_days: int = 30) -> dict | None:
-    """Per-stock page payload: cross-fund holders + the institutional trend.
+# --- stock-index disk cache -------------------------------------------------
+# _stock_history_index parses ~30 holdings CSVs (1+ GB of transient Python
+# objects). It is memoized per process, but a worker that gets OOM-killed
+# respawns with a cold memo and every /api/v1/stock/<ticker> then pays the full
+# parse again (60-76s measured, which is what the box was dying of). The result
+# is a few MB, so persist it next to the SQLite db (api/data is the writable
+# mount; the history dir is read-only) and let any worker, old or new, load it
+# in milliseconds. The key covers the snapshot signature AND the deployed code,
+# so a new CSV or a new release can never read a stale file.
+_STOCK_INDEX_DIR = os.environ.get('STOCK_INDEX_CACHE_DIR') or os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data')
 
-    Builds on get_ticker_detail (holders, recent changes) and adds the
-    AUM-blended institutional view: the day/week/month deltas + A/D signal,
-    plus a trading-day history series of the blended weight and ownership
-    breadth so the page can chart the name's trend over time.
+
+def _stock_index_disk_path(history_days: int, depth: int) -> str | None:
+    try:
+        code = f"{os.environ.get('GIT_SHA', 'dev')}:{os.stat(os.path.abspath(__file__)).st_mtime_ns}"
+        key = hashlib.sha1(repr((snapshot_signature(depth), history_days, code)).encode()).hexdigest()[:20]
+        return os.path.join(_STOCK_INDEX_DIR, f'stock_index_{key}.pkl')
+    except OSError:
+        return None
+
+
+def _load_stock_index(path: str | None) -> dict | None:
+    if not path:
+        return None
+    try:
+        with open(path, 'rb') as fh:
+            value = pickle.load(fh)
+        return value if isinstance(value, dict) else None
+    except Exception:           # missing, truncated, or from an incompatible build: recompute
+        return None
+
+
+def _save_stock_index(path: str | None, value: dict) -> None:
+    """Atomic write (tmp + rename) so a concurrent worker never reads a partial file."""
+    if not path:
+        return
+    try:
+        directory = os.path.dirname(path)
+        fd, tmp = tempfile.mkstemp(dir=directory, prefix='.stock_index_', suffix='.tmp')
+        try:
+            with os.fdopen(fd, 'wb') as fh:
+                pickle.dump(value, fh, protocol=pickle.HIGHEST_PROTOCOL)
+            os.replace(tmp, path)
+        except BaseException:
+            try: os.unlink(tmp)
+            except OSError: pass
+            raise
+        for name in os.listdir(directory):          # drop superseded snapshots
+            if name.startswith('stock_index_') and name.endswith('.pkl') and os.path.join(directory, name) != path:
+                try: os.unlink(os.path.join(directory, name))
+                except OSError: pass
+    except Exception:           # read-only mount etc.: the in-process memo still works
+        pass
+
+
+def _release_memory() -> None:
+    """Hand freed heap back to the OS after a big transient build.
+
+    CPython frees the parsed rows, but glibc keeps the fragmented arenas, so RSS
+    stays at the peak and the container creeps toward its memory cap. gc +
+    malloc_trim(0) returns it. No-op where libc/malloc_trim is unavailable.
     """
+    import gc
+    gc.collect()
+    try:
+        import ctypes
+        ctypes.CDLL('libc.so.6').malloc_trim(0)
+    except Exception:
+        pass
+
+
+def _stock_signature_depth(history_days: int = 30) -> int:
+    # Sparse histories may put the calendar-month baseline outside 30 sessions.
+    return max(2, history_days, _changes_signature_depth('monthly'))
+
+
+@_memoize_per_snapshot(depth=lambda args, kwargs: _stock_signature_depth(
+    args[0] if args else kwargs.get('history_days', 30)), copy_result=False)
+def _stock_history_index(history_days: int = 30) -> dict:
+    """All-ticker series/horizons in one pass per file, no per-row AUM stat.
+
+    Inputs: requested session history, daily and calendar 7/30-day baselines,
+    latest fund AUM, fund freshness metadata and deployed institutional rules.
+    Results are shared read-only; requests copy their own small payload only.
+    """
+    dates = get_available_dates()
+    if not dates:
+        return {}
+    depth = min(len(dates), _stock_signature_depth(history_days))
+    disk_path = _stock_index_disk_path(history_days, depth)
+    on_disk = _load_stock_index(disk_path)
+    if on_disk is not None:
+        return on_disk
+    latest = get_latest_holdings()
+    inst_funds = {r.get('ETF Ticker', '') for r in latest
+                  if is_institutional_fund(r.get('ETF Ticker', ''))}
+    all_funds = inst_funds | set(FUND_AUM)
+    aums = {f: get_fund_aum(f) for f in all_funds}
+    total_aum = sum(aums.get(f) or 0 for f in inst_funds) or 1.0
+    snapshots = {}
+    universe = set()
+    for date in dates[:depth]:
+        # Uncached on purpose: one file is live at a time and dropped as soon as it is
+        # reduced to weights. Going through _read_csv pushed 30 files through its
+        # 5-slot LRU, which held ~5 parsed books resident forever and evicted the
+        # entries every other endpoint relies on.
+        rows = latest if date == dates[0] else _read_csv_uncached(os.path.join(HISTORY_DIR, f'holdings_{date}.csv'))
+        weights, counts, per_fund = defaultdict(float), defaultdict(int), defaultdict(lambda: defaultdict(float))
+        for r in rows:
+            if r.get('Option_Type'):
+                continue
+            fund = r.get('ETF Ticker', '')
+            if not is_institutional_fund(fund):
+                continue
+            # Historic funds absent from today's book still use the deployed fallback.
+            if fund not in aums:
+                aums[fund] = get_fund_aum(fund)
+            aum = aums[fund]
+            if aum is None or aum <= 0:
+                continue
+            ticker = _clean_ticker(r.get('Ticker', ''))
+            contribution = _safe_float(r.get('Weight', '0')) * aum / total_aum
+            weights[ticker] += contribution
+            per_fund[fund][ticker] += contribution
+            counts[ticker] += 1
+        universe.update(weights)
+        snapshots[date] = (weights, counts, per_fund, _fund_meta(rows))
+
+    ordered = list(reversed(dates[:min(history_days, len(dates))]))
+    pair_cache = {}
+    def pair(current, previous):
+        key = (current, previous)
+        if key not in pair_cache:
+            c, p = snapshots[current], snapshots[previous]
+            caught = catch_up_funds_between(c[3], p[3])
+            # Subtraction drops exactly the caught funds' contributions on BOTH sides,
+            # using the fixed latest AUM denominator, as the institutional endpoints do.
+            cw, pw = dict(c[0]), dict(p[0])
+            for fund in caught:
+                for t, w in c[2].get(fund, {}).items(): cw[t] = cw.get(t, 0) - w
+                for t, w in p[2].get(fund, {}).items(): pw[t] = pw.get(t, 0) - w
+            pair_cache[key] = (cw, pw, caught)
+        return pair_cache[key]
+
+    horizons = {'daily': dates[1] if len(dates) > 1 else dates[0]}
+    for period in ('weekly', 'monthly'):
+        horizons[period] = dates[min(len(dates), _changes_signature_depth(period)) - 1]
+    out = {}
+    for ticker in universe:
+        history = [(dt, round(snapshots[dt][0].get(ticker, 0.0), 4),
+                    snapshots[dt][1].get(ticker, 0)) for dt in ordered]
+        # Stitch backward from the real latest exposure. A catch-up jump changes the
+        # level, not the daily trading series; earlier levels shift only for tickers
+        # whose caught-fund contributions changed. Ordinary series remain byte-identical.
+        correction = 0.0
+        adjusted = False
+        for i in range(len(history) - 1, 0, -1):
+            cur_date, prev_date = ordered[i], ordered[i - 1]
+            cw, pw, caught = pair(cur_date, prev_date)
+            if caught:
+                raw_step = snapshots[cur_date][0].get(ticker, 0.0) - snapshots[prev_date][0].get(ticker, 0.0)
+                guarded_step = cw.get(ticker, 0.0) - pw.get(ticker, 0.0)
+                adjustment = raw_step - guarded_step
+                correction += adjustment
+                adjusted = adjusted or bool(adjustment)
+            if correction:
+                history[i - 1] = (prev_date, round(snapshots[prev_date][0].get(ticker, 0.0) + correction, 4),
+                                  history[i - 1][2])
+        streak = 0
+        for i in range(len(history) - 1, 0, -1):
+            delta = history[i][1] - history[i - 1][1]
+            if delta > 0.001 and streak >= 0: streak += 1
+            elif delta < -0.001 and streak <= 0: streak -= 1
+            else: break
+        cur = round(snapshots[dates[0]][0].get(ticker, 0.0), 4)
+        deltas = {}
+        raw_deltas = {}
+        for period, prev_date in horizons.items():
+            cw, pw, caught = pair(dates[0], prev_date)
+            # Legacy uses rounded current weight minus unrounded previous weight.
+            now = round(cw.get(ticker, 0.0), 4) if caught else cur
+            raw_deltas[period] = now - pw.get(ticker, 0.0)
+            deltas[period] = round(raw_deltas[period], 4)
+        out[ticker] = {'history': tuple(history), 'institutional': {
+            'blendedWeight': cur, **deltas,
+            'fundCount': snapshots[dates[0]][1].get(ticker, 0),
+            'signal': _trend_signal(raw_deltas['monthly'], raw_deltas['weekly'], raw_deltas['daily']),
+            'streak': streak if abs(streak) >= 2 else None,
+        }}
+        if adjusted:
+            out[ticker]['historyAdjustedForCatchUp'] = True
+    _save_stock_index(disk_path, out)
+    snapshots.clear()
+    _release_memory()
+    return out
+
+
+def get_stock_detail(ticker: str, history_days: int = 30) -> dict | None:
     ticker = _clean_ticker(ticker)
     base = get_ticker_detail(ticker)
     if not base:
         return None
-
-    latest = get_latest_holdings()
-    inst_funds = {r.get('ETF Ticker', '') for r in latest
-                  if is_institutional_fund(r.get('ETF Ticker', ''))}
-    total_aum = sum(get_fund_aum(f) for f in inst_funds) or 1.0
-
-    # Trading-day history series (oldest → newest) for charting.
-    dates = get_available_dates()[:history_days]  # newest-first, trading days only
-    history = []
-    for d in reversed(dates):
-        rows = _read_csv(os.path.join(HISTORY_DIR, f'holdings_{d}.csv'))
-        w, fc = _blended_weight_for(rows, ticker, total_aum)
-        history.append({'date': d, 'blendedWeight': round(w, 4), 'fundCount': fc})
-
-    cur = history[-1]['blendedWeight'] if history else 0.0
-    prev = get_previous_holdings()
-    wk = _snapshot_for_lookback(7)
-    mo = _snapshot_for_lookback(30)
-    daily = cur - (_blended_weight_for(prev, ticker, total_aum)[0] if prev else cur)
-    weekly = cur - (_blended_weight_for(wk, ticker, total_aum)[0] if wk else cur)
-    monthly = cur - (_blended_weight_for(mo, ticker, total_aum)[0] if mo else cur)
-
-    # Blended-weight streak — consecutive daily moves in the same direction.
-    # Computed from the history already loaded; no extra file reads.
-    streak = 0
-    if len(history) >= 2:
-        for i in range(len(history) - 1, 0, -1):
-            delta = history[i]['blendedWeight'] - history[i - 1]['blendedWeight']
-            if delta > 0.001:
-                if streak >= 0:
-                    streak += 1
-                else:
-                    break
-            elif delta < -0.001:
-                if streak <= 0:
-                    streak -= 1
-                else:
-                    break
-            else:
-                break
-
-    # Estimated dollar exposure: sum of (weight% × fund AUM $B × 10) across
-    # institutional equity holders. Rough but useful — turns "0.8% blended weight"
-    # into "~$890M" so traders have a concrete size anchor.
-    exposure_m = round(sum(
-        h['weight'] / 100 * get_fund_aum(h['fund']) * 1000
-        for h in base['holdings']
-        if not h['isOption'] and is_institutional_fund(h['fund'])
-    ), 1)
-
-    return {
-        **base,
-        'institutional': {
-            'blendedWeight': round(cur, 4),
-            'daily': round(daily, 4),
-            'weekly': round(weekly, 4),
-            'monthly': round(monthly, 4),
-            'fundCount': history[-1]['fundCount'] if history else 0,
-            'signal': _trend_signal(monthly, weekly, daily),
-            'streak': streak if abs(streak) >= 2 else None,
-            'estimatedExposureM': exposure_m,
-        },
-        'history': history,
-    }
+    value = _stock_history_index(history_days).get(ticker)
+    if value is None:
+        # Option-only/non-institutional tickers have known zero institutional exposure.
+        dates = list(reversed(get_available_dates()[:history_days]))
+        value = {'history': [(d, 0.0, 0) for d in dates],
+                 'institutional': {'blendedWeight': 0.0, 'daily': 0.0, 'weekly': 0.0,
+                    'monthly': 0.0, 'fundCount': 0, 'signal': _trend_signal(0, 0, 0), 'streak': None}}
+    details = {'institutional': dict(value['institutional']), 'history': [
+        {'date': d, 'blendedWeight': w, 'fundCount': n} for d, w, n in value['history']]}
+    details['institutional']['estimatedExposureM'] = round(sum(
+        h['weight'] / 100 * (h['aum'] or 0) * 1000 for h in base['holdings']
+        if not h['isOption'] and is_institutional_fund(h['fund'])), 1)
+    result = {**base, 'institutional': details['institutional'], 'history': details['history']}
+    if value.get('historyAdjustedForCatchUp'):
+        result['historyAdjustedForCatchUp'] = True
+    return result
 
 
 def get_funds_index(*, category: str | None = None) -> list[dict]:
@@ -2085,19 +3459,28 @@ def get_funds_index(*, category: str | None = None) -> list[dict]:
             continue
         if category and get_fund_category(fund) != category:
             continue
-        d = by_fund.setdefault(fund, {'holdings': 0, 'options': 0, 'top': None})
+        d = by_fund.setdefault(fund, {'holdings': 0, 'options': 0, 'top': None,
+                                      'fileDate': None, 'refreshed': None})
+        fd = row_file_date(r)
+        if fd and (d['fileDate'] is None or fd > d['fileDate']):
+            d['fileDate'] = fd
+        rf = row_refreshed(r)
+        if rf is not None:
+            d['refreshed'] = rf if d['refreshed'] is None else (d['refreshed'] and rf)
         if r.get('Option_Type'):
             d['options'] += 1
             continue
         ticker = _clean_ticker(r.get('Ticker', ''))
+        d['holdings'] += 1
         if _is_junk_ticker(ticker):
             continue
-        d['holdings'] += 1
         w = _safe_float(r.get('Weight', '0'))
         if d['top'] is None or w > d['top']['weight']:
             d['top'] = {'ticker': ticker, 'weight': round(w, 4)}
 
+    as_of = get_as_of_date()
     out = []
+    catch_up = get_catch_up_funds()
     for fund in sorted(by_fund):
         d = by_fund[fund]
         if d['holdings'] == 0 and d['options'] == 0:
@@ -2107,9 +3490,19 @@ def get_funds_index(*, category: str | None = None) -> list[dict]:
             'provider': FUND_PROVIDERS.get(fund, 'Other'),
             'category': get_fund_category(fund),
             'aum': get_fund_aum(fund),
+            'aumUsd': get_fund_aum_usd(fund),
             'holdingsCount': d['holdings'],
             'optionsCount': d['options'],
             'topHolding': d['top'],
+            # The fund's own holdings date (not the snapshot date) and whether
+            # it is older than the previous trading day. `refreshed` is False
+            # when today's fetch failed and yesterday's rows were carried
+            # forward; None for snapshots that predate that column.
+            'lastHoldingsDate': d['fileDate'],
+            'stale': is_stale(d['fileDate'], as_of),
+            'refreshed': d['refreshed'],
+            'catchUp': fund in catch_up,
+            'catchUpSince': catch_up.get(fund),
         })
     return out
 
@@ -2186,7 +3579,8 @@ def get_tickers_index(limit: int = 100, sort: str = 'funds', *,
     return rows[:limit]
 
 
-def _build_full_payload(category: str | None = None) -> dict:
+@_memoize_per_snapshot
+def get_full_payload(*, category: str | None = None) -> dict:
     """
     Complete API payload — the single endpoint everything else can be derived from.
 
@@ -2206,6 +3600,7 @@ def _build_full_payload(category: str | None = None) -> dict:
             'source': 'FastAPI + FastMCP',
         },
         'asOfDate': get_as_of_date(),
+        **comparison_info('daily'),
         'category': category,  # null when unfiltered — echoes the applied filter
         'stats': get_global_stats(changes_eq),  # reuse already-computed equity changes
         'signals': signals,
@@ -2214,91 +3609,7 @@ def _build_full_payload(category: str | None = None) -> dict:
         'divergences': _divergences_from(changes_eq),
         'briefing': _briefing_from(signals, activity, streaks),
         'activity': activity,
+        # fund -> sinceDate: funds whose daily change is withheld because it
+        # would span a carried-forward gap (changes are "since <date>", not today).
+        'catchUp': get_catch_up_funds(),
     }
-
-
-# ─── Snapshot cache for the heavy endpoints ─────────────────────
-# /api/v1/signals and /api/v1/briefing rebuild everything from the history
-# CSVs — ~5s warm and ~30s cold on the Vultr box — yet the data only changes
-# when the scraper writes a new holdings file. Cache the built payload keyed
-# on the history directory's state (path, file count, newest mtime), so a
-# re-scrape of the same date still invalidates it.
-#
-# When the key changes and a previous payload exists, the stale payload is
-# served while one background thread rebuilds (stale-while-revalidate): no
-# request ever waits on a rebuild except the very first after a restart, and
-# warm_snapshot_cache() covers that at startup. Callers must treat the
-# returned dicts as read-only — they are shared across requests.
-
-_snapshot_lock = threading.Lock()
-_snapshot_cache: dict[tuple, tuple[tuple, Any]] = {}  # name -> (key, value)
-_snapshot_refreshing: set[tuple] = set()
-
-
-def _snapshot_key() -> tuple:
-    count, newest = 0, 0
-    try:
-        with os.scandir(HISTORY_DIR) as it:
-            for entry in it:
-                if entry.name.startswith('holdings_') and entry.name.endswith('.csv'):
-                    count += 1
-                    newest = max(newest, entry.stat().st_mtime_ns)
-    except FileNotFoundError:
-        pass
-    return (HISTORY_DIR, count, newest)
-
-
-def _refresh_snapshot(name: tuple, key: tuple, build) -> None:
-    try:
-        value = build()
-        with _snapshot_lock:
-            _snapshot_cache[name] = (key, value)
-    finally:
-        with _snapshot_lock:
-            _snapshot_refreshing.discard(name)
-
-
-def _cached_snapshot(name: tuple, build):
-    key = _snapshot_key()
-    with _snapshot_lock:
-        hit = _snapshot_cache.get(name)
-        if hit and hit[0][0] != key[0]:
-            hit = None  # different HISTORY_DIR (tests) — never serve across it
-        if hit and hit[0] == key:
-            return hit[1]
-        if hit and name not in _snapshot_refreshing:
-            # Stale: serve it now, rebuild once in the background.
-            _snapshot_refreshing.add(name)
-            threading.Thread(
-                target=_refresh_snapshot, args=(name, key, build), daemon=True
-            ).start()
-        if hit:
-            return hit[1]
-    # Nothing cached yet — build inline. The lock is not held while building,
-    # so a cold stampede may build more than once; the results are identical.
-    value = build()
-    with _snapshot_lock:
-        _snapshot_cache[name] = (key, value)
-    return value
-
-
-def clear_snapshot_cache() -> None:
-    with _snapshot_lock:
-        _snapshot_cache.clear()
-
-
-def warm_snapshot_cache() -> None:
-    """Build the default /signals and /briefing payloads. Call at startup."""
-    get_full_payload()
-    get_briefing()
-
-
-def get_full_payload(*, category: str | None = None) -> dict:
-    """Complete API payload — see _build_full_payload. Snapshot-cached."""
-    return _cached_snapshot(('full_payload', category),
-                            lambda: _build_full_payload(category))
-
-
-def get_briefing() -> dict:
-    """Pre-market briefing — see _build_briefing. Snapshot-cached."""
-    return _cached_snapshot(('briefing',), _build_briefing)

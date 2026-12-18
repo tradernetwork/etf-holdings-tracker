@@ -49,7 +49,11 @@ EXPECTED_TOOLS = {
     "get_briefing", "get_institutional_flow", "get_institutional_trend",
     "get_holdings_changes", "get_stock_activity", "list_all_funds",
     "list_all_tickers", "get_income_overview", "get_income_fund_detail",
-    "get_options_listings", "get_signal_performance", "get_global_stats",
+    "get_trades", "get_options_listings", "get_signal_performance", "get_global_stats",
+    # Added 2026-09-27
+    "get_option_structures",
+    # Added 2026-12-09
+    "get_leveraged_etfs",
 }
 
 
@@ -185,3 +189,70 @@ def test_get_signal_performance_shape_or_cache_missing():
     # Either the real cache (has totalSignals) or our explicit "not generated
     # yet" error dict — never a crash either way.
     assert "totalSignals" in result or "error" in result
+
+
+def test_remote_mcp_endpoint_mounted_without_shadowing_rest():
+    """/mcp is served by the FastMCP HTTP app mounted last on the REST app;
+    existing REST routes must still win over the catch-all mount."""
+    from fastapi.testclient import TestClient
+    from api.server import app
+
+    with TestClient(app) as client:
+        assert client.get("/health").status_code == 200
+        assert client.get("/nope").status_code == 404
+        init = client.post(
+            "/mcp",
+            headers={"Accept": "application/json, text/event-stream"},
+            json={"jsonrpc": "2.0", "id": 1, "method": "initialize",
+                  "params": {"protocolVersion": "2025-03-26", "capabilities": {},
+                             "clientInfo": {"name": "t", "version": "0"}}},
+        )
+        assert init.status_code == 200
+        assert "TickerTrace" in init.text
+
+
+# ─── Tool annotations ────────────────────────────────────────────
+
+def _check_annotations(tools):
+    assert len(tools) == 23
+    for t in tools:
+        assert t.annotations is not None, f"{t.name} has no annotations"
+        # Wire-format (camelCase) dump: the SDK is renaming the Python attributes
+        # (destructiveHint -> destructive_hint), but the JSON clients see is stable.
+        a = t.annotations.model_dump(by_alias=True)
+        assert a["readOnlyHint"] is True, t.name
+        assert a["destructiveHint"] is False, t.name
+        assert a["idempotentHint"] is True, t.name
+        assert a["openWorldHint"] is False, t.name
+        assert a["title"] and a["title"].strip(), f"{t.name} has no title"
+
+
+def test_every_tool_is_annotated_read_only():
+    import asyncio
+    from fastmcp import Client
+
+    async def _list():
+        async with Client(mcp.mcp) as c:
+            return await c.list_tools()
+
+    _check_annotations(asyncio.run(_list()))
+
+
+def test_remote_http_path_exposes_annotations():
+    from fastapi.testclient import TestClient
+    from api.server import app
+
+    headers = {"Accept": "application/json, text/event-stream", "Content-Type": "application/json"}
+    with TestClient(app) as c:
+        r = c.post("/mcp/", headers=headers, json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
+    assert r.status_code == 200, r.text
+    body = r.text
+    if body.lstrip().startswith("event:") or "data:" in body:
+        import json
+        body = next(l[5:] for l in body.splitlines() if l.startswith("data:"))
+    tools = __import__("json").loads(body)["result"]["tools"]
+    assert len(tools) == 23
+    for t in tools:
+        a = t["annotations"]
+        assert a["readOnlyHint"] is True and a["destructiveHint"] is False, t["name"]
+        assert a["title"], t["name"]

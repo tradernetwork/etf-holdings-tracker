@@ -185,7 +185,8 @@ def test_get_full_payload_does_not_re_compute_changes(data_with_fixtures, monkey
 
     monkeypatch.setattr(data_with_fixtures, "compute_daily_changes_with_options", counting_with)
     monkeypatch.setattr(data_with_fixtures, "compute_daily_changes", counting_without)
-    data_with_fixtures.get_full_payload()
+    # __wrapped__: the uncached computation (the per-snapshot memo would otherwise answer from cache).
+    data_with_fixtures.get_full_payload.__wrapped__()
     total = counter["with_options"] + counter["no_options"]
     assert total == 1, (
         f"compute_daily_changes* was called {total} times in total — "
@@ -258,8 +259,33 @@ def test_signals_apply_significance_threshold(data_with_fixtures):
 def test_get_briefing_shape(data_with_fixtures):
     briefing = data_with_fixtures.get_briefing()
     for k in ("topBuys", "topSells", "crossFundConvergence",
-              "activeStreaks", "notableOptions"):
+              "activeStreaks", "notableOptions", "notableEntries"):
         assert k in briefing, f"missing key {k}"
+
+
+def test_briefing_notable_entries_are_new_positions_biggest_dollars_first():
+    """The CGGO/MRNA case: a $124M entry must lead, whatever its conviction rank."""
+    from api import data as _data
+
+    def row(fund, ticker, kind, usd, weight):
+        return {'fund': fund, 'ticker': ticker, 'name': ticker, 'type': kind, 'isOption': False,
+                'activeWeightDelta': weight, 'currentWeight': weight, 'positionUsd': usd}
+
+    activity = {'accumulating': [
+        row('AVUV', 'GM', 'CHANGED', 500_000_000, 0.4),
+        row('MMSC', 'HNGE', 'NEW', 100_000, 0.27),
+        row('CGGO', 'MRNA', 'NEW', 124_000_000, 1.04),
+        row('AVUV', 'INGR', 'NEW', 163_000_000, 0.51),
+        row('AVES', 'SKM', 'NEW', None, 0.37),
+    ], 'reducing': [], 'optionsActivity': []}
+    brief = _data._briefing_from({'buying': [], 'selling': []}, activity, {})
+    # unknown-AUM entries (positionUsd None) sort last, after every priced one
+    assert [e['ticker'] for e in brief['notableEntries']] == ['INGR', 'MRNA', 'HNGE', 'SKM']
+    assert all(e['type'] == 'NEW' for e in brief['notableEntries'])
+    many = {**activity, 'accumulating': activity['accumulating'] + [row('F', f'T{i}', 'NEW', i, 0.1) for i in range(10)]}
+    assert len(_data._briefing_from({'buying': [], 'selling': []}, many, {})['notableEntries']) == 5
+    assert len(_data._briefing_from({'buying': [], 'selling': []}, many, {}, everything=True)['notableEntries']) == 14
+    assert len(_data._slice_briefing(_data._briefing_from({'buying': [], 'selling': []}, many, {}, everything=True), 2)['notableEntries']) == 2
 
 
 def test_briefing_top_buys_capped_at_3(data_with_fixtures):
@@ -483,14 +509,15 @@ def test_fund_detail_includes_streaks(tmp_path, monkeypatch):
     from api import data as _data
 
     header = "ETF Ticker,Ticker,Name,Share Quantity,Weight\n"
-    # TSLA weight climbs every day -> a multi-day accumulation streak.
-    for d, w in [
-        ("2026-05-21", "9.3"),
-        ("2026-05-20", "9.2"),
-        ("2026-05-19", "9.1"),
-        ("2026-05-18", "9.0"),
+    # TSLA weight AND share count climb every day -> a multi-day accumulation
+    # streak. (A weight climbing on a flat count is price drift, not a streak.)
+    for d, sh, w in [
+        ("2026-05-21", 130, "9.3"),
+        ("2026-05-20", 120, "9.2"),
+        ("2026-05-19", 110, "9.1"),
+        ("2026-05-18", 100, "9.0"),
     ]:
-        (tmp_path / f"holdings_{d}.csv").write_text(header + f"ARKK,TSLA,Tesla,100,{w}\n")
+        (tmp_path / f"holdings_{d}.csv").write_text(header + f"ARKK,TSLA,Tesla,{sh},{w}\n")
     monkeypatch.setattr(_data, "HISTORY_DIR", str(tmp_path))
 
     detail = _data.get_fund_detail("ARKK")
@@ -662,30 +689,63 @@ def test_layering_respects_min_funds(tmp_path, monkeypatch):
     assert "TARGET" not in {p["ticker"] for p in res["patterns"]}
 
 
-def test_snapshot_cache_reuses_payload_until_history_changes(data_with_fixtures, monkeypatch):
-    """/signals and /briefing are cached per history-dir snapshot: repeat calls
-    don't rebuild, and a new/rewritten holdings file triggers a rebuild while
-    the stale payload keeps being served in the meantime."""
-    builds = {"n": 0}
-    orig = data_with_fixtures._build_full_payload
+# ─── Sector canonicalization ─────────────────────────────────────
 
-    def counting(*args, **kwargs):
-        builds["n"] += 1
-        return orig(*args, **kwargs)
+def test_canonical_sector_collapses_case_and_whitespace():
+    from api.data import canonical_sector as cs
+    assert cs('MATERIALS') == cs('Materials') == cs('  materials ') == 'Materials'
+    assert cs('REAL ESTATE') == cs('Real   Estate') == 'Real Estate'
+    assert cs('INFORMATION TECHNOLOGY') == 'Information Technology'
+    assert cs('MISCELLANEOUS') == 'Other'
+    assert cs('Software') == 'Information Technology'
+    assert cs('Propane') == 'Energy'
+    assert cs('') == '' and cs(None) == ''
+    assert cs('Some New Label') == 'Some New Label'  # unknowns pass through
 
-    monkeypatch.setattr(data_with_fixtures, "_build_full_payload", counting)
-    first = data_with_fixtures.get_full_payload()
-    assert data_with_fixtures.get_full_payload() is first
-    assert builds["n"] == 1
 
-    # Simulate the scraper rewriting a file: the key changes.
-    real_key = data_with_fixtures._snapshot_key()
-    monkeypatch.setattr(data_with_fixtures, "_snapshot_key",
-                        lambda: (real_key[0], real_key[1], real_key[2] + 1))
-    stale = data_with_fixtures.get_full_payload()
-    assert stale is first  # served immediately, rebuild runs in the background
-    for t in __import__("threading").enumerate():
-        if t is not __import__("threading").current_thread() and t.daemon:
-            t.join(timeout=10)
-    assert builds["n"] == 2
-    assert data_with_fixtures.get_full_payload() is not first
+def test_no_sector_facets_differ_only_by_case_or_whitespace():
+    """Live data: /api/v1/sectors and the changes sector facet (what /changes
+    builds its chips from) must not split a sector by spelling."""
+    import pytest
+    from api import data
+    if not data.get_available_dates():
+        pytest.skip('no history data checked in')
+    from fastapi.testclient import TestClient
+    from api.server import app
+    flow = TestClient(app).get('/api/v1/sectors').json()
+    sectors = [x['sector'] for k in ('inflows', 'outflows') for x in flow.get(k, [])]
+    facet = sorted({ch['sector'] for ch in data.compute_daily_changes() if ch.get('sector')})
+    assert sectors and facet
+
+    def key(x):
+        return ' '.join(x.split()).casefold()
+
+    for names in (sectors, facet):
+        seen = {}
+        for n in names:
+            assert seen.setdefault(key(n), n) == n, f'{n!r} vs {seen[key(n)]!r}'
+
+
+def test_get_all_holdings_fund_filter_returns_that_funds_identical_rows(data_with_fixtures):
+    everything = data_with_fixtures.get_all_holdings()
+    arkk = data_with_fixtures.get_all_holdings(fund="arkk")
+    assert arkk["fund"] == "ARKK"
+    assert "fund" not in everything
+    expected = [r for r in everything["holdings"] if r["fund"] == "ARKK"]
+    assert expected and arkk["holdings"] == expected      # byte-for-byte the same rows
+    assert arkk["count"] == len(expected)
+    assert data_with_fixtures.get_all_holdings(fund="NOPE")["holdings"] == []
+
+
+def test_holdings_endpoint_fund_param_and_header():
+    pytest = __import__("pytest")
+    pytest.importorskip("fastapi")
+    from fastapi.testclient import TestClient
+    from api.server import app
+    c = TestClient(app)
+    r = c.get("/api/v1/holdings?fund=arkk")
+    assert r.status_code == 200
+    assert r.headers["x-fund-filter"] == "ARKK"
+    body = r.json()
+    assert body["fund"] == "ARKK" and all(h["fund"] == "ARKK" for h in body["holdings"])
+    assert c.get("/api/v1/holdings?fund=bad!!").status_code == 422   # all /holdings validation is 422

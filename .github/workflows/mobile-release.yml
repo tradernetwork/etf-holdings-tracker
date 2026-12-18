@@ -1,0 +1,92 @@
+name: "Mobile release (Android, build and submit to Play)"
+
+# Push a tag `mobile-v*` (e.g. `git tag mobile-v1.0.1 && git push origin mobile-v1.0.1`) to build the production
+# Android bundle on EAS and have EAS submit it to the Play PRODUCTION track when the build finishes (user decision,
+# 2026-10-13). Google review still applies to every store build, and a native release cannot be rolled back to a lower
+# versionCode: halt the rollout in Play Console and ship a higher one (docs/PLAY_RELEASE.md). For internal testing only, use the
+# eas-ops "submit-android-internal" action on a finished build instead.
+# Pattern from tradernetwork/vero's build.yml. Or run it by hand with a profile.
+#
+# Needs the EXPO_TOKEN repo secret (robot token for the `tradermatrix` Expo account, the same one as Vero). Credentials:
+#   production  -> EAS-hosted (the Play upload keystore is on EAS as default "play-upload-key"); versionCode is
+#                  remote with autoIncrement, so nothing in git needs bumping for versionCode.
+#   production submit -> the Google Play service-account key lives ON EAS (not in GitHub): attach Vero's existing key or
+#                  upload one (mobile/scripts/play/upload-play-submit-key-to-eas.mjs). Until it is attached the "Check Play submit key" step fails with
+#                  a clear message BEFORE the build is queued. See docs/PLAY_RELEASE.md, "CI/CD".
+#   preview     -> LOCAL credentials, which CI does not have: preview builds run from the machine that holds the key.
+#   development -> needs neither.
+# The app version (runtime) comes from mobile/app.config.ts, not from the tag.
+on:
+  push:
+    tags:
+      - "mobile-v*"
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: EAS build profile (only production is submitted to Play)
+        type: choice
+        options: [production, preview, development]
+        default: production
+      build_mode:
+        description: "local = build on the GitHub runner (default, no EAS build quota); cloud = EAS cloud build (needs quota or a paid plan)"
+        type: choice
+        options: [local, cloud]
+        default: local
+
+# One release at a time; never queue two release runs at once.
+concurrency:
+  group: mobile-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write   # the shipped-fingerprint tag
+    env:
+      PROFILE: ${{ inputs.profile || 'production' }}
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - uses: expo/expo-github-action@c7b66a9c327a43a8fa7c0158e7f30d6040d2481e # v8
+        with:
+          eas-version: 24.13.0
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - run: npm ci
+
+      # ci.yml does not run on a tag, so gate here: nothing reaches a store (or an OTA runtime) unchecked.
+      - name: Typecheck and test
+        run: npx tsc --noEmit && npx jest
+
+      - name: Tag matches the app version?
+        if: startsWith(github.ref, 'refs/tags/mobile-v')
+        run: |
+          app=$(grep -m1 -oE 'version: "[^"]+"' app.config.ts | sed -E 's/version: "([^"]+)"/\1/')
+          tag="${GITHUB_REF_NAME#mobile-v}"
+          echo "app.config.ts version: $app, tag: $tag"
+          if [ "$app" != "$tag" ]; then
+            echo "::warning title=Tag does not match app version::Tag ${GITHUB_REF_NAME} but mobile/app.config.ts says $app. The build uses $app (that is the OTA runtime); bump the version first if you meant $tag."
+          fi
+
+      - name: Check Play submit key
+        if: env.PROFILE == 'production'
+        run: node scripts/play/check-submit-key.mjs
+
+      # local (default): build the AAB on this runner with `eas build --local` and submit it; cloud: queue an EAS cloud build with
+      # --auto-submit. The default is local because the EAS Free plan's Android build quota is shared with Vero (tradermatrix).
+      - uses: ./.github/actions/native-build
+        with:
+          mode: ${{ inputs.build_mode || vars.MOBILE_BUILD_MODE || 'local' }}
+          profile: ${{ env.PROFILE }}

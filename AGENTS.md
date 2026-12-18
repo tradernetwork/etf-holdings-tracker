@@ -1,10 +1,17 @@
 # TickerTrace — Agent Context
 
+> **The live API runs on Railway since 2026-12-16 UTC.** `api.tickertrace.pro` is a CNAME to service
+> `tickertrace-api` (Railway project `traderdaddypro-options`), built from `Dockerfile.railway` on every push to
+> `main` that touches `railway.json`'s watch paths, including the daily holdings commit. SQLite lives on the volume
+> at `/app/api/data`, and the notification worker runs inside the API container (`scripts/railway_start.sh`).
+> Logs: `railway logs --service tickertrace-api`. The Vultr box below is a warm fallback only: it still syncs
+> `main`, but `NOTIFICATIONS_ENABLED=0` there and it must stay off, or members get duplicate digests.
+
 This file helps AI agents (and future-me) get up to speed fast without reading the full codebase.
 
 ## What This Project Is
 
-A financial intelligence dashboard that scrapes daily ETF holdings from 58 actively-managed ETFs (Avantis, ARK, YieldMax, REX Shares, Kurv, Tidal, Corgi Funds), diffs them, and shows retail investors what changed. Frontend on Vercel (Next.js), API on Vultr (FastAPI + Docker), data files in git.
+A financial intelligence dashboard that scrapes daily ETF holdings from 58 actively-managed ETFs (Avantis, ARK, YieldMax, REX Shares, Kurv, Tidal, Corgi Funds), diffs them, and shows retail investors what changed. Frontend on Vercel (Next.js), API on Railway (Vultr is the fallback) (FastAPI + Docker), data files in git.
 
 ## Key People / Context
 
@@ -31,7 +38,7 @@ A financial intelligence dashboard that scrapes daily ETF holdings from 58 activ
 ## Infrastructure State (as of May 16, 2026)
 
 - **Frontend:** `tickertrace.pro` and `www.tickertrace.pro` → Vercel
-- **API:** `api.tickertrace.pro` → **vultr** `149.28.104.163`, port 443 via Apache, Docker container `tickertrace-api` on port 8100
+- **API:** `api.tickertrace.pro` → **Railway**. Fallback: **vultr** `149.28.104.163`, port 443 via Apache, Docker container `tickertrace-api` on port 8100
 - **SSH alias:** `ssh vultr` (root@149.28.104.163:22). This used to be `ssh newvultr`, because `vultr` once pointed at a different box (207.148.19.144). The ssh config has since been consolidated: `vultr` now resolves to 149.28.104.163 and no `newvultr` host exists any more.
 - **Repo on server:** `/home/mphinance/TickerTrace`
 - **Apache** handles SSL termination (NOT nginx)
@@ -162,12 +169,15 @@ fix: strip ULTI tickers back to actual symbols
 
 **Always use this voice in commit messages.** The format is: `type: short description` + bullet points with context.
 
-## Public API Spec (`api/openapi_public.json`)
+## Public API Spec (`/openapi.json`)
 
-This file is the public-facing OpenAPI/Swagger spec for the data API. **It must ONLY contain data endpoints** (`/api/v1/*`). Never include:
+The spec is generated live by FastAPI at `https://api.tickertrace.pro/openapi.json`
+(proxied same-origin at `https://tickertrace.pro/openapi.json`). There is no committed
+snapshot. **It must ONLY contain public data endpoints** (`/api/v1/*`). Never include:
 
 - Auth endpoints (`/auth/*`)
 - Billing endpoints (`/billing/*`)
-- Internal schemas (Firebase, Stripe, login/register models)
+- Internal/legacy routes (visit tracking, redirects)
 
-If FastAPI auto-generates a full OpenAPI spec, manually curate `openapi_public.json` to only expose the data layer.
+Hide anything non-public with `include_in_schema=False` on the route. Agent-facing
+docs live in `etf-dashboard/public/llms.txt` (served at `/llms.txt` on both domains).

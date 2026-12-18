@@ -1,5 +1,12 @@
 # CLAUDE.md — TickerTrace Agent Context
 
+> **The live API runs on Railway since 2026-12-16 UTC.** `api.tickertrace.pro` is a CNAME to service
+> `tickertrace-api` (Railway project `traderdaddypro-options`), built from `Dockerfile.railway` on every push to
+> `main` that touches `railway.json`'s watch paths, including the daily holdings commit. SQLite lives on the volume
+> at `/app/api/data`, and the notification worker runs inside the API container (`scripts/railway_start.sh`).
+> Logs: `railway logs --service tickertrace-api`. The Vultr box below is a warm fallback only: it still syncs
+> `main`, but `NOTIFICATIONS_ENABLED=0` there and it must stay off, or members get duplicate digests.
+
 ## What is TickerTrace?
 
 TickerTrace tracks daily ETF holdings changes across institutional fund families (ARK Invest, Avantis, Kurv, YieldMax, REX Shares, NicholasX). It scrapes fund provider websites daily, normalizes the data, detects position changes, and surfaces conviction-scored trading signals.
@@ -37,9 +44,14 @@ All endpoints are open — no API key or authentication required.
 | `GET /api/v1/ticker/TSLA` | Cross-fund view — who's buying/selling this ticker |
 | `GET /api/v1/sectors` | Sector-level weight flows |
 | `GET /api/v1/divergences` | Cross-fund conflicts (same ticker, opposite directions) |
+| `GET /api/v1/trades?fund=ULTY&days=5` | What YieldMax funds actually *executed* (intraday blotter: side, qty, exec price) + per-fund summary + FIFO realized P&L. Sees 0DTE writes the EOD holdings files cannot |
+| `GET /api/v1/options/AMD` | One underlying's option legs across funds, grouped into synthetics / spreads / collars / rolls |
+| `GET /api/v1/leveraged/MU` | Leveraged/inverse ETFs on one underlying: long + short pick by 20-day dollar volume, every other fund on it. Also takes sector aliases (SMH, GLD) and a levered fund itself (MUU). `GET /api/v1/leveraged` lists all 315. Data in `etf-dashboard/public/data/leveraged/` (ported from mphinance/leveraged-etfs). `scripts/refresh_leveraged.py` re-prices volume and re-picks nightly in `scrape.yml` (non-fatal; writes nothing if under 80% of funds price). The fund universe is hand-curated: add a new launch as a row in the long/inverse CSV and the next run ranks it |
 | `GET /api/v1/funds` | All tracked funds |
 | `GET /api/v1/stats` | Global stats |
 | `GET /docs` | Interactive Swagger docs |
+| `GET /openapi.json` | OpenAPI spec (also proxied at `https://tickertrace.pro/openapi.json`) |
+| `GET /llms.txt` | Agent-oriented overview, llmstxt.org format (also at `https://tickertrace.pro/llms.txt`). Single source: `etf-dashboard/public/llms.txt`, COPY'd into the API image by the Dockerfile — edit it there only |
 
 ## MCP Server
 
@@ -49,14 +61,26 @@ The FastMCP server (`api/mcp_server.py`) exposes the same data as MCP tools:
 python -m api.mcp_server
 ```
 
-Tools (20 — an AI agent should not see less than a human does on the dashboard/REST API):
+Tools (23 — an AI agent should not see less than a human does on the dashboard/REST API):
 `get_signals`, `get_changes`, `get_fund_detail`, `get_ticker_detail`, `get_sector_flow`,
 `get_divergences`, `get_layering_patterns`, `get_market_summary`, `get_briefing`,
 `get_institutional_flow`, `get_institutional_trend`, `get_holdings_changes`,
 `get_stock_activity`, `list_all_funds`, `list_all_tickers`, `get_income_overview`,
-`get_income_fund_detail`, `get_options_listings`, `get_signal_performance`, `get_global_stats`
+`get_income_fund_detail`, `get_options_listings`, `get_signal_performance`, `get_global_stats`,
+`get_option_structures`, `get_trades`, `get_leveraged_etfs`
 
-### Claude Desktop Integration
+### Remote MCP (connect from anywhere)
+
+The same 23 tools are served over streamable HTTP at **`https://api.tickertrace.pro/mcp`**
+— open, no key, read-only. It is `mcp.http_app(path="/mcp", stateless_http=True)` mounted
+last on the FastAPI app in `api/server.py` (REST routes win; only `/mcp` falls through).
+`stateless_http=True` is required: in-memory MCP sessions would break across workers
+(uvicorn now runs 1 worker, but keep it stateless). Clients: Claude Desktop/claude.ai custom connector, Claude Code
+(`claude mcp add --transport http tickertrace https://api.tickertrace.pro/mcp`), Cursor.
+
+All tools carry MCP annotations (`title`, `readOnlyHint=True`, `destructiveHint=False`, `idempotentHint=True`, `openWorldHint=False`) via the shared `_read_only()` helper in `api/mcp_server.py`; `tests/test_mcp_server.py` fails if a new tool ships unannotated, locally or over `/mcp`.
+
+### Claude Desktop Integration (local stdio)
 
 ```json
 {
@@ -126,6 +150,20 @@ option-income fund work.
 > so it cancels price moves **and** creation/redemption flows at once. On real
 > trades it lifts direction accuracy from ~59% to ~81%.
 >
+> **The badge is not the signal (2026-10-20).** Because the drift is renormalized
+> over the whole book, a buy smaller than the fund's pro-rata inflow comes out
+> slightly *negative* and a sale smaller than a redemption comes out *positive*
+> (1,123 of 3,381 rows with a real share move that day; AVUS added 5,170 AMZN and
+> the app said TRIM). That tilt is a legitimate signal input — leave
+> `activeWeightDelta` alone; zeroing it deleted 188 of 331 significant rows. Every
+> change record instead carries `direction` (`buying` / `selling` / `unchanged`,
+> from `change_direction`): the split-adjusted share-count direction, NEW = buying,
+> REMOVED = selling. **ADD/TRIM badges and the web/mobile buys/sells tabs key off
+> `direction`** (`changeDirection` in `etf-dashboard/lib/direction.ts`,
+> `tradeDirection` in `mobile/lib/discovery/derive.ts`); significance, conviction,
+> ranking, streaks, divergences and the REST/MCP `direction=` filter stay on the
+> active figure. A position whose share count rose is never badged a trim.
+>
 > Raw `weightDelta`, `sharesDelta`, and (on splits) `splitFactor` remain in every
 > record for transparency. `_split_factor` divides out stock splits — a 4:1 split
 > quadruples share count with no trade and otherwise reads as a huge phantom buy
@@ -156,9 +194,11 @@ option-income fund work.
 
 ## Covered Funds
 
-98 funds across 13 providers (September 2026). The authoritative list is `FUNDS` in
+150 funds across 17 providers (October 2026). The authoritative list is `FUNDS` in
 `scrape_avantis.py`; the live count is `fundsTracked` on `/api/v1/stats`. Update
-the README table whenever `FUNDS` changes.
+the README table whenever `FUNDS` changes. `fundsTracked` and the length of
+`/api/v1/funds` are the same number by construction (`data.tracked_funds`: funds
+with rows in the latest file, minus `EXCLUDED_FUNDS`).
 
 - **Avantis**: AVUV, AVLV, AVMV, AVUS, AVEM, AVDE, AVDV, AVIV, AVSC, AVES
   (systematic value/profitability/size tilts; AVEM/AVDE/AVDV/AVIV are the only
@@ -184,16 +224,42 @@ the README table whenever `FUNDS` changes.
 - **First Trust**: FTLS, WCME, WCMG, WCMI, CRPT, MMSC, EMLP (actively managed —
   long/short equity, multi-manager small cap, sub-advised international
   equity, energy infrastructure, crypto-adjacent equity)
-- **Kurv**: KYLD, KQQQ (options-based income)
+- **Kurv**: KYLD, KQQQ, TSLP (options-based income). TSLP (added 2026-10-15) holds only FLEX `2TSLA` legs plus T-bills. Kurv NVDP and COIP do not exist: the host answers 403 for any missing ticker (ZZZZ too), and kurvinvest.com lists no such funds, so the earlier census guess was wrong, not a blocked feed
 - **YieldMax**: ULTY, SLTY, MSTY, NVDY, CONY, TSLY, HOOY, PLTY, CHPY, YMAX,
-  AMDY, AMZY, GOOY, GDXY (options income). CHPY is a real stock-picking
+  AMDY, AMZY, GOOY, GDXY, plus 25 single-stock and portfolio income funds added 2026-10-14 (AIYY, BABO, BIGY, CRSH, CVNY, DIPS, FBY, FIAT, GPTY, LFGY, MARO, MRNY, MSFO, NFLY, OARK, PYPY, RDTY, SDTY, SMCY, SNOY, SOXY, TSMY, WNTR, XOMO, YQQQ) plus NVIT (NVDA, ~$14M, listed calls + FLEX pair) and MSST (added 2026-10-15; MSTR Performance & Distribution Target 25, ~$5M, listed MSTR calls + a FLEX 2MSTR pair) (options income). CHPY is a real stock-picking
   semiconductor book that also writes calls; YMAX holds other YieldMax funds,
   so its deltas are an allocation call across the complex.
-- **REX Shares**: ULTI, NVII, TSII (options income). MSII, COII, HOII, and PLTI
+- **Neos**: SPYI, QQQI, IWMI, BTCI, CSHI, IAUI (options income; added 2026-10-14). The
+  Tidal-style CSV ships Price/NetAssets as text (`$1,234`), cleaned by
+  `clean_numeric_text` in `scrape_avantis.py`. Use the `www.` host (bare domain 403s).
+- **Global X**: QYLD, XYLD, RYLD, QRMI, XRMI, QYLG, XYLG, DJIA (index covered-call
+  income; added 2026-10-14). One dated CSV per fund
+  (`assets.globalxetfs.com/funds/holdings/{ticker}_full-holdings_{YYYYMMDD}.csv`),
+  parsed by `get_holdings_globalx`, which walks back a day at a time. Option legs have a
+  blank ticker; the name carries the contract. RYLG, QCLR and XCLR skipped (under $10M).
+- **REX Shares**: ULTI, NVII, TSII, FEPI, AIPI, CEPI (options income). MSII, COII, HOII, and PLTI
   were liquidated 2026-06-16 and removed from tracking.
 - **NicholasX**: BLOX (blockchain/crypto equity)
 - **NestYield**: EGGQ, EGGY, EGGS (active equity + options overlay)
 - **Sprott**: GBUG
+- **VanEck**: WARP (space economy, MarketVector Space Index; added 2026-11-04 for
+  TraderMatrix #1408). Daily XLSX at `vaneck.com/us/en/investments/space-etf-warp/downloads/holdings/`,
+  but a cookieless request 302s to the homepage, so `get_holdings_vaneck` uses a `requests.Session`
+  (plain curl will not reproduce it). Foreign lines come as `9412 JP`/`SESG FP`; digit-leading ones (`9412`,
+  `186A`) are hidden by the API's ticker-shape filter, same known gap as DRAM.
+- **Tuttle Capital**: FOTO (photonics, active; added 2026-11-04 for #1408). No file download: the
+  holdings come from the Navstar `fund-public-api` Supabase function that fotoetf.com itself calls
+  (`?ticker=FOTO&view=all`). The book is ~94% cash plus total-return swaps, so
+  `get_holdings_tuttle` folds each `RECV FOTO TRS <TKR> EQ` leg into the direct row, and drops the
+  `PAYB` financing legs and cash. Do not remove that fold: the signed payables would corrupt
+  `clean_data`'s weight recompute.
+
+## HTTP behaviour
+
+The REST API gzips responses over 1000 bytes (`GZipMiddleware`, skipped for `/mcp`) and sends
+`Cache-Control: public, max-age=300` on the daily-static read endpoints only (signals, changes,
+funds, fund/ticker/options detail, sectors, divergences, stats, fund-effectiveness). Never add it
+to `/health`, `/auth*` or `/mcp`.
 
 ## Dashboard Tiers
 
@@ -309,6 +375,26 @@ Three layers keep breakage from shipping silently:
    Fresh data proves nothing about whether the code serving it is current.
    Run it anytime:
 
+### Memory: the box is 3.9GB and was OOM-looping (fixed 2026-11-24)
+
+The Vultr host has 3.9GB RAM shared with Apache and other sites. The API container is capped at
+`mem_limit: 2200m`, runs **one** uvicorn worker, and idles around 1.1GB. Root causes, so they do
+not come back:
+
+- `/api/v1/stock/*` rebuilt `_stock_history_index` (30 CSVs) on every cold worker. It is now
+  persisted to `api/data/stock_index_*.pkl` (keyed by snapshot signature + `GIT_SHA` + code mtime)
+  and built from uncached per-file reads. Do not route it back through `_read_csv`'s 5-slot LRU.
+- `effectiveness._holdings_cache` held every date's full CSV (3.3GB). It now keeps only funds that
+  have option legs in that snapshot. Output verified identical across all 69 funds.
+- A cold index rebuild still takes ~45s on this host; every request after is ~0.5s.
+- `sync_data.sh` rebuilds on any file the Dockerfile COPYs (root `effectiveness.py`,
+  `cboe_scanner.py` included); `tests/test_sync_trigger.py` guards it. Add new root-level COPYs
+  and the guard keeps you honest.
+- Vultr disk was 93% from dead build images; `docker image prune -f` and
+  `docker builder prune -f --filter until=48h` are safe (run under `flock /var/lock/tickertrace-sync.lock`).
+
+Moving the API to Railway is planned but parked: see `docs/RAILWAY_CUTOVER.md`.
+
 ### SSH timeouts
 
 Long-running SSH commands (e.g., `docker run` with pip install) can appear to hang. The scraper typically takes 1–2 minutes. If an SSH command stalls with no output for >60s, the connection may have dropped — terminate and retry.
@@ -325,7 +411,7 @@ The `docker-compose.yml` mounts data as `:ro`. The scraper writes to the **host 
 - Domain: `tickertrace.pro`
 - Vercel rebuilds take ~1-2 minutes after push
 
-### Backend (Vultr VPS)
+### Backend fallback (Vultr VPS, not live)
 
 - **API URL**: `https://api.tickertrace.pro` — the working API domain. (Note: `api.tickertrace.mphinance.com` has no Apache vhost — requests fall through to the alpha.mphinance.com default vhost and return a wrong-cert + 503. Do not point the frontend at it.)
 - **VPS path**: `/home/mphinance/TickerTrace`

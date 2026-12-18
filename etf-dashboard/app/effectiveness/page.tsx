@@ -8,6 +8,7 @@ import {
     TrendingUp, ArrowRight, AlertTriangle, Share2, Copy, Check, ExternalLink
 } from 'lucide-react';
 import { SiteNav } from '@/components/site-nav';
+import { FlowChip } from '@/components/flow-chip';
 import { DataTable, type DataTableColumn, type DataTableRow } from '@/components/data-table';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'https://api.tickertrace.pro';
@@ -30,6 +31,7 @@ interface FundSummary {
     premiumCapture: { score: number | null; netPremium: number; hedgeCostRatio: number | null };
     hedgeRatio: { score: number | null; coverageRatio: number | null; netPortfolioDelta: number | null };
     concentrationRisk: { score: number | null; hhi: number | null; uniqueUnderlyings: number };
+    topUnderlying?: string;
 }
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -79,7 +81,7 @@ const METHODOLOGY = [
     {
         title: 'DTE Management',
         icon: <Clock className="h-4 w-4 text-warning" />,
-        text: 'Scores WHEN options expire. Theta (time decay) accelerates non-linearly below 21 DTE. The sweet spot depends on fund strategy — weekly distribution funds target 3-7 DTE, monthly funds target 14-21 DTE. Includes a consistency bonus for systematic execution (tight DTE clustering) and gamma risk penalties for very short DTE when it\'s off-strategy.',
+        text: 'Scores WHEN options expire. Theta (time decay) accelerates non-linearly below 21 DTE. The sweet spot depends on the fund\'s write cycle — weekly writers sit around 3 DTE, two-week cycles around 6, monthly writers 14-21. The cycle label next to each fund (weekly / biweekly / monthly) is measured from its actual expiries, not a prospectus guess. Synthetic-stock legs (long call + short put used to hold the underlying) and expired contracts are excluded. Includes a consistency bonus for systematic execution (tight DTE clustering) and gamma risk penalties for very short DTE when it\'s off-strategy.',
     },
     {
         title: 'Spread Efficiency',
@@ -89,7 +91,7 @@ const METHODOLOGY = [
     {
         title: 'Roll Behavior',
         icon: <RefreshCw className="h-4 w-4 text-meta" />,
-        text: 'Tracks position MANAGEMENT over time by comparing daily snapshots. Detects rolls (same underlying + type, changed expiry). Scores roll timing (ideal: 3-7 DTE remaining), penalizes weekend gap risk, and tracks roll direction (up = bullish adjustment, down = defensive).',
+        text: 'Tracks position MANAGEMENT over time by comparing daily snapshots. Detects rolls (same underlying + type, changed expiry). Scores roll timing (ideal: 3-7 DTE remaining) and tracks roll direction (up = bullish adjustment, down = defensive).',
     },
     {
         title: 'Premium Capture',
@@ -99,7 +101,7 @@ const METHODOLOGY = [
     {
         title: 'Hedge Ratio',
         icon: <Shield className="h-4 w-4 text-meta" />,
-        text: 'Scores COVERAGE using Black-Scholes approximate delta (σ=30%, r=5%). For each underlying with written options, checks for equity holdings or protective long options. Lower net directional delta and higher coverage = better hedged. Funds where hedging is NOT mandated by prospectus get reduced weight for this metric.',
+        text: 'Scores COVERAGE using Black-Scholes approximate delta (σ=30%, r=5%). For each underlying with written options, checks for stock (held outright or via a synthetic long) or protective long options. Only stock the options are written on counts toward delta — cash and T-bills do not. Lower net directional delta and higher coverage = better hedged. Funds where hedging is NOT mandated by prospectus get reduced weight for this metric.',
     },
     {
         title: 'Concentration Risk',
@@ -123,16 +125,22 @@ export default function EffectivenessPage() {
     const [sortBy, setSortBy] = useState<string>('composite');
     const [copied, setCopied] = useState(false);
 
+    const [attempt, setAttempt] = useState(0);
+
     useEffect(() => {
+        setLoading(true);
+        setError(null);
         fetch(`${API_BASE}/api/v1/fund-effectiveness`)
             .then(res => {
                 if (!res.ok) throw new Error('Failed to load');
                 return res.json();
             })
             .then(data => setFunds(data.funds || []))
-            .catch(e => setError(e.message))
+            // A bare "Failed to fetch" means no response reached the browser
+            // (timeout / dropped proxy), so say something a trader can act on.
+            .catch(() => setError('Scores are still being computed. Give it a minute and retry.'))
             .finally(() => setLoading(false));
-    }, []);
+    }, [attempt]);
 
     const sortedFunds = [...funds].sort((a, b) => {
         const getScore = (f: FundSummary, key: string): number => {
@@ -163,7 +171,7 @@ export default function EffectivenessPage() {
     ];
 
     return (
-        <div className="min-h-screen bg-canvas text-white font-sans p-6">
+        <div className="min-h-dvh bg-canvas text-white font-sans p-6">
             <div className="max-w-7xl mx-auto mb-6"><SiteNav /></div>
             {/* Header */}
             <div className="max-w-7xl mx-auto mb-8">
@@ -176,7 +184,7 @@ export default function EffectivenessPage() {
                 </div>
                 <p className="text-slate-400 max-w-2xl">
                     How well does each option-income ETF execute its stated strategy?
-                    All {funds.length} funds scored side-by-side using prospectus-calibrated metrics.
+                    {funds.length > 0 ? ` All ${funds.length} funds scored` : ' Funds scored'} side-by-side using prospectus-calibrated metrics.
                 </p>
 
                 {/* Share Bar */}
@@ -237,6 +245,12 @@ export default function EffectivenessPage() {
                 <div className="max-w-7xl mx-auto text-center py-20 text-red-400">
                     <AlertTriangle className="h-8 w-8 mx-auto mb-3" />
                     <p className="text-sm">{error}</p>
+                    <button
+                        onClick={() => setAttempt(a => a + 1)}
+                        className="mt-4 px-4 py-2 rounded-lg border border-rule bg-surface text-slate-300 hover:text-white text-xs"
+                    >
+                        Retry
+                    </button>
                 </div>
             )}
 
@@ -300,6 +314,7 @@ export default function EffectivenessPage() {
                                     align: 'center',
                                     mobilePriority: idx < 4 ? 'lg' : 'xl',
                                 })),
+                                { key: 'trade', header: <span className="text-tm-gold-bright font-bold">Trade it</span>, align: 'right', mobilePriority: 'sm' },
                             ];
                             const rows: DataTableRow[] = sortedFunds.map((f) => {
                                 const cellClassName: Record<string, string | undefined> = {};
@@ -344,6 +359,9 @@ export default function EffectivenessPage() {
                                     cells[m.key] = <ScoreCell score={score} />;
                                     cellClassName[m.key] = scoreBg(score);
                                 }
+                                cells['trade'] = f.topUnderlying
+                                    ? <FlowChip placement="scores_row" ticker={f.topUnderlying} label={`${f.topUnderlying} flow ↗`} icon={false} />
+                                    : <FlowChip placement="scores_row" label="Check flow ↗" icon={false} />;
                                 return { key: f.fund, cells, cellClassName };
                             });
                             return (

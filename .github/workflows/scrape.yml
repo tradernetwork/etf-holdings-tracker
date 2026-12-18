@@ -2,21 +2,54 @@ name: Daily ETF Holdings Scrape
 
 on:
   schedule:
-    # Run at 12:00 UTC (7:00 AM EST) every weekday (Monday-Friday)
-    - cron: '0 12 * * 1-5'
+    # GitHub starts these 5 to 7.5 hours late (November 2026) and the delay moves,
+    # so no single cron lands at a known time. Request a start every 30 minutes
+    # and let the preflight pick: the first run GitHub actually starts at or after
+    # 19:50 New York scrapes, every other one exits in seconds. The window covers
+    # both a long delay and on-time delivery, in EST and EDT.
+    # See docs/SCRAPE_SCHEDULE_RECOVERY.md.
+    - cron: '17,47 14-23 * * 1-5'
+    # 00:17-04:47 UTC is the same New York evening, so Tuesday-Saturday UTC.
+    - cron: '17,47 0-4 * * 2-6'
   workflow_dispatch: # Allow manual trigger
 
 permissions:
   contents: write
 
+# Serialize primary, backup and manual runs; never cancel a running scrape.
+concurrency:
+  group: daily-holdings-scrape
+  cancel-in-progress: false
+
 jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.guard.outputs.run }}
+      snapshot_date: ${{ steps.guard.outputs.snapshot_date }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # A queued backup must check current main, not its event-time SHA.
+          ref: main
+      - name: Check whether today's snapshot is missing
+        id: guard
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: python3 scripts/scrape_schedule.py
+
   scrape:
+    needs: preflight
+    if: needs.preflight.outputs.run == 'true'
+    env:
+      SNAPSHOT_DATE: ${{ needs.preflight.outputs.snapshot_date }}
     runs-on: ubuntu-latest
     
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v5
         with:
+          ref: main
           token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Set up Python
@@ -45,13 +78,21 @@ jobs:
         continue-on-error: true
         run: python cboe_scanner.py
 
+      # YieldMax's executed-trade blotter (side/qty/exec price). Non-fatal, same
+      # contract as the CBOE step: the script logs and exits 0 on any provider
+      # failure, continue-on-error covers an unexpected crash. Writes
+      # etf-dashboard/public/data/trades/, which the commit step picks up.
+      - name: Fetch intraday trades
+        continue-on-error: true
+        run: python scripts/scrape_intraday_trades.py
+
       - name: Sync CSV to Dashboard & Archive History
         run: |
           mkdir -p etf-dashboard/public/data/history
           # Copy to latest
           cp normalized_holdings.csv etf-dashboard/public/data/holdings_latest.csv
           # Create dated snapshot
-          TODAY=$(date +%Y-%m-%d)
+          TODAY="${SNAPSHOT_DATE}"
           cp normalized_holdings.csv etf-dashboard/public/data/history/holdings_${TODAY}.csv
           # Keep only last 30 days of history
           find etf-dashboard/public/data/history -name "holdings_*.csv" -type f -mtime +30 -delete
@@ -92,6 +133,14 @@ jobs:
         continue-on-error: true
         run: python3 scripts/rotation_tracker.py
 
+      # Re-price the leveraged/inverse ETF list (20-day dollar volume) and
+      # re-pick the most traded long/short fund per underlying. Non-fatal, same
+      # contract as the CBOE step: writes nothing on a bad Yahoo pull and exits
+      # 0. Writes etf-dashboard/public/data/leveraged/, picked up below.
+      - name: Refresh leveraged ETF list
+        continue-on-error: true
+        run: python3 scripts/refresh_leveraged.py
+
       - name: Commit and Push Changes
         run: |
           git config --global user.name "github-actions[bot]"
@@ -100,30 +149,16 @@ jobs:
           # report. The yfinance price cache is gitignored — it persists via the
           # actions cache above.
           git add normalized_holdings.csv etf-dashboard/public/data/ analyses/*_rotation.md
-          TODAY=$(date +%Y-%m-%d)
+          TODAY="${SNAPSHOT_DATE}"
           if git diff --quiet && git diff --staged --quiet; then
             echo "No changes to commit."
             exit 0
           fi
           git commit -m "chore: auto-update holdings [${TODAY}]"
-          # Resilient push. The backtest makes this job run ~90 min, so main
-          # routinely advances (merged PRs) between checkout and here — a plain
-          # push then dies with a non-fast-forward "fetch first" rejection and
-          # the whole day's fresh holdings never land (production freezes on
-          # yesterday's data). Rebase onto whatever landed and retry. The commit
-          # only touches data files (normalized_holdings.csv, public/data/,
-          # analyses/*_rotation.md) which no app-code PR edits, so the rebase is
-          # always conflict-free.
-          for attempt in 1 2 3 4 5; do
-            if git push origin HEAD:main; then
-              echo "Pushed on attempt ${attempt}."
-              exit 0
-            fi
-            echo "Push attempt ${attempt} rejected — rebasing on origin/main and retrying..."
-            git pull --rebase origin main
-          done
-          echo "::error::Failed to push holdings after 5 attempts."
-          exit 1
+          # Resilient push (see scripts/push_holdings.sh): main routinely advances
+          # during the ~90 min job; the helper stashes scraper by-products, rebases
+          # taking our freshly scraped data on conflict, and retries with backoff.
+          bash scripts/push_holdings.sh main 5 5
 
       # Push the freshly-committed CSVs onto the live API box.
       #

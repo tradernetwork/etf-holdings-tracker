@@ -1,152 +1,224 @@
 {
-  "asOf": "2026-09-25",
-  "generatedAt": "2026-09-25T17:11:06+00:00",
+  "asOf": "2026-12-17",
+  "generatedAt": "2026-12-18T19:06:23+00:00",
   "lookbackDays": 30,
-  "totalSignals": 306256,
-  "withReturns": 54503,
+  "totalSignals": 737435,
+  "withReturns": 182954,
   "overall": {
     "buying": {
-      "medianReturn": 0.0045,
-      "winRate": 0.519,
-      "n": 27851
+      "medianReturn": -0.0127,
+      "winRate": 0.454,
+      "n": 94961
     },
     "selling": {
-      "medianReturn": 0.0062,
-      "winRate": 0.475,
-      "n": 26652
+      "medianReturn": -0.0112,
+      "winRate": 0.541,
+      "n": 87993
     }
   },
   "byProvider": {
     "ARK Invest": {
       "buying": {
-        "medianReturn": 0.0244,
-        "winRate": 0.58,
-        "n": 2754
+        "medianReturn": 0.0021,
+        "winRate": 0.503,
+        "n": 4962
       },
       "selling": {
-        "medianReturn": 0.0256,
-        "winRate": 0.422,
-        "n": 2803
+        "medianReturn": 0.008,
+        "winRate": 0.477,
+        "n": 5282
       }
     },
     "Amplify": {
       "buying": {
-        "medianReturn": -0.0267,
-        "winRate": 0.365,
-        "n": 2694
+        "medianReturn": -0.0205,
+        "winRate": 0.42,
+        "n": 13931
       },
       "selling": {
-        "medianReturn": -0.0221,
-        "winRate": 0.617,
-        "n": 2596
+        "medianReturn": -0.0173,
+        "winRate": 0.571,
+        "n": 13358
       }
     },
     "Avantis": {
       "buying": {
-        "medianReturn": 0.0072,
-        "winRate": 0.533,
-        "n": 12275
+        "medianReturn": -0.0115,
+        "winRate": 0.452,
+        "n": 35651
       },
       "selling": {
-        "medianReturn": 0.0114,
-        "winRate": 0.45,
-        "n": 11345
+        "medianReturn": -0.0061,
+        "winRate": 0.524,
+        "n": 31748
+      }
+    },
+    "Capital Group": {
+      "buying": {
+        "medianReturn": 0.0005,
+        "winRate": 0.501,
+        "n": 3396
+      },
+      "selling": {
+        "medianReturn": 0.0009,
+        "winRate": 0.497,
+        "n": 3239
       }
     },
     "Corgi Funds": {
       "buying": {
-        "medianReturn": 0.0082,
-        "winRate": 0.529,
-        "n": 6042
+        "medianReturn": -0.005,
+        "winRate": 0.484,
+        "n": 13704
       },
       "selling": {
-        "medianReturn": 0.0037,
-        "winRate": 0.487,
-        "n": 5968
+        "medianReturn": -0.0075,
+        "winRate": 0.526,
+        "n": 13808
+      }
+    },
+    "First Trust": {
+      "buying": {
+        "medianReturn": -0.0192,
+        "winRate": 0.439,
+        "n": 6505
+      },
+      "selling": {
+        "medianReturn": -0.0211,
+        "winRate": 0.576,
+        "n": 6192
+      }
+    },
+    "Global X": {
+      "buying": {
+        "medianReturn": -0.0019,
+        "winRate": 0.493,
+        "n": 6078
+      },
+      "selling": {
+        "medianReturn": -0.0172,
+        "winRate": 0.576,
+        "n": 4471
       }
     },
     "Kurv": {
       "buying": {
-        "medianReturn": 0.0176,
-        "winRate": 0.579,
-        "n": 867
+        "medianReturn": -0.0177,
+        "winRate": 0.45,
+        "n": 1192
       },
       "selling": {
-        "medianReturn": 0.0277,
-        "winRate": 0.42,
-        "n": 869
+        "medianReturn": -0.0147,
+        "winRate": 0.551,
+        "n": 1297
+      }
+    },
+    "Neos": {
+      "buying": {
+        "medianReturn": -0.0025,
+        "winRate": 0.488,
+        "n": 1859
+      },
+      "selling": {
+        "medianReturn": -0.0161,
+        "winRate": 0.572,
+        "n": 1278
       }
     },
     "REX Shares": {
       "buying": {
-        "medianReturn": -0.0279,
-        "winRate": 0.474,
-        "n": 291
+        "medianReturn": -0.1004,
+        "winRate": 0.315,
+        "n": 969
       },
       "selling": {
-        "medianReturn": -0.009,
-        "winRate": 0.52,
-        "n": 294
+        "medianReturn": -0.0891,
+        "winRate": 0.657,
+        "n": 979
       }
     },
     "Roundhill": {
       "buying": {
-        "medianReturn": 0.0073,
-        "winRate": 0.526,
-        "n": 135
+        "medianReturn": -0.0743,
+        "winRate": 0.332,
+        "n": 578
       },
       "selling": {
-        "medianReturn": -0.0145,
-        "winRate": 0.558,
-        "n": 95
+        "medianReturn": -0.0861,
+        "winRate": 0.7,
+        "n": 526
       }
     },
     "Sprott": {
       "buying": {
-        "medianReturn": 0.0724,
-        "winRate": 0.627,
-        "n": 201
+        "medianReturn": -0.0395,
+        "winRate": 0.377,
+        "n": 618
       },
       "selling": {
-        "medianReturn": 0.0755,
-        "winRate": 0.363,
-        "n": 212
+        "medianReturn": -0.0506,
+        "winRate": 0.65,
+        "n": 643
       }
     },
     "Tidal / NestYield": {
       "buying": {
-        "medianReturn": -0.0057,
-        "winRate": 0.476,
-        "n": 1305
+        "medianReturn": -0.0223,
+        "winRate": 0.432,
+        "n": 1466
       },
       "selling": {
-        "medianReturn": -0.0016,
-        "winRate": 0.503,
-        "n": 1258
+        "medianReturn": -0.0048,
+        "winRate": 0.516,
+        "n": 1365
       }
     },
     "Tidal / NicholasX": {
       "buying": {
-        "medianReturn": -0.0183,
-        "winRate": 0.467,
-        "n": 212
+        "medianReturn": -0.0466,
+        "winRate": 0.424,
+        "n": 642
       },
       "selling": {
-        "medianReturn": -0.0015,
-        "winRate": 0.508,
-        "n": 248
+        "medianReturn": -0.0348,
+        "winRate": 0.564,
+        "n": 724
+      }
+    },
+    "Tuttle Capital": {
+      "buying": {
+        "medianReturn": -0.0803,
+        "winRate": 0.333,
+        "n": 27
+      },
+      "selling": {
+        "medianReturn": -0.0554,
+        "winRate": 0.75,
+        "n": 20
+      }
+    },
+    "VanEck": {
+      "buying": {
+        "medianReturn": -0.0546,
+        "winRate": 0.211,
+        "n": 19
+      },
+      "selling": {
+        "medianReturn": -0.0996,
+        "winRate": 1.0,
+        "n": 18
       }
     },
     "YieldMax": {
       "buying": {
-        "medianReturn": 0.0075,
-        "winRate": 0.533,
-        "n": 1075
+        "medianReturn": -0.031,
+        "winRate": 0.4,
+        "n": 3364
       },
       "selling": {
-        "medianReturn": 0.0136,
-        "winRate": 0.459,
-        "n": 964
+        "medianReturn": -0.03,
+        "winRate": 0.598,
+        "n": 3045
       }
     }
   }

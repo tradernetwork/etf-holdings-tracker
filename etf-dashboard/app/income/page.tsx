@@ -6,6 +6,7 @@ import { Coins, AlertCircle, EyeOff, Zap, PieChart } from 'lucide-react';
 import Link from 'next/link';
 import { formatAum } from '@/lib/utils';
 import { filterByCategory } from '@/lib/providers';
+import { TMBridge } from '@/components/tm-bridge';
 
 // ISR, not force-dynamic — the Vultr box serves every request live.
 //
@@ -142,7 +143,7 @@ export default async function IncomePage() {
     }
 
     return (
-        <div className="min-h-screen bg-canvas text-foreground p-6 space-y-6 font-sans">
+        <div className="min-h-dvh bg-canvas text-foreground p-6 space-y-6 font-sans">
             <SiteNav world="option-income" />
 
             <div className="bg-surface border border-rule p-4 rounded-xl shadow-lg">
@@ -230,6 +231,13 @@ export default async function IncomePage() {
                             </section>
                         );
                     })}
+                    <TMBridge
+                        placement="income_gex"
+                        title="Selling premium yourself?"
+                        body="These funds pick strikes once a week. TraderMatrix shows GEX levels and live flow, so you can see where dealers are pinned before you write the call."
+                        cta="See GEX levels →"
+                    />
+
                 </>
             )}
         </div>

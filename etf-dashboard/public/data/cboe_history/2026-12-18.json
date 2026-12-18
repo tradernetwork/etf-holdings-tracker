@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-18T19:02:28.381311+00:00",
+  "isInitial": false,
+  "totals": {
+    "allOptionable": 5385,
+    "weeklyEtfs": 110,
+    "weeklyEquities": 585
+  },
+  "diff": {
+    "optionable": {
+      "new": {
+        "NDX": "NASDAQ 100 Index",
+        "XND": "Nasdaq-100 Micro Index"
+      },
+      "removed": {}
+    },
+    "weeklyEtfs": {
+      "new": {},
+      "removed": {}
+    },
+    "weeklyEquities": {
+      "new": {},
+      "removed": {}
+    }
+  },
+  "hasChanges": true
+}

@@ -2,13 +2,9 @@
   "fund": "ULTI",
   "groupBy": "theme",
   "blurb": "ULTI rebuilds its speculative basket aggressively \u2014 this tracks how its theme weights drift and which names rotate in and out, week over week.",
-  "asOf": "2026-09-25",
-  "holdings": 14,
+  "asOf": "2026-10-23",
+  "holdings": 11,
   "dates": [
-    "2026-07-10",
-    "2026-07-17",
-    "2026-07-21",
-    "2026-07-31",
     "2026-08-07",
     "2026-08-14",
     "2026-08-21",
@@ -16,65 +12,29 @@
     "2026-09-04",
     "2026-09-11",
     "2026-09-18",
-    "2026-09-25"
+    "2026-09-25",
+    "2026-10-02",
+    "2026-10-10",
+    "2026-10-16",
+    "2026-10-23"
   ],
   "themes": [
-    "Crypto financials",
-    "Bitcoin miners",
     "Uncategorized",
     "Semis/photonics",
-    "Clean energy",
+    "Crypto financials",
     "Healthcare/biotech",
-    "Precious metals",
-    "Fintech",
+    "Bitcoin miners",
     "Rare earth/materials",
     "Other",
     "Quantum",
-    "Cloud/AI",
+    "Fintech",
     "Nuclear/uranium",
-    "Space"
+    "Space",
+    "Cloud/AI",
+    "Clean energy",
+    "Precious metals"
   ],
   "timeline": [
-    {
-      "date": "2026-07-10",
-      "weights": {
-        "Uncategorized": 45.46478740980779,
-        "Cloud/AI": 5.184931210246754,
-        "Clean energy": 9.15840636089307,
-        "Healthcare/biotech": 4.878331411411681,
-        "Semis/photonics": 4.819546702798084,
-        "Space": 8.940277691272087
-      }
-    },
-    {
-      "date": "2026-07-17",
-      "weights": {
-        "Uncategorized": 50.6933915843291,
-        "Crypto financials": 5.230700427062911,
-        "Fintech": 5.092214708785221,
-        "Bitcoin miners": 9.869337657516493
-      }
-    },
-    {
-      "date": "2026-07-21",
-      "weights": {
-        "Bitcoin miners": 5.52272791644938,
-        "Crypto financials": 10.27118806125757,
-        "Uncategorized": 73.36537609050322,
-        "Cloud/AI": 4.913239114946185,
-        "Healthcare/biotech": 4.849737650741061
-      }
-    },
-    {
-      "date": "2026-07-31",
-      "weights": {
-        "Uncategorized": 36.40754933282324,
-        "Nuclear/uranium": 5.355073055281176,
-        "Bitcoin miners": 10.353988152685913,
-        "Crypto financials": 4.852004608761277,
-        "Other": 4.810998779403837
-      }
-    },
     {
       "date": "2026-08-07",
       "weights": {
@@ -160,60 +120,102 @@
         "Bitcoin miners": 19.15629936106715,
         "Clean energy": 4.802190391926301
       }
+    },
+    {
+      "date": "2026-10-02",
+      "weights": {
+        "Semis/photonics": 10.919993238243823,
+        "Uncategorized": 39.00959716416654,
+        "Cloud/AI": 5.099369480206408,
+        "Crypto financials": 10.048587420257382,
+        "Clean energy": 5.053449089065512,
+        "Space": 4.795125470805089,
+        "Bitcoin miners": 9.034869084110639
+      }
+    },
+    {
+      "date": "2026-10-10",
+      "weights": {
+        "Semis/photonics": 14.926649841887503,
+        "Uncategorized": 15.234480671435023,
+        "Cloud/AI": 14.672287841203493,
+        "Crypto financials": 4.985227784632953,
+        "Clean energy": 4.925564086708337,
+        "Bitcoin miners": 18.569261059605935,
+        "Quantum": 4.696337005575546
+      }
+    },
+    {
+      "date": "2026-10-16",
+      "weights": {
+        "Uncategorized": 38.75529600196718,
+        "Semis/photonics": 14.89571262304576,
+        "Cloud/AI": 4.814378827563403,
+        "Clean energy": 4.679524603995302
+      }
+    },
+    {
+      "date": "2026-10-23",
+      "weights": {
+        "Semis/photonics": 9.496167346490232,
+        "Healthcare/biotech": 4.945467186545889,
+        "Uncategorized": 27.620037128831292,
+        "Crypto financials": 9.385304706281621
+      }
     }
   ],
   "currentThemes": {
-    "Crypto financials": 19.7,
-    "Bitcoin miners": 19.2,
-    "Uncategorized": 14.6,
-    "Semis/photonics": 10.4,
-    "Clean energy": 4.8,
-    "Healthcare/biotech": 0.0,
-    "Precious metals": 0.0,
-    "Fintech": 0.0,
+    "Uncategorized": 27.6,
+    "Semis/photonics": 9.5,
+    "Crypto financials": 9.4,
+    "Healthcare/biotech": 4.9,
+    "Bitcoin miners": 0.0,
     "Rare earth/materials": 0.0,
     "Other": 0.0,
     "Quantum": 0.0,
-    "Cloud/AI": 0.0,
+    "Fintech": 0.0,
     "Nuclear/uranium": 0.0,
-    "Space": 0.0
+    "Space": 0.0,
+    "Cloud/AI": 0.0,
+    "Clean energy": 0.0,
+    "Precious metals": 0.0
   },
   "churnSincePrior": {
     "added": [
       "COIN",
-      "CRCL",
-      "DELL",
+      "GME",
+      "HIMS",
       "HOOD",
-      "IREN",
-      "LITE",
-      "PURR",
-      "TEM"
+      "INTC",
+      "NVAX",
+      "RDDT",
+      "SNDK",
+      "XP"
     ],
     "dropped": [
       "AAOI",
-      "AXTI",
-      "BMNR",
-      "CBRS",
-      "COHR",
-      "GLXY",
-      "MRVL",
-      "MSTR",
-      "SMCI",
-      "WULF"
+      "BE",
+      "CRDO",
+      "FIG",
+      "FPS",
+      "LITE",
+      "NBIS",
+      "PURR",
+      "SLS",
+      "SMCI"
     ],
     "held": [
-      "ASST.UQ",
-      "BE",
-      "CLSK",
-      "MARA",
-      "RIOT",
-      "SNDK"
+      "IOVA",
+      "TEM"
     ],
-    "rate": 0.57
+    "rate": 0.82
   },
   "unmapped": [
-    "DELL",
-    "PURR",
-    "TEM"
+    "GME",
+    "IOVA",
+    "NVAX",
+    "RDDT",
+    "TEM",
+    "XP"
   ]
 }

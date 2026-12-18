@@ -1,52 +1,67 @@
 import Link from 'next/link';
+import Image from 'next/image';
+import { GOOGLE_PLAY_URL } from '@/lib/app-links';
 import { ReferralTracker } from '@/components/referral-tracker';
 import { ShareButtons } from '@/components/share-buttons';
 import { DataFreshness } from '@/components/data-freshness';
+import { TMLink } from '@/components/tm-link';
+import { TMMark, TickerTraceLockup } from '@/components/tm-mark';
+import { FlowCheckCard } from '@/components/flow-check-card';
+import { EmailCapture } from '@/components/email-capture';
+import { api } from '@/lib/api';
 import {
-  TrendingUp, Zap, BarChart3, Search, GitFork, Bell,
+  TrendingUp, Zap, BarChart3, Search, GitFork,
   ArrowRight, CheckCircle2, Clock, Eye, Layers,
 } from 'lucide-react';
 import React from 'react';
 
-export const revalidate = 86400; // daily revalidation for landing page
+export const revalidate = 3600; // hourly — keeps fundsTracked + top-buys fresh
 
-export default function LandingPage() {
+export default async function LandingPage() {
+  // Non-throwing so the page renders even if the API is down
+  const [briefing, stats] = await Promise.all([
+    // briefing is a few KB and cacheable; /signals is 2MB+ and never cached
+    api.briefing({ throwOnError: false }),
+    api.stats({ throwOnError: false }),
+  ]);
+
+  const fundsTracked = stats?.fundsTracked ?? 98;
+  // Top 3 buying signals — power the flow check module
+  const topBuys = briefing?.topBuys.slice(0, 3) ?? [];
+
   return (
-    <div className="min-h-screen bg-canvas text-white font-sans overflow-x-hidden">
+    <div className="min-h-dvh bg-canvas text-white font-sans overflow-x-hidden">
       {/* Referral tracker — invisible, captures ?ref= param */}
       <ReferralTracker />
 
       {/* Nav */}
       <nav className="sticky top-0 z-50 bg-canvas/80 backdrop-blur-md border-b border-rule">
-        <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
-          <span className="text-xl font-bold text-equity tracking-tight">
-            TICKER<span className="text-white">TRACE</span>
-          </span>
-          <div className="flex items-center gap-4">
-            <Link href="/dashboard" className="text-sm text-slate-400 hover:text-white transition-colors">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+          <TickerTraceLockup size="md" />
+          <div className="flex items-center gap-3 sm:gap-4">
+            <Link href="/dashboard" className="hidden md:block text-sm text-slate-400 hover:text-white transition-colors">
               Dashboard
             </Link>
-            <Link href="/effectiveness" className="text-sm text-slate-400 hover:text-white transition-colors">
+            <Link href="/effectiveness" className="hidden lg:block text-sm text-slate-400 hover:text-white transition-colors">
               Effectiveness
             </Link>
-            <Link href="/options-listings" className="text-sm text-slate-400 hover:text-white transition-colors">
+            <Link href="/options-listings" className="hidden lg:block text-sm text-slate-400 hover:text-white transition-colors">
               Options
             </Link>
-            <Link href="https://api.tickertrace.pro/docs" target="_blank" className="text-sm text-slate-400 hover:text-white transition-colors">
+            <Link href="https://api.tickertrace.pro/docs" target="_blank" className="hidden lg:block text-sm text-slate-400 hover:text-white transition-colors">
               API
             </Link>
-            <a
-              href="https://www.tradermatrix.pro/?ref=MPHINANCE"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hidden md:inline-flex items-center gap-1.5 text-xs font-bold text-meta-bright hover:text-white transition-colors border border-meta/30 hover:border-meta/60 px-3 py-1.5 rounded-md bg-meta/5"
+            <TMLink
+              placement="landing_nav"
+              className="hidden md:inline-flex items-center gap-1.5 text-xs font-bold text-tm-gold-bright hover:text-white transition-colors border border-tm-gold/30 hover:border-tm-gold/60 px-3 py-1.5 rounded-md bg-tm-gold/5"
               title="We track. TraderMatrix trades."
             >
-              🧠 TraderMatrix
-            </a>
+              <TMMark size={14} />
+              TraderMatrix
+            </TMLink>
             <Link
               href="/dashboard"
-              className="px-4 py-2 bg-equity text-canvas text-sm font-bold rounded-lg hover:bg-white transition-colors"
+              className="inline-flex items-center min-h-11 px-4 py-2 bg-equity text-canvas text-sm font-bold rounded-lg hover:bg-white transition-colors whitespace-nowrap"
             >
               Open Intel →
             </Link>
@@ -54,36 +69,34 @@ export default function LandingPage() {
         </div>
       </nav>
 
-      {/* Open-access ribbon */}
-      <div className="bg-gradient-to-r from-meta/10 via-equity/10 to-buy/10 border-b border-meta/20">
-        <div className="max-w-6xl mx-auto px-6 py-2.5 flex flex-col sm:flex-row items-center justify-center gap-2 text-center">
+      {/* Gradient ribbon */}
+      <div className="bg-gradient-to-r from-tm-gold/10 via-equity/[.08] to-buy/[.08] border-b border-tm-gold/20">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-col sm:flex-row items-center justify-center gap-2 text-center">
           <span className="text-xs text-slate-300">
-            <span className="text-meta font-bold">TraderMatrix</span> trades the flow.{' '}
+            <span className="text-tm-gold-bright font-bold">TraderMatrix</span> trades the flow.{' '}
             <span className="text-equity font-bold">TickerTrace</span> shows you the daily ETF data underneath — free, no login.
           </span>
           <span className="hidden sm:inline text-slate-600">·</span>
-          <a
-            href="https://www.tradermatrix.pro/?ref=MPHINANCE"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-xs font-bold text-meta-bright hover:text-white inline-flex items-center gap-1 transition-colors"
+          <TMLink
+            placement="landing_ribbon"
+            className="text-xs font-bold text-tm-gold-bright hover:text-white inline-flex items-center gap-1 min-h-11 sm:min-h-0 transition-colors"
           >
             See the live flow →
-          </a>
+          </TMLink>
         </div>
       </div>
 
-      {/* Hero — front-run institutions, two products in one stack */}
-      <section className="max-w-6xl mx-auto px-6 pt-24 pb-20 text-center">
-        <div className="inline-flex items-center gap-2 bg-meta/10 border border-meta/20 text-meta-bright text-xs font-semibold px-4 py-2 rounded-full mb-8">
-          <span className="w-2 h-2 rounded-full bg-meta animate-pulse" />
+      {/* Hero */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-20 pb-16 text-center">
+        <div className="inline-flex items-center gap-2 bg-tm-gold/10 border border-tm-gold/25 text-tm-gold-bright text-xs font-semibold px-4 py-2 rounded-full mb-8">
+          <span className="w-2 h-2 rounded-full bg-tm-gold animate-pulse" />
           LIVE INSTITUTIONAL FLOW · 100+ ACTIVE TRADERS
         </div>
         <DataFreshness />
 
         <h1 className="text-5xl md:text-7xl font-black tracking-tight leading-tight mb-6">
           Front-run the institutions.<br />
-          <span className="bg-gradient-to-r from-meta via-equity to-buy bg-clip-text text-transparent">
+          <span className="bg-gradient-to-r from-tm-gold via-equity to-buy bg-clip-text text-transparent">
             Before retail gets the memo.
           </span>
         </h1>
@@ -93,36 +106,69 @@ export default function LandingPage() {
         </p>
 
         <p className="text-lg text-slate-400 max-w-2xl mx-auto mb-10 leading-relaxed">
-          <span className="text-meta font-bold">TraderMatrix</span> shows what the smart money is doing
+          <span className="text-tm-gold-bright font-bold">TraderMatrix</span> shows what the smart money is doing
           in real time — sweeps, blocks, golden sweeps, decoded by AI.
           <span className="text-equity font-bold"> TickerTrace</span> is the daily ETF positioning layer
-          underneath: what 71 institutional funds are actually buying, normalized and free.
+          underneath: what {fundsTracked} institutional funds are actually buying, normalized and free.
         </p>
 
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
-          <a
-            href="https://www.tradermatrix.pro/?ref=MPHINANCE"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-meta to-[#7c3aed] text-white font-bold text-lg rounded-xl hover:from-[#9060f0] hover:to-[#6d28d9] transition-all shadow-lg shadow-meta/20"
+          <TMLink
+            placement="landing_hero"
+            className="inline-flex items-center gap-2 px-8 py-4 bg-tm-gold text-canvas font-bold text-lg rounded-xl hover:bg-tm-gold-bright transition-all shadow-lg shadow-tm-gold/20"
           >
-            🧠 Trade the Flow — TraderMatrix <ArrowRight className="h-5 w-5" />
-          </a>
+            <TMMark size={22} />
+            Trade the Flow on TraderMatrix <ArrowRight className="h-5 w-5" />
+          </TMLink>
           <Link
             href="/dashboard"
             className="inline-flex items-center gap-2 px-8 py-4 bg-surface border border-equity/40 text-white font-semibold text-lg rounded-xl hover:bg-surface-hover hover:border-equity transition-colors"
           >
-            <Eye className="h-5 w-5 text-equity" /> Preview the Data — Free
+            <Eye className="h-5 w-5 text-equity" /> Preview the Data, Free
           </Link>
         </div>
 
         <p className="text-xs text-slate-600 mt-6">
           Both products run on the same open API. No signup required to see today&apos;s data.
         </p>
+        <p className="mt-3">
+          <a
+            href={GOOGLE_PLAY_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 min-h-11 px-3 text-xs font-semibold text-slate-300 hover:text-white border border-rule hover:border-equity/60 rounded-full transition-colors"
+            title="TickerTrace for Android on Google Play"
+          >
+            <span aria-hidden="true">▶</span> Now on Android · Get it on Google Play ↗
+          </a>
+        </p>
       </section>
 
+      {/* Flow-confirmed / today's top ETF buys module */}
+      {topBuys.length > 0 && (
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 py-16 border-t border-rule">
+          <h2 className="text-2xl sm:text-3xl font-bold text-center mb-2">
+            Today’s top ETF buys — did the options tape agree?
+          </h2>
+          <p className="text-slate-400 text-center mb-10 max-w-lg mx-auto text-sm">
+            Highest-conviction institutional buys today. The live options flow behind them is on TraderMatrix.
+          </p>
+          <div className="max-w-4xl mx-auto">
+            <FlowCheckCard
+              rows={topBuys.map(sig => ({
+                ticker: sig.ticker,
+                name: sig.name,
+                etf: `+${sig.totalWeightDelta.toFixed(2)}%`,
+                etfSub: `${sig.providerCount} fund ${sig.providerCount === 1 ? 'family' : 'families'}`,
+              }))}
+              headerPlacement="landing_confirmed"
+            />
+          </div>
+        </section>
+      )}
+
       {/* The problem — 90-day delay explained */}
-      <section className="max-w-6xl mx-auto px-6 py-16 border-t border-rule">
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-16 border-t border-rule" id="why-retail-loses">
         <h2 className="text-3xl font-bold text-center mb-4">Why retail loses</h2>
         <p className="text-slate-400 text-center mb-12 max-w-xl mx-auto">
           Speed of information. By the time the public sees institutional positioning, the trade is months old.
@@ -150,54 +196,55 @@ export default function LandingPage() {
       </section>
 
       {/* The Stack — how the two products fit together */}
-      <section className="max-w-6xl mx-auto px-6 py-20 border-t border-rule">
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-20 border-t border-rule">
         <h2 className="text-3xl font-bold text-center mb-4">The stack</h2>
         <p className="text-slate-400 text-center mb-12 max-w-xl mx-auto">
           Two layers, one workflow. The free data layer feeds the paid execution layer.
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl mx-auto">
-          <div className="bg-gradient-to-br from-surface-gradient to-surface border border-meta/30 rounded-2xl p-8 shadow-lg shadow-meta/10">
-            <div className="text-xs font-bold text-meta-bright uppercase tracking-widest mb-3">Layer 1 · Execution</div>
-            <div className="flex items-center gap-3 mb-4">
-              <span className="text-2xl">🧠</span>
-              <h3 className="text-2xl font-black text-white">TraderMatrix.Pro</h3>
+          {/* Layer 1: TraderMatrix */}
+          <div className="bg-gradient-to-br from-surface-gradient to-surface border border-tm-gold/30 rounded-2xl p-8 shadow-lg shadow-tm-gold/10">
+            <div className="text-xs font-bold text-tm-gold-bright uppercase tracking-widest mb-4">Layer 1 · Execution</div>
+            <div className="mb-5">
+              <Image src="/brand/tm-lockup.png" alt="TraderMatrix" width={180} height={32} className="h-8 w-auto" />
             </div>
             <p className="text-slate-300 mb-6">
               Real-time options flow detection. Sweeps, blocks, golden sweeps tracked as they hit the tape —
               with institutional conviction scoring and an AI coach that translates each signal into plain English.
             </p>
             <ul className="space-y-2 mb-8 text-sm text-slate-300">
-              <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-meta shrink-0" />SWEEP / BLOCK / GOLDEN SWEEP flow detection</li>
-              <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-meta shrink-0" />TraderLady AI — every flow translated in real time</li>
-              <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-meta shrink-0" />7 screeners, GEX levels, congressional trades</li>
-              <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-meta shrink-0" />1-minute refresh · 24/7 market coverage</li>
+              <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-tm-gold shrink-0" />SWEEP / BLOCK / GOLDEN SWEEP flow detection</li>
+              <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-tm-gold shrink-0" />TraderLady AI — every flow translated in real time</li>
+              <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-tm-gold shrink-0" />7 screeners, GEX levels, congressional trades</li>
+              <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-tm-gold shrink-0" />1-minute refresh · 24/7 market coverage</li>
             </ul>
-            <a
-              href="https://www.tradermatrix.pro/?ref=MPHINANCE"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block text-center py-3 rounded-xl font-bold transition-all bg-gradient-to-r from-meta to-[#7c3aed] text-white hover:from-[#9060f0] hover:to-[#6d28d9]"
+            <TMLink
+              placement="landing_stack"
+              className="block text-center py-3 rounded-xl font-bold transition-all bg-tm-gold text-canvas hover:bg-tm-gold-bright"
             >
               Start Free Trial →
-            </a>
+            </TMLink>
           </div>
 
+          {/* Layer 0: TickerTrace */}
           <div className="bg-gradient-to-br from-surface-gradient to-surface border border-equity/30 rounded-2xl p-8 shadow-lg shadow-equity/10">
-            <div className="text-xs font-bold text-equity uppercase tracking-widest mb-3">Layer 0 · Free Data</div>
-            <div className="flex items-center gap-3 mb-4">
-              <span className="text-2xl">📊</span>
-              <h3 className="text-2xl font-black text-white">TickerTrace</h3>
+            <div className="text-xs font-bold text-equity uppercase tracking-widest mb-4">Layer 0 · Free Data</div>
+            <div className="flex items-center gap-2.5 mb-5">
+              <TMMark size={28} />
+              <span className="text-[22px] leading-none tracking-[.14em] text-tm-steel">
+                <span className="font-light">TICKER</span><span className="font-extrabold">TRACE</span>
+              </span>
             </div>
             <p className="text-slate-300 mb-6">
-              Daily ETF holdings, normalized across providers. 71 institutional funds tracked, every position
-              every day, with cross-fund conviction scoring and divergence detection. No login, no paywall.
+              Daily ETF holdings, normalized across providers. {fundsTracked} institutional funds tracked, every
+              position every day, with cross-fund conviction scoring and divergence detection. No login, no paywall.
             </p>
             <ul className="space-y-2 mb-8 text-sm text-slate-300">
-              <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-equity shrink-0" />ARK · Avantis · Amplify · Corgi · YieldMax · Roundhill · Kurv · REX · NestYield · Sprott · NicholasX</li>
+              <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-equity shrink-0" />ARK · Avantis · Capital Group · YieldMax · Roundhill · Kurv · REX and more</li>
               <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-equity shrink-0" />Conviction scoring · streak tracking · sector flow</li>
-              <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-equity shrink-0" />Activity heatmap · divergence alerts · option decoder</li>
-              <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-equity shrink-0" />Open JSON API · same data TraderMatrix reads</li>
+              <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-equity shrink-0" />Layering Radar · divergence alerts · option decoder</li>
+              <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-equity shrink-0" />Open JSON API + MCP server · same data TraderMatrix reads</li>
             </ul>
             <Link
               href="/dashboard"
@@ -209,8 +256,19 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* Email capture — smart money recap, every Sunday */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-16 border-t border-rule">
+        <div className="max-w-xl mx-auto text-center">
+          <h2 className="text-2xl sm:text-3xl font-bold mb-3">Smart money recap, every Sunday</h2>
+          <p className="text-slate-400 mb-6 text-sm">
+            The week&apos;s biggest institutional buys, the new layering patterns, and which of them the options tape agreed with.
+          </p>
+          <EmailCapture placement="email_capture_landing" />
+        </div>
+      </section>
+
       {/* Features grid — capabilities across the stack */}
-      <section className="max-w-6xl mx-auto px-6 py-20 border-t border-rule">
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-20 border-t border-rule">
         <h2 className="text-3xl font-bold text-center mb-4">What you get</h2>
         <p className="text-slate-400 text-center mb-12 max-w-xl mx-auto">
           The free data layer hands you everything below. The paid execution layer turns it into trades.
@@ -257,7 +315,7 @@ export default function LandingPage() {
       </section>
 
       {/* Option decoder callout */}
-      <section className="max-w-6xl mx-auto px-6 py-20 border-t border-rule">
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-20 border-t border-rule">
         <div className="bg-gradient-to-r from-surface to-surface-gradient border border-rule rounded-2xl p-10 text-center">
           <div className="text-4xl mb-4">💰 🛡️</div>
           <h2 className="text-3xl font-bold mb-4">Option flow, decoded</h2>
@@ -278,7 +336,7 @@ export default function LandingPage() {
       </section>
 
       {/* Competitor comparison */}
-      <section className="max-w-6xl mx-auto px-6 py-20 border-t border-rule">
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-20 border-t border-rule">
         <h2 className="text-3xl font-bold text-center mb-4">The data layer, vs. the alternatives</h2>
         <p className="text-slate-400 text-center mb-12 max-w-xl mx-auto">
           Other tools charge $19–$500/mo for ETF data. TickerTrace gives it away free — and TraderMatrix
@@ -293,13 +351,13 @@ export default function LandingPage() {
                 <th className="px-4 py-3 text-center">TickerTrace</th>
                 <th className="px-4 py-3 text-center">13F Filings</th>
                 <th className="px-4 py-3 text-center">ETF Research Center</th>
-                <th className="px-4 py-3 text-center">Cathie's ARK Tracker</th>
+                <th className="px-4 py-3 text-center">Cathie&apos;s ARK Tracker</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-rule">
               <CompRow feature="Update frequency" us="Daily" them="Quarterly" etfrc="Daily" ark="Daily" />
               <CompRow feature="Data delay" us="Same day" them="90+ days" etfrc="Same day" ark="Same day" />
-              <CompRow feature="Cross-fund coverage" us="71 funds, 11 providers" them="All 13F filers" etfrc="Broad" ark="ARK only (6 ETFs)" />
+              <CompRow feature="Cross-fund coverage" us={`${fundsTracked} funds, 13 providers`} them="All 13F filers" etfrc="Broad" ark="ARK only (6 ETFs)" />
               <CompRow feature="Conviction scoring" us="✓" them="✗" etfrc="✗" ark="✗" />
               <CompRow feature="Streak tracking" us="✓" them="✗" etfrc="✗" ark="✗" />
               <CompRow feature="Option flow decoded" us="✓" them="✗" etfrc="✗" ark="✗" />
@@ -316,8 +374,8 @@ export default function LandingPage() {
       </section>
 
       {/* Final dual CTA — single conversion moment after the comparison table */}
-      <section className="max-w-6xl mx-auto px-6 py-20 border-t border-rule">
-        <div className="bg-gradient-to-r from-[#1a1430] via-surface-gradient to-[#0a1a1f] border border-meta/20 rounded-2xl p-10 text-center">
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-20 border-t border-rule">
+        <div className="bg-gradient-to-r from-[#1a1308] via-surface-gradient to-[#0a1a1f] border border-tm-gold/20 rounded-2xl p-10 text-center">
           <h2 className="text-3xl md:text-4xl font-bold mb-3">
             Stop trading <span className="text-sell">90-day-old</span> data.
           </h2>
@@ -326,14 +384,13 @@ export default function LandingPage() {
             pay six figures for — minus the prime brokerage.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <a
-              href="https://www.tradermatrix.pro/?ref=MPHINANCE"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-meta to-[#7c3aed] text-white font-bold rounded-xl hover:from-[#9060f0] hover:to-[#6d28d9] transition-all shadow-lg shadow-meta/20"
+            <TMLink
+              placement="landing_final"
+              className="inline-flex items-center gap-2 px-8 py-4 bg-tm-gold text-canvas font-bold rounded-xl hover:bg-tm-gold-bright transition-all shadow-lg shadow-tm-gold/20"
             >
-              🧠 Start with TraderMatrix <ArrowRight className="h-5 w-5" />
-            </a>
+              <TMMark size={20} />
+              Start with TraderMatrix <ArrowRight className="h-5 w-5" />
+            </TMLink>
             <Link
               href="/dashboard"
               className="inline-flex items-center gap-2 px-8 py-4 bg-surface border border-equity/40 text-white font-semibold rounded-xl hover:bg-surface-hover hover:border-equity transition-colors"
@@ -348,13 +405,325 @@ export default function LandingPage() {
       </section>
 
       {/* Changelog — patch notes from the trenches */}
-      <section className="max-w-6xl mx-auto px-6 py-20 border-t border-rule">
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-20 border-t border-rule">
         <h2 className="text-3xl font-bold text-center mb-3">Patch Notes from the Trenches</h2>
         <p className="text-slate-400 text-center mb-10 max-w-xl mx-auto text-sm">
           We ship constantly and document it honestly. Here&apos;s what landed recently.
         </p>
 
         <div className="max-w-2xl mx-auto space-y-4">
+          <ChangelogEntry
+            date="December 9, 2026"
+            tag="polish"
+            title="Our TraderMatrix links stopped flooding Google with referral URLs"
+            desc="Every page here links to TraderMatrix, and every one of those links carried our referral code, so Google counted tens of thousands of links to a ?ref= address instead of to TraderMatrix itself. Turns out the referral thing we love was quietly diluting our sister site's search ranking. Links now point at the clean address, and the referral code goes on the moment you actually click, so nothing about attribution changed. We also noticed the whole site was being served twice, once here and once on an old vercel.app address, so that one now forwards here permanently. One copy of the site, one clean link, and hopefully a better shot at the top of Google for the stuff TraderMatrix does."
+          />
+          <ChangelogEntry
+            date="December 9, 2026"
+            tag="feature"
+            title="Every stock page now tells you how to trade it with leverage"
+            desc="I had a side list mapping 2x and 3x funds to what they track, one long and one inverse pick per name, and it lived in its own repo where nobody saw it. It's in TickerTrace now. Stock pages on the site and in the app get a Trade it levered card: MU shows MUU +2x and MUZ -2x, with the other funds on MU underneath. The pick is whichever fund actually trades the most dollars a day, because a 2x fund with no volume is a spread tax. It works for sector ETFs too, so SMH finds SOXL and SOXS, and if you look up a leveraged fund it tells you what it tracks. The whole list of 315 underlyings is at /leveraged, there's an API endpoint and an MCP tool, and the volume re-prices every night with the holdings scrape. New fund launches still get added by hand."
+          />
+          <ChangelogEntry
+            date="December 9, 2026"
+            tag="bugfix"
+            title="The app said DRAM was trimming Micron while it was buying it"
+            desc="On the app's fund page, the Changes tab sorted moves into Increased and Trimmed by active weight, the number we use to rank how big a move is. DRAM took in a pile of new money this week and bought more of everything, just a bit less than the new money would have bought on its own. Active weight read that as negative, so MU, Samsung, SK Hynix and four others all landed under Trimmed while the share counts right next to them went up. The website already sorted these by share count; the app didn't get the memo. Now it does: if the share count rose, it's an add. The pp number stays, because the size of a move is still worth ranking, but it no longer turns red on a buy. Follow alerts got the same fix."
+          />
+          <ChangelogEntry
+            date="December 3, 2026"
+            tag="feature"
+            title="Search engines finally get a map of the site"
+            desc="TickerTrace never had a sitemap or a robots.txt, so search engines only found stock pages by tripping over links. Now there is one: every fund page plus the 1,000 most widely held stocks, refreshed hourly off the live data. Each stock page also links to that name's quality score and options volume on TraderMatrix, next to the live-flow link that was already there."
+          />
+          <ChangelogEntry
+            date="December 2, 2026"
+            tag="bugfix"
+            title="The live visitor count was mostly Facebook's crawler"
+            desc="The footer said 11 people live and 400 today. About 97% of those pings were bots, mostly Meta's AI crawler reading obscure stock pages one at a time, and they count because they run the page like a browser does. Crawlers are now dropped before they're counted, so the pill shows people. The same day, the API went dark for about 32 hours after an overnight server update restarted the web server and it failed to come back. It's up, and it now restarts itself if that happens again."
+          />
+          <ChangelogEntry
+            date="November 24, 2026"
+            tag="bugfix"
+            title="Some API fixes were merging green and never going live"
+            desc="The server that runs the API only rebuilt itself when a change touched the api folder, the Dockerfile or the compose file. Two Python files that live at the project root, the fund scorecard engine and the options scanner, get baked into the same image but were not on the list. So the memory fix for the scorecard merged, passed every check, and then sat undeployed for 25 minutes until I rebuilt by hand. The rebuild trigger now covers every file the Dockerfile copies, and a test fails if the two ever drift apart again."
+          />
+          <ChangelogEntry
+            date="November 24, 2026"
+            tag="bugfix"
+            title="Found the real memory hog: the fund scorecard was hoarding every ETF"
+            desc="After the first fix we checked what the API was actually holding in RAM and it was 3.3GB, mostly from the option-income scorecard caching every holdings file for every fund, including the stock-picking ones it never looks at. It now keeps only the funds that hold options. Same grades on all 69 funds, checked digest for digest, at about a sixth of the memory and a fifth of the run time."
+          />
+          <ChangelogEntry
+            date="November 24, 2026"
+            tag="bugfix"
+            title="Stock pages were timing out because the API box was eating itself"
+            desc="Individual stock pages and a few list pages were failing for a lot of you. The server behind the API runs on about 4GB of RAM, and every time it rebuilt the per-stock history it parsed a month of holdings files, ran out of memory, got killed, restarted with an empty cache and did the whole thing again. We counted over 200 of those restarts in two hours. Now the finished result is saved to disk so a restart loads it in milliseconds, the rebuild uses about 40 percent less memory, the container has a memory cap, and the website gives up on a stuck request in 8 seconds instead of hanging. We also found out the real fix is a bigger box. That one is on the list."
+          />
+          <ChangelogEntry
+            date="November 9, 2026"
+            tag="bugfix"
+            title="The website was quietly stuck on October 28 builds"
+            desc="Our daily history files grew past the size limit Vercel allows for one server function, so every site deploy since October 29 failed while the API kept serving fresh data. We noticed the red check on the WARP and FOTO PR, followed the log, and found the site had been shipping nothing for almost two weeks. The fix: functions now bundle only the newest week of snapshots they actually read, and the full history stays put. Nothing was trimmed. This also lands the holdings page price-glitch fix and the trade blotter guard that were sitting undeployed."
+          />
+          <ChangelogEntry
+            date="November 6, 2026"
+            tag="feature"
+            title="We can finally see what YieldMax actually traded"
+            desc="Everything here used to be a diff of end-of-day holdings, which means anything a fund opened and closed inside one session was invisible. Our own docs admitted 0DTE call writing never shows up in a daily file. Then someone shared another open-source tracker that pulls YieldMax's intraday trade blotter, and we went and borrowed the idea (re-wrote it from scratch, theirs has no license). New /api/v1/trades endpoint and get_trades MCP tool: side, quantity, and execution price per fill, plus FIFO realized P&L with the x100 option multiplier and worthless expiries closed out. YieldMax only for now, and the P&L only goes back as far as we've been collecting, which it tells you rather than pretending."
+          />
+          <ChangelogEntry
+            date="November 4, 2026"
+            tag="feature"
+            title="WARP (space) and FOTO (photonics) join the board"
+            desc="Two requests from the TraderMatrix room: VanEck's WARP, a 20-name space basket where SpaceX and Rocket Lab are a third of the fund, and Tuttle's FOTO, an active photonics fund. FOTO was the annoying one. It's 94% cash with most of its stocks held through total-return swaps, so Lumentum showed up as a 7% position when the fund really holds about 18%. We fold the swaps into the stock they track and drop the financing legs, same trick as DRAM. We're at 150 funds now."
+          />
+          <ChangelogEntry
+            date="October 27, 2026"
+            tag="bugfix"
+            title="Strategy Effectiveness stops timing out on your phone"
+            desc="The Scores page was showing 'Failed to fetch' and '0 funds scored' on mobile. Our bad: grading every option-income fund takes 30 to 50 seconds, and every time the nightly data landed the first person through the door paid for the whole recompute while their phone gave up. Now the server recomputes in the background the moment new data arrives and keeps serving yesterday's grades until the fresh ones are ready, so nobody waits. The page also says something useful when it can't load, and has a Retry button instead of a red triangle and a shrug."
+          />
+          <ChangelogEntry
+            date="October 23, 2026"
+            tag="feature"
+            title="Big new positions get their own line"
+            desc="Capital Group's CGGO opened a $124M Moderna position yesterday, a 1% slug from zero, and the briefing ranked it eighth because the conviction score rewards several funds moving together. A manager going from nothing to a real position is the clearest call on the board, so it now gets its own strip at the top of the briefing: every new position opened today, biggest dollar bet first, with the weight and the estimated dollars. No entry price, because we don't have one: issuer files carry an end-of-day mark, not fills, and I'm not putting a number on a 'they bought' card that reads like what they paid. The same list ships as notableEntries on the API and the MCP briefing; the per-share mark is on each API row as price, labelled for what it is."
+          />
+          <ChangelogEntry
+            date="October 23, 2026"
+            tag="feature"
+            title="The Android app has a link now"
+            desc="We shipped TickerTrace to Google Play and then forgot to tell the website about it, so the only people who found the app were the ones who went looking. Fixed: there's a Google Play link under the hero buttons and one in the footer. Same data as the site, same open API underneath, nothing to sign up for. If you're on Android and the Changes screen still shows AVUS trimming Amazon, that's the old build; the store update with the share-count badges is right behind this."
+          />
+          <ChangelogEntry
+            date="October 20, 2026"
+            tag="bugfix"
+            title="If the share count went up, it's not a trim"
+            desc="Someone sent me a screenshot of AVUS going from 1,971,900 to 1,977,070 shares of Amazon with a red TRIM badge on it. Fair. Our price-adjusted math nets each trade against the fund's inflows, so a buy that was smaller than the day's creation units came out a hair negative, and we called it a sale. Same thing in reverse: ARKK sold 4,608 AMZN into redemptions and showed as a buyer. About a third of the rows with a real share move had this. Now the share count decides the badge and the buys/sells tabs, on the site and in the app. Shares up is an ADD, shares down is a TRIM, no shares moved is nothing. The number next to it is still the active weight, so you'll see 'ADD, -0.01 pp' when a fund bought less than its inflows. That's not a typo, it's the whole story in one row. Signals, conviction and the rankings didn't move; I tried zeroing those out first and it deleted half the board, so no."
+          />
+          <ChangelogEntry
+            date="October 15, 2026"
+            tag="bugfix"
+            title="T-bill funds no longer say 0 holdings"
+            desc="TSLP, Kurv's Tesla income fund, holds only T-bills, cash and custom FLEX options, and we were counting zero holdings because none of that is a stock. We were wrong. The fund count and total weight now cover the whole book, and I checked all 148 funds: every row in every fund is accounted for."
+          />
+          <ChangelogEntry
+            date="October 15, 2026"
+            tag="feature"
+            title="TSLA, NVDA and COIN income funds, covered"
+            desc="We went through every issuer for funds that sell options on Tesla, Nvidia and Coinbase. Two were missing: YieldMax's NVIT and Kurv's TSLP. Both are on the board now, so we're at 148 funds. TSLP only holds the custom FLEX options, so you won't find listed contracts in it. GraniteShares' YieldBOOST funds write options on leveraged ETFs, not on the stocks themselves, so we left them out."
+          />
+          <ChangelogEntry
+            date="October 15, 2026"
+            tag="feature"
+            title="MSST joins the MSTR income crowd"
+            desc="You asked for every MSTR income ETF, so we went through the issuers. Only one was missing: YieldMax's MSST, a small one at about $5M that sells MSTR calls. It's on the board now, bringing us to 146 funds. The rest were either already here (MSTY, WNTR, MSTW) or gone, like REX's MSII and Bitwise's IMST. The leveraged MSTX and MSTU aren't income funds, so we left them out."
+          />
+          <ChangelogEntry
+            date="October 14, 2026"
+            tag="feature"
+            title="Global X covered-call funds join the board"
+            desc="QYLD, XYLD, RYLD and five more Global X income ETFs are now tracked, about $15B between them. Their files are dated by hand and lag a day, so the scraper walks back until it finds the latest one. The written index calls (NDX, SPX, RUT) show up as short positions like any other fund's options. We're at 145 funds now. We skipped RYLG, QCLR and XCLR because each holds under $10M."
+          />
+          <ChangelogEntry
+            date="October 14, 2026"
+            tag="feature"
+            title="39 more funds, including Neos, are on the board"
+            desc="We went looking for good funds we were missing and found a lot. The big one is Neos, with SPYI ($12.6B) and QQQI ($15.4B) plus four more income ETFs. We also added three REX funds (FEPI, AIPI, CEPI), YMAG, four Roundhill funds, and 25 YieldMax funds including the multi-stock books GPTY, LFGY, BIGY and SOXY. That takes us from 98 funds to 137. We skipped anything with under $10M in assets or a holdings file that stopped updating, and Roundhill's LYTE because a third of it is China A-shares we can't display yet. Every fund went through the real scraper first and its weights summed to 100%."
+          />
+          <ChangelogEntry
+            date="October 13, 2026"
+            tag="feature"
+            title="Count the popular tickers, not the people"
+            desc="The API now keeps anonymous daily totals for fund and ticker detail requests, plus grouped follower counts. No analytics SDK, IPs, install IDs or individual viewing history in the counter store. Website analytics stay separate. We wanted to know which names people care about, not build a dossier."
+          />
+          <ChangelogEntry
+            date="October 13, 2026"
+            tag="feature"
+            title="The app can finally tap you on the shoulder (when we flip the switch)"
+            desc="The Android app has had a Following tab for a while, and a promise that it would tell you when a fund you follow does something real. The promise needed Firebase bundled into the app, which it didn't have, so notifications could never have arrived. That's fixed in the next store build: it includes the Firebase config and turns the notifications client on. We're deliberately not flipping the server on yet. First a new build has to land on one phone, and we send exactly one test notification to ourselves before anyone else gets anything. When it does go live you'll get a short digest of the moves that matter (0.10 percentage points or more of a fund's book, plus new and closed positions) for the funds and tickers you follow, at most once a trading day, and nothing on days nothing happened."
+          />
+          <ChangelogEntry
+            date="October 13, 2026"
+            tag="polish"
+            title="Funds without options stop showing option columns"
+            desc="Someone looked at AVUV and asked, fairly, why a stock fund was carrying option columns around. It wasn't, quite: the equity funds were already clean. The ones doing it were the income funds that hold no options at the moment, like YMAX and the Roundhill weekly-pay funds, which still showed 'Covered', 'Upside room', 'DTE', By-expiry grouping and an 'Options 0' tile on every row. All of that now only appears when a fund actually holds an option, even a single leg, so MSTY and KYLD look exactly as before. Hiding empty columns only: if the data exists, it stays. The Holdings page also counts the gap between snapshots in trading days, the same way the API does, so a Monday file compared with Friday says 'vs Fri Oct 9' and not 'vs Sat Oct 10'."
+          />
+          <ChangelogEntry
+            date="October 13, 2026"
+            tag="polish"
+            title="Every Δ now says what it is a change since"
+            desc="Someone asked, reasonably, 'share delta over what period?' and the honest answer was 'we never told you.' That was on us. The API now says which earlier snapshot every delta is measured against, and the website and the phone app print it right next to the numbers: 'vs Fri Oct 9'. If a holiday or a missed scrape means the gap is more than one trading day, we say that too: 'vs Wed Oct 7 (3 trading days)'. Funds that are catching up from stale data keep their own wording ('since Sep 25, not daily moves'), and a fund with no new disclosure says so instead of showing quiet zeros. The old 'Δ today' headers are gone, because it was often not today. Nothing was removed, only labelled."
+          />
+          <ChangelogEntry
+            date="October 13, 2026"
+            tag="bugfix"
+            title="The holdings are the point. The funnel can wait."
+            desc="On a phone, the fund page showed changes first and hid share counts behind desktop-only columns. It now leads with the full portfolio: shares, share changes, market values and weights, with the whole CSV one tap away. TraderMatrix links stay, but after the data. The app keeps every position too. Apparently the numbers people came for should be the easy part to find."
+          />
+          <ChangelogEntry
+            date="October 12, 2026"
+            tag="bugfix"
+            title="The daily scrape gets a second alarm clock"
+            desc="GitHub skipped Monday's scheduled scrape without even creating a failed run. We've moved the primary off the busy hour, added a backup that skips an already-committed day, and taught the freshness canary to complain when today's snapshot is missing after 21:00 UTC. Manual retries still work. Two alarm clocks are better than one, but we're not pretending GitHub cron has become a guarantee."
+          />
+          <ChangelogEntry
+            date="October 12, 2026"
+            tag="feature"
+            title="New TraderMatrix-endorsed logo, flow check bridges, and a watchlist that lives in your browser"
+            desc="The site finally looks like what it is. We swapped the old text logo for the real TickerTrace mark with the 'A TraderMatrix Product' line underneath it, because a product that feeds a paid platform should probably say so in the header, not just at the bottom of the page. The landing page got rebuilt around that — the big purple brain emoji is gone, the TraderMatrix CTAs are now the actual TraderMatrix gold, and every link out to them carries a placement ID so we can tell which parts of the page are actually driving clicks. We also added a flow check module right below the hero: it pulls today's top institutional buys and drops them next to a blurred TraderMatrix flow cell, so you can see the two layers side by side without having to already know what each product does. The watchlist is new and quiet — star any ticker on the dashboard or stocks page and it saves to your browser. Nothing to sign up for, nothing on our servers, just a small star that remembers what you were watching. Finally, the Sunday email recap has a real subscribe form now instead of a link that went nowhere."
+          />
+          <ChangelogEntry
+            date="October 11, 2026"
+            tag="bugfix"
+            title="One stock page should not take the whole API hostage"
+            desc="Stock detail was rereading a month of holdings for every ticker and checking fund AUM half a million times along the way. Now the workers build a shared stock history once per snapshot, then look up the name you asked for. Catch-up files no longer masquerade as one day's institutional trading; real multi-week moves still count. Apparently a fast chart starts with not rebuilding the universe on every tap."
+          />
+          <ChangelogEntry
+            date="October 11, 2026"
+            tag="feature"
+            title="The signals list can finally go past ten"
+            desc="/api/v1/signals handed out exactly ten buys and ten sells and called it a day, which is fine for a headline and annoying for anyone who wanted the rest of the ranking. It now takes a limit (up to 200), and /api/v1/briefing does too for its top buys, top sells, multi-provider list and streaks. Same order as before, just longer. Leave the parameter off and you get exactly what you got yesterday, byte for byte. The mobile app uses it for its Today in full screens and will only say it's showing everything when the server confirms it."
+          />
+          <ChangelogEntry
+            date="October 11, 2026"
+            tag="feature"
+            title="Five thousand changes was not the whole book"
+            desc="The mobile changes explorer had to ask one provider at a time to get past the API's 5,000-row cap. Now /changes has optional pages and a snapshot token, so the full daily book loads in a handful of bounded requests without rebuilding the diff each time. Old callers still get their usual 50 rows; CSV export gets the lot. If a scrape lands halfway through, we ask you to reload instead of quietly stapling two days together."
+          />
+          <ChangelogEntry
+            date="October 11, 2026"
+            tag="bugfix"
+            title="The options activity tables had been empty, and nobody told us"
+            desc="Options activity on the dashboard and the Income page, plus the 'notable options' line in the briefing, quietly showed nothing. Option contracts have ugly tickers on purpose (MSTR 261016C00095000), and the filter that hides junk like CASH and CUSIPs was eating every one of them before they could be listed. We'd already taught the change engine about that exception and forgot the activity bucketer. Fixed: today's contract-level adds, closes and rolls are back, with a test so an option can't be mistaken for junk again."
+          />
+          <ChangelogEntry
+            date="October 11, 2026"
+            tag="feature"
+            title="The full holdings book is now an API you can page through"
+            desc="/api/v1/holdings used to hand you all twenty thousand rows and ignore every question you asked it (ask for MSTY, get AVUV and everything else). Now it takes fund, asset class, a search string and a sort, pages properly, and exports CSV when you really do want the lot. Each row also carries the same drift-adjusted change the website shows, the snapshot's days-to-expiry on options, and an honest null while a fund is catching up from stale data. Two small friends arrived with it: the ULTI and ULTY rotation reports at /api/v1/fund/{fund}/rotation, and the Monday/Wednesday/Friday 0DTE symbol list at /api/v1/options-listings/schedule. The old no-parameter request still works exactly as before."
+          />
+          <ChangelogEntry
+            date="October 12, 2026"
+            tag="bugfix"
+            title="Catch-up funds now say so, and the track record stopped counting Saturdays"
+            desc="Two loose ends from the ARK mess. First, when a fund comes back from a stale stretch, its fund page now says 'catch-up since Sep 25' instead of the misleading 'no changes today', and the Whop app got the same note. Second, our signal track record had been treating weekend and holiday scrape files as trading days, which dated signals on days the market was closed and split real moves across two pairs. It now uses trading days only, the same rule the rest of the API uses, so the published win rates will shift a little. The daily analysis script got the catch-up guard too, so it can't report ARK's two-week gap as one day."
+          />
+          <ChangelogEntry
+            date="October 10, 2026"
+            tag="feature"
+            title="Coming soon: one daily digest for the funds and stocks you follow"
+            desc="The notification backend is in place: anonymous device registration, a saved follow list, and one daily digest of meaningful holdings changes. Catch-up disclosures get an honest refresh note instead of weeks of trades dressed up as today. Everything stays switched off while we connect the native app and test a real device — apparently shipping a push button before a working push is not much of a feature."
+          />
+          <ChangelogEntry
+            date="October 10, 2026"
+            tag="bugfix"
+            title="Holdings page won't pretend two weeks of ARK trades happened in one day"
+            desc="ARK's issuer file went quiet after Sep 25 and we carried those positions forward while we fixed it. When ARK comes back, the naive math would show every trade since then as a single day's move. The Holdings page now spots that, leaves ARK's Δ Weight and Δ Shares as a dash, and says 'catch-up since Sep 25' instead of making up a number. Everyone else's rows are untouched. Same guard the API already has, now on the page too."
+          />
+          <ChangelogEntry
+            date="October 10, 2026"
+            tag="feature"
+            title="The API finally puts a dollar sign on fund sizes"
+            desc="We added explicit dollar AUM and estimated position/active-flow values, because apparently 48.9 could mean millions or billions if we never label it. Income funds now use the same AUM as every other endpoint; BLOX had been living off an old lookup table. The briefing can separate stock-pickers from income overlays. Missing sectors keep only curated labels, and unknown AUM stays unknown. Existing fields still work."
+          />
+          <ChangelogEntry
+            date="October 10, 2026"
+            tag="bugfix"
+            title="ARK is coming back, and we won't pretend it all happened on Monday"
+            desc="With ARK's feed fixed, the next scrape will see ARK's holdings jump from September 25 straight to the present. If we diffed those like any other day, you'd get two and a half weeks of ARK trading presented as one morning's moves: fake sell-offs, fake streaks, fake divergences. So when a fund returns from a stale stretch we now hold back its first daily, weekly and streak numbers instead of inventing a one-day story, and flag it as catching up (catchUp and catchUpSince on /funds and /signals say 'since Sep 25'). Normal daily changes resume the day after. Longer windows that really do span the gap, like the 30-day view, still show it, because that's honestly what happened."
+          />
+          <ChangelogEntry
+            date="October 10, 2026"
+            tag="bugfix"
+            title="ARK was frozen for two weeks and we didn't notice"
+            desc="Since September 25 all six ARK funds (ARKK, ARKQ, ARKW, ARKG, ARKF, ARKX) were showing old holdings. ARK's file was fine. We were the problem: a check we added looked for a capitalized column header and ARK's is lowercase, so the scraper decided the file wasn't a holdings file and quietly reused the old one. The nightly job stayed green the whole time, which is the embarrassing part. Fixed, and ARK refreshes on the next scrape. The daily freshness check now also fails if any fund sits on holdings more than three business days old, so this can't hide behind a healthy overall date again. We can't backfill the missing days, since ARK only publishes the latest file."
+          />
+          <ChangelogEntry
+            date="October 10, 2026"
+            tag="bugfix"
+            title="Materials and MATERIALS are the same sector, who knew"
+            desc="Avantis sends sector names in ALL CAPS and First Trust sends them in Title Case, so for months the Changes page showed two Materials chips, two Utilities chips, two Real Estate chips, and sector flow was quietly splitting each one in half. I fixed it at the source, in the API, so every sector now has exactly one spelling and the numbers add up. A few odd labels from the crypto and pipeline funds (Software, Propane, that kind of thing) got folded into their proper sectors too. Past days are fixed as well, nothing had to be re-scraped."
+          />
+          <ChangelogEntry
+            date="October 9, 2026"
+            tag="bugfix"
+            title="Fixed a rate limiter that thought everyone was the same person"
+            desc="Embarrassing one. Behind our proxy the API saw every request as coming from one internal address, so all of you were sharing a single rate-limit bucket, and our visitor counts were counting one very busy visitor. Fixed, the API now reads the real client address from our proxy, and only trusts it from the proxy. Same root cause was bouncing some MCP requests to http:// instead of https://, also fixed. And we noticed the raw API port was answering on the open internet, bypassing HTTPS entirely. It's closed now, only the proper front door works."
+          />
+          <ChangelogEntry
+            date="October 9, 2026"
+            tag="feature"
+            title="Our MCP tools finally say what they are"
+            desc="Anthropic's connector portal flagged us for shipping 21 MCP tools with no annotations, which is fair, we forgot. Every tool now has a proper title and is marked read-only, non-destructive and repeatable, because that's all they do: read our own holdings files, no writes, no outside calls. Same tools, same data, just a better label on the box. A test now fails if we add a tool and forget the label, so future us can't skip it either."
+          />
+          <ChangelogEntry
+            date="October 9, 2026"
+            tag="feature"
+            title="openapi.json and llms.txt: the robots can find the front door now"
+            desc="Two files agents kept looking for and not finding. tickertrace.pro/openapi.json now hands back the API spec, and /llms.txt is a plain-text tour of the endpoints and the MCP server, so an AI tool can wire itself up without us holding its hand. While we were in there the spec learned its own base URL, stopped bragging about a stale list of eight providers, and quit listing our internal visitor-counter routes. Still free, still no key."
+          />
+          <ChangelogEntry
+            date="October 8, 2026"
+            tag="feature"
+            title="TickerTrace is now installable, and an Android app is on the way"
+            desc="We finally finished the phone story. Add TickerTrace to your home screen and it opens like a real app, with an offline screen instead of a dead browser tab when you lose signal. While we were in there we fixed a pile of tap targets that were too small for thumbs and a TraderMatrix button that ran off the edge of narrow phones. The live-visitors pill is now desktop only, because a 0 live badge on your phone helps nobody. The Google Play listing is next. Data still never gets cached, so you will not see yesterday's holdings pretending to be today's."
+          />
+          <ChangelogEntry
+            date="October 8, 2026"
+            tag="bugfix"
+            title="The holdings page was 20 MB, and it broke our deploys"
+            desc="The Full Holdings Database was sending the entire book to your browser on every load, 20 MB and growing every night, until Vercel finally refused to build it. That quietly froze the site on an older version for a couple of days. Sorry. Now the server does the searching, sorting and paging and you only download the page you are looking at, around 280 KB. Filters and sorts live in the URL so you can share a view, and Export CSV still gives you everything that matches."
+          />
+          <ChangelogEntry
+            date="October 8, 2026"
+            tag="bugfix"
+            title="The dashboard was taking forever to load, and that was my fault"
+            desc="The institutional flow and trend cards were taking anywhere from 45 seconds to over a minute to come back, and the whole page waits on them. Turns out the API was re-scanning the history folder once per holding row, about 39,000 times a request, and re-parsing the same big CSVs every time. We now remember what we've already read and only redo the work when a new snapshot actually lands. Those two endpoints went from 10-20 seconds to about one on a cold start, and instant after that. Sorry it took me this long to notice."
+          />
+          <ChangelogEntry
+            date="October 7, 2026"
+            tag="feature"
+            title="The MCP server is now live online, so your agent can connect from anywhere"
+            desc="I built the MCP server weeks ago and then forgot it only ran on my own machine. That's fixed. All 21 tools are now at api.tickertrace.pro/mcp, open and read-only like the rest of the API, no key and nothing to install. In Claude Code it's one line: claude mcp add --transport http tickertrace https://api.tickertrace.pro/mcp. Claude Desktop, Cursor and anything else that speaks MCP can point at the same URL. Same data the dashboard shows, so your agent no longer sees less than you do."
+          />
+          <ChangelogEntry
+            date="September 27, 2026"
+            tag="feature"
+            title="Option activity now has dates, sizes, and tells you what the trade actually was"
+            desc="The option activity card on the income fund pages was a grid of contract names with ADDED or TRIMMED stickers and no dates, and it was quietly wrong. It judged ADDED versus TRIMMED from weight, and weight moves when the price moves, so KQQQ's synthetic positions showed as trimmed on days it held exactly the same number of contracts. It also called every call Capping upside, including the ones the fund bought. It is now a dated timeline of the last ten trading days built from actual contract counts. Changes of the same size on the same stock get paired up, so instead of two unrelated lines you see one roll from the 360 call expiring 9/18 to the 375 call expiring 10/2, 210 contracts, written. Spreads, synthetic stock and expiries get named for what they are, and every leg shows the before and after count. The separate rolls card folded into it. The positions table picked up an opened date on each option leg, and the fund header now shows the date on the issuer's own file and flags it when that file is stale, so a fund frozen since August can't pass itself off as current."
+          />
+          <details className="group">
+            <summary className="cursor-pointer list-none text-center text-sm font-bold text-equity hover:text-white py-3 min-h-11 [&::-webkit-details-marker]:hidden">
+              <span className="group-open:hidden">Show older patch notes ↓</span>
+              <span className="hidden group-open:inline">Hide older patch notes ↑</span>
+            </summary>
+            <div className="space-y-4 mt-2">
+          <ChangelogEntry
+            date="September 27, 2026"
+            tag="bugfix"
+            title="Some funds were quietly going missing, and three had been frozen since August"
+            desc="The folks at TraderMatrix, who build on top of our data, noticed the NestYield funds were still showing option positions that expired weeks ago, including an AMD call from September 4th sitting on the AMD page on the 27th. The cause was dull. NestYield moved their holdings files in August and left the old address answering with the last file it ever had, so we kept reading the same August 14th list every morning and nothing ever complained. We now find their current file on each fund page, and they are back to real dates. Digging further turned up something worse. On 24 of the last 153 days, a whole fund family, usually all of YieldMax at once, failed to download and simply vanished from that day's data while the run still reported success, which also made every one of their positions look sold and then bought back the next day. Failed funds now get retried twice, and if they still fail we carry yesterday's rows forward clearly marked as not refreshed, rather than pretending they never existed. Expired contracts no longer show up on stock pages, option legs now show whether they were written or bought and how many, custom FLEX contracts are labelled, and there is a new endpoint that groups a stock's option legs into what they actually are, synthetic stock, spreads, collars and rolls, instead of a flat list of calls and puts."
+          />
+          <ChangelogEntry
+            date="September 27, 2026"
+            tag="feature"
+            title="The positions table ate four other sections, and you can sort and filter it now"
+            desc="Once the positions table existed it was obvious most of what sat under it was the same information drawn worse. The strike map, the expiry ladder, the top holdings list and the stock half of daily activity are gone, and the table does all of their jobs. Every column sorts. There are quick filters for covered, partly covered and uncovered, for names held synthetically, for calls already in the money, for anything expiring inside a week and for anything the fund changed today, plus a sector dropdown and a search box. There is a by expiry switch if you liked the old ladder. Whatever you set ends up in the address bar, so a link to KQQQ sorted by its uncovered names is just a link. Option contracts opened and closed today still get their own little card underneath, because those are events and not positions, and the rolls and the fund grade are untouched."
+          />
+          <ChangelogEntry
+            date="September 27, 2026"
+            tag="feature"
+            title="Income fund pages now have a positions view that looks like your brokerage"
+            desc="Someone asked a fair question. How much of KYLD is actually covered? And the honest answer was that you could not tell from our page without doing arithmetic on a list of option contracts sorted by expiry date, which is not how anybody thinks about a portfolio. So every income fund page now opens with a plain positions table, one row per stock with quantity, price, value and percent of the fund, and a covered column showing how much of that position has a call written against it. Tap a row and the option legs sit underneath it, the way Schwab or Fidelity shows them. Up top is the headline number. KYLD is about 86 percent covered. KQQQ only writes calls on about 46 percent of its stock, which is a real difference in how much upside you keep, and one you could not see before. Stock the fund holds through a long call and short put pair counts as stock and is marked with an asterisk, because that is how KQQQ and the YieldMax single stock funds actually own their names, and ignoring it would call MSTY completely uncovered when it is the opposite. Treasury bills and cash get one line each at the bottom instead of cluttering the list."
+          />
+          <ChangelogEntry
+            date="September 27, 2026"
+            tag="bugfix"
+            title="The fund grading page had KQQQ down as weekly. It isn’t, and that was the least of it"
+            desc="KQQQ wrote weekly calls until late June, then switched to a two week cycle, and we kept calling it weekly because somebody typed that label in by hand once and nothing ever checked it. KYLD had the same problem. The label is now measured from what the fund actually holds, so when a manager changes their rhythm the page notices. Pulling on that thread turned up worse things. KQQQ and every YieldMax single stock fund own their stock through a long call plus a short put at the same strike, which is just a synthetic share, and we were grading that short put as if it were an income trade, calling it naked, and counting it as a collar, which is roughly the opposite of what it is. The hedge score was counting Treasury bills and cash as if they were stock, which is why MSTY looked like it had no hedging at all. The NestYield funds were being graded on contracts that expired weeks ago because their feed froze, so they now fall back to the last day with live contracts and say how stale that is. And the roll score was docking every fund twenty points for letting options expire on a Friday, which is when options expire. Grades moved, mostly up, and they mean something now."
+          />
           <ChangelogEntry
             date="September 24, 2026"
             tag="feature"
@@ -1351,6 +1720,8 @@ export default function LandingPage() {
             title="CUSIP → Ticker resolver"
             desc="Some funds only publish CUSIP identifiers (9-char codes), not ticker symbols. Built a cache + OpenFIGI fallback. Cache hit rate: ~95%. Cost: $0. Time spent debugging why 'N97284108' wasn't resolving: too long."
           />
+            </div>
+          </details>
         </div>
 
         <div className="mt-10 text-center">
@@ -1379,23 +1750,10 @@ export default function LandingPage() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-rule py-10 text-center text-slate-500 text-sm">
-        <div className="flex items-center justify-center gap-2 mb-2">
-          <span className="text-equity font-bold">TICKER<span className="text-white">TRACE</span></span>
-          <span>·</span>
-          <span>giving retail a fighting chance</span>
-        </div>
-        <p className="text-xs mb-3">
-          A{' '}
-          <a
-            href="https://www.tradermatrix.pro/?ref=MPHINANCE"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-meta hover:text-white transition-colors"
-          >
-            TraderMatrix
-          </a>{' '}
-          product · part of the{' '}
+      <footer className="border-t border-rule py-10 text-center text-slate-500 text-sm flex flex-col items-center gap-3">
+        <TickerTraceLockup size="md" />
+        <p className="text-xs text-slate-500">
+          giving retail a fighting chance · part of the{' '}
           <a
             href="https://tradernetwork.io"
             target="_blank"
@@ -1412,8 +1770,11 @@ export default function LandingPage() {
           {' · '}
           <Link href="https://api.tickertrace.pro/docs" target="_blank" className="hover:text-white transition-colors">API Docs</Link>
           {' · '}
+          <a href={GOOGLE_PLAY_URL} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Android app</a>
+          {' · '}
           <a href="mailto:mphinance@gmail.com" className="hover:text-white transition-colors">Contact</a>
         </p>
+        <p className="text-[10px] text-slate-600">Referral link to TraderMatrix disclosed.</p>
       </footer>
     </div>
   );

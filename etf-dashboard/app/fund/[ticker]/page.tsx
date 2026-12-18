@@ -3,13 +3,16 @@
 //   active-equity  → conviction over time. A Daily/Weekly/Monthly toggle, a
 //                    New Entrances / Total Exits marquee, and a streak tracker.
 //                    Daily holdings noise is exactly what obscures these funds.
-//   option-income  → the option book. Contracts grouped by expiry with
-//                    ITM/OTM badges, plus strategy effectiveness.
+//   option-income  → a brokerage-style Positions table (stock rows with their
+//                    option legs, covered/uncovered split, sortable/filterable,
+//                    state in the URL), then option activity, rolls and
+//                    strategy effectiveness.
 //
 // AUM comes straight from the API's `aum` field on ApiFundDetail (backend's
 // get_fund_aum(), derived from the latest holdings snapshot). The static
 // FUND_AUM table is only a last-resort fallback for a fund the API doesn't
 // know about.
+import { deltaSpan } from '@/lib/delta-period';
 import { api } from '@/lib/api';
 import type {
     ApiChangeRecord, ApiFundDetail, ApiFundStreak, ApiOptionRoll, ApiOptionSignal,
@@ -26,11 +29,17 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import React from 'react';
+import React, { Suspense } from 'react';
 import { FundEffectiveness } from '@/components/fund-effectiveness';
+import { WatchButton } from '@/components/watch-star';
+import { FlowChip } from '@/components/flow-chip';
+import { TMBridge } from '@/components/tm-bridge';
 import { RotationPanel } from '@/components/rotation-panel';
-import { FundPortfolio } from '@/components/fund-portfolio';
-import { OptionStrategyChart } from '@/components/option-strategy-chart';
+import { FundHoldings } from '@/components/fund-holdings';
+import { FundPositions } from '@/components/fund-positions';
+import { catchUpLabel } from '@/lib/catch-up';
+import { changeDirection } from '@/lib/direction';
+import { OptionActivity } from '@/components/option-activity';
 
 // The page reads searchParams (the Daily/Weekly/Monthly toggle), so it MUST
 // be dynamically rendered. A statically-generated route cannot touch
@@ -107,11 +116,11 @@ export default async function FundProfilePage({
     const category = detail.category ?? (detail.optionsCount > 0 ? 'option-income' : 'active-equity');
 
     return (
-        <div className="min-h-screen bg-canvas text-foreground p-6 space-y-6 font-sans">
+        <div className="min-h-dvh bg-canvas text-foreground p-6 space-y-6 font-sans">
             <SiteNav />
             <FundHeader detail={detail} aum={aum} category={category} />
             {category === 'option-income' ? (
-                <OptionIncomeBody detail={detail} />
+                <OptionIncomeBody detail={detail} fund={fund} />
             ) : (
                 <ActiveEquityBody detail={detail} fund={fund} period={normalizePeriod(sp.period)} />
             )}
@@ -151,8 +160,27 @@ function FundHeader({ detail, aum, category }: {
                         </Badge>
                     </h1>
                     {detail.asOfDate && (
-                        <p className="text-xs text-slate-500 font-mono mt-1">
-                            as of {formatAsOfDate(detail.asOfDate)}
+                        <p className="text-xs text-slate-500 font-mono mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                            <span>as of {formatAsOfDate(detail.asOfDate)}</span>
+                            {detail.holdingsDate && detail.holdingsDate !== detail.asOfDate && (
+                                <span>· issuer file {formatAsOfDate(detail.holdingsDate)}</span>
+                            )}
+                            {detail.catchUp && (
+                                <span
+                                    className="font-sans text-[10px] px-1.5 py-0.5 rounded border border-warning/40 bg-warning/10 text-warning"
+                                    title="This fund's issuer data was stale and has just returned. Its daily changes are withheld because they would span the whole gap, not one day."
+                                >
+                                    {catchUpLabel(detail.catchUpSince)}
+                                </span>
+                            )}
+                            {(detail.stale || detail.refreshed === false) && (
+                                <span
+                                    className="font-sans text-[10px] px-1.5 py-0.5 rounded border border-warning/40 bg-warning/10 text-warning"
+                                    title="The issuer hasn't published newer holdings, or today's download failed and yesterday's rows are shown"
+                                >
+                                    {detail.refreshed === false ? 'not refreshed today' : 'stale'}
+                                </span>
+                            )}
                         </p>
                     )}
                 </div>
@@ -168,6 +196,7 @@ function FundHeader({ detail, aum, category }: {
                             valueClass={detail.flow.flowPct >= 0 ? 'text-buy' : 'text-sell'}
                         />
                     )}
+                    <WatchButton type="fund" symbol={detail.fund} onLabel="Following" offLabel="Follow fund" />
                 </div>
             </div>
         </div>
@@ -184,16 +213,18 @@ async function ActiveEquityBody({ detail, fund, period }: {
     // limit 1000 — the marquee needs the TRUE entrance/exit count, so fetch
     // the whole window. Even AVUV (~800 holdings) tops out around 800 changes
     // monthly, so 1000 captures every move without clipping.
-    const res = await api.changes({ fund, period, limit: 1000 }, { throwOnError: false });
+    const [res] = await Promise.all([
+        api.changes({ fund, period, limit: 1000 }, { throwOnError: false }),
+    ]);
     const changes = res?.changes ?? [];
 
     const entrances = changes.filter(c => c.type === 'NEW');
     const exits = changes.filter(c => c.type === 'REMOVED');
     const increased = changes
-        .filter(c => c.type === 'CHANGED' && (c.activeWeightDelta ?? c.weightDelta) > 0)
+        .filter(c => c.type === 'CHANGED' && changeDirection(c) === 'buying')
         .sort((a, b) => (b.activeWeightDelta ?? b.weightDelta) - (a.activeWeightDelta ?? a.weightDelta));
     const trimmed = changes
-        .filter(c => c.type === 'CHANGED' && (c.activeWeightDelta ?? c.weightDelta) < 0)
+        .filter(c => c.type === 'CHANGED' && changeDirection(c) === 'selling')
         .sort((a, b) => (a.activeWeightDelta ?? a.weightDelta) - (b.activeWeightDelta ?? b.weightDelta));
 
     const streaks = detail.streaks ?? [];
@@ -201,6 +232,8 @@ async function ActiveEquityBody({ detail, fund, period }: {
 
     return (
         <>
+            <FundHoldings fund={fund} span={deltaSpan(detail)} fallback={<TopHoldingsTable holdings={topHoldings} span={deltaSpan(detail)} />} />
+
             <PeriodToggle period={period} fund={fund} />
 
             {/* Marquee — the structural decisions in this window */}
@@ -247,62 +280,86 @@ async function ActiveEquityBody({ detail, fund, period }: {
 
             {streaks.length > 0 && <StreakTracker streaks={streaks} />}
 
-            <TopHoldingsTable holdings={topHoldings} />
         </>
     );
 }
 
 // ─── Option-income body ──────────────────────────────────────────────────────
 
-function OptionIncomeBody({ detail }: { detail: ApiFundDetail }) {
+async function OptionIncomeBody({ detail, fund }: { detail: ApiFundDetail; fund: string }) {
+    // An API blip on the income endpoint must not take the whole fund page
+    // down — it falls back to the plain holdings list below instead.
+    const income = await api.incomeFund(fund).catch(() => null);
+    const hasPositions = !!income?.positions && !!income.positionsSummary;
+
     const recentChanges = detail.recentChanges ?? [];
     const equityChanges = recentChanges.filter(c => !c.isOption);
     const optionChanges = recentChanges.filter(c => c.isOption);
 
+    // The Positions table carries today's stock changes itself (a Δ today
+    // column, a "Changed today" filter, NEW badges and an "Exited today"
+    // line), so these per-type lists only render as the fallback.
     const newPositions = equityChanges.filter(c => c.type === 'NEW');
     const closedPositions = equityChanges.filter(c => c.type === 'REMOVED');
-    const increased = equityChanges.filter(c => c.type === 'CHANGED' && (c.activeWeightDelta ?? c.weightDelta) > 0);
-    const trimmed = equityChanges.filter(c => c.type === 'CHANGED' && (c.activeWeightDelta ?? c.weightDelta) < 0);
-    const hasChanges = equityChanges.length > 0 || optionChanges.length > 0;
+    const increased = equityChanges.filter(c => c.type === 'CHANGED' && changeDirection(c) === 'buying');
+    const trimmed = equityChanges.filter(c => c.type === 'CHANGED' && changeDirection(c) === 'selling');
+    const shownEquityChanges = hasPositions ? [] : equityChanges;
+    const hasChanges = shownEquityChanges.length > 0 || optionChanges.length > 0;
 
     return (
         <>
-            {/* Strategy map — spot vs. written strikes, the at-a-glance hero */}
-            <OptionStrategyChart options={detail.optionHoldings ?? []} />
+            {/* Positions — brokerage-style: one row per stock, legs underneath,
+                covered / uncovered split, sortable and filterable. Replaces the
+                old Strategy Map, expiry-grouped Portfolio card, Top Holdings
+                table and the stock half of Daily Activity. */}
+            {hasPositions && income && (
+                <Suspense fallback={null}>
+                    <FundPositions income={income} changes={equityChanges} span={deltaSpan(detail)} />
+                </Suspense>
+            )}
 
-            {/* The option book — contracts grouped by expiry */}
-            <FundPortfolio detail={detail} />
+            {/* Dated option trades (contract-based, paired into rolls/spreads/
+                synthetics). Replaces the Rolls card and the weight-driven
+                ADDED/TRIMMED grid whenever the API provides it. */}
+            {income?.optionActivity && income.optionActivity.length > 0 && (
+                <OptionActivity days={income.optionActivity} />
+            )}
 
-            {/* Rolls — contracts closed and reopened, routine income mechanics */}
-            {(detail.optionRolls ?? []).length > 0 && <RollHistory rolls={detail.optionRolls} />}
-
-            {/* Daily activity — equity churn + contracts opened/closed */}
+            {/* Fallback for API deploys without optionActivity: the old Rolls
+                card and daily activity (plus stock churn when the Positions
+                table isn't available to show it). */}
+            {!income?.optionActivity && (detail.optionRolls ?? []).length > 0 && <RollHistory rolls={detail.optionRolls} />}
+            {(!income?.optionActivity || !hasPositions) && (
             <Card className="bg-surface border-rule">
                 <CardHeader className="pb-3 border-b border-rule">
                     <CardTitle className="text-base font-bold flex items-center gap-2 text-white">
-                        <Zap className="h-5 w-5 text-warning" /> Daily Activity
+                        <Zap className="h-5 w-5 text-warning" /> {hasPositions ? 'Option Activity' : 'Daily Activity'}
                         {hasChanges && (
                             <span className="text-xs font-normal text-slate-500 ml-auto">
-                                {equityChanges.length} equity • {optionChanges.length} options
+                                {hasPositions
+                                    ? `${optionChanges.length} contract${optionChanges.length === 1 ? '' : 's'}`
+                                    : `${equityChanges.length} equity • ${optionChanges.length} options`}
                             </span>
                         )}
                     </CardTitle>
                 </CardHeader>
                 <CardContent className="pt-4">
                     {!hasChanges ? (
-                        <EmptyState label="No changes detected today" />
+                        <EmptyState label={detail.catchUp
+                            ? `${catchUpLabel(detail.catchUpSince)}: daily changes are withheld, not shown as one day's trades`
+                            : hasPositions ? 'No contracts opened or closed today' : 'No changes detected today'} />
                     ) : (
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            {newPositions.length > 0 && (
+                            {!hasPositions && newPositions.length > 0 && (
                                 <ChangeSection title="New Positions" icon={<Plus className="h-3.5 w-3.5" />} records={newPositions} color="cyan" />
                             )}
-                            {closedPositions.length > 0 && (
+                            {!hasPositions && closedPositions.length > 0 && (
                                 <ChangeSection title="Closed" icon={<X className="h-3.5 w-3.5" />} records={closedPositions} color="amber" />
                             )}
-                            {increased.length > 0 && (
+                            {!hasPositions && increased.length > 0 && (
                                 <ChangeSection title="Increased" icon={<ChevronUp className="h-3.5 w-3.5" />} records={increased} color="green" />
                             )}
-                            {trimmed.length > 0 && (
+                            {!hasPositions && trimmed.length > 0 && (
                                 <ChangeSection title="Trimmed" icon={<ChevronDown className="h-3.5 w-3.5" />} records={trimmed} color="red" />
                             )}
                             {optionChanges.length > 0 && (
@@ -314,12 +371,13 @@ function OptionIncomeBody({ detail }: { detail: ApiFundDetail }) {
                     )}
                 </CardContent>
             </Card>
+            )}
 
             <FundEffectiveness fund={detail.fund} />
 
             <RotationPanel fund={detail.fund} />
 
-            <TopHoldingsTable holdings={detail.topHoldings ?? []} />
+            {!hasPositions && <FundHoldings fund={fund} span={deltaSpan(detail)} fallback={<TopHoldingsTable holdings={detail.topHoldings ?? []} span={deltaSpan(detail)} />} />}
         </>
     );
 }
@@ -445,15 +503,17 @@ function MarqueeCard({ kind, records, period }: {
             ) : (
                 <div className="flex flex-wrap gap-1.5">
                     {records.slice(0, 16).map((r, i) => (
-                        <Link
-                            key={`${r.ticker}-${i}`}
-                            href={`/stocks/${r.ticker}`}
-                            title={`${r.name}${r.sector ? ' · ' + r.sector : ''}`}
-                            className="font-mono text-xs font-bold px-2 py-0.5 rounded border transition-opacity hover:opacity-80"
-                            style={{ color: accent, borderColor: `color-mix(in srgb, ${accent} 27%, transparent)`, backgroundColor: `color-mix(in srgb, ${accent} 8%, transparent)` }}
-                        >
-                            <span className={isEntrances ? '' : 'line-through'}>{r.ticker}</span>
-                        </Link>
+                        <span key={`${r.ticker}-${i}`} className="inline-flex items-center gap-1">
+                            <Link
+                                href={`/stocks/${r.ticker}`}
+                                title={`${r.name}${r.sector ? ' · ' + r.sector : ''}`}
+                                className="font-mono text-xs font-bold px-2 py-0.5 rounded border transition-opacity hover:opacity-80"
+                                style={{ color: accent, borderColor: `color-mix(in srgb, ${accent} 27%, transparent)`, backgroundColor: `color-mix(in srgb, ${accent} 8%, transparent)` }}
+                            >
+                                <span className={isEntrances ? '' : 'line-through'}>{r.ticker}</span>
+                            </Link>
+                            <FlowChip placement="fund_marquee_row" ticker={r.ticker} icon={false} compact />
+                        </span>
                     ))}
                     {records.length > 16 && (
                         <span className="text-xs text-slate-500 self-center">+{records.length - 16} more</span>
@@ -517,7 +577,7 @@ function StreakTracker({ streaks }: { streaks: ApiFundStreak[] }) {
 
 // ─── Top Holdings table ──────────────────────────────────────────────────────
 
-function TopHoldingsTable({ holdings }: { holdings: ApiFundDetail['topHoldings'] }) {
+function TopHoldingsTable({ holdings, span }: { holdings: ApiFundDetail['topHoldings']; span?: string | null }) {
     if (holdings.length === 0) return null;
     return (
         <Card className="bg-surface border-rule">
@@ -526,6 +586,7 @@ function TopHoldingsTable({ holdings }: { holdings: ApiFundDetail['topHoldings']
                     <Layers className="h-5 w-5 text-equity" /> Top Holdings
                     <span className="text-xs font-normal text-slate-500 ml-auto">top {holdings.length} by weight</span>
                 </CardTitle>
+                {span && <p className="text-[11px] text-slate-500 mt-1">Δ Wt and Δ Shares {span}</p>}
             </CardHeader>
             <CardContent className="pt-4">
                 {(() => {
@@ -539,14 +600,16 @@ function TopHoldingsTable({ holdings }: { holdings: ApiFundDetail['topHoldings']
                         { key: 'name', header: 'Name', mobilePriority: 'md' },
                         { key: 'weight', header: 'Weight', align: 'right' },
                         { key: 'weightDelta', header: 'Δ Wt', align: 'right' },
-                        { key: 'shares', header: 'Shares', align: 'right', mobilePriority: 'lg' },
-                        { key: 'sharesDelta', header: 'Δ Shares', align: 'right', mobilePriority: 'xl' },
+                        { key: 'shares', header: 'Shares', align: 'right' },
+                        { key: 'sharesDelta', header: 'Δ Shares', align: 'right' },
                     ];
                     const rows: DataTableRow[] = holdings.map((h, i) => {
                         const barWidth = holdings[0]?.weight > 0 ? (h.weight / holdings[0].weight) * 100 : 0;
-                        const delta = h.activeWeightDelta ?? h.weightDelta;
+                        // null on a catch-up fund (delta would span a stale gap): show '—', not a number.
+                        const delta = h.activeWeightDelta ?? h.weightDelta ?? 0;
                         const hasChange = Math.abs(delta) > 0.0005;
-                        const hasSharesChange = h.sharesDelta !== 0;
+                        const sharesDelta = h.sharesDelta ?? 0;
+                        const hasSharesChange = sharesDelta !== 0;
                         return {
                             key: h.ticker,
                             cells: {
@@ -577,11 +640,11 @@ function TopHoldingsTable({ holdings }: { holdings: ApiFundDetail['topHoldings']
                                 ),
                                 shares: <span className="font-mono text-slate-300 text-xs">{h.shares.toLocaleString()}</span>,
                                 sharesDelta: (
-                                    <span className={`font-mono text-xs ${!hasSharesChange ? 'text-slate-600' : h.sharesDelta > 0 ? 'text-buy' : 'text-sell'}`}>
+                                    <span className={`font-mono text-xs ${!hasSharesChange ? 'text-slate-600' : sharesDelta > 0 ? 'text-buy' : 'text-sell'}`}>
                                         {hasSharesChange ? (
                                             <span className="flex items-center justify-end gap-0.5">
-                                                {h.sharesDelta > 0 ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
-                                                {h.sharesDelta > 0 ? '+' : ''}{h.sharesDelta.toLocaleString()}
+                                                {sharesDelta > 0 ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
+                                                {sharesDelta > 0 ? '+' : ''}{sharesDelta.toLocaleString()}
                                             </span>
                                         ) : '—'}
                                     </span>
@@ -682,9 +745,9 @@ function ChangeSection({ title, icon, records, color }: {
                                     </span>
                                 )}
                             </div>
-                            <span className={`font-mono text-sm shrink-0 font-semibold flex items-center gap-0.5 ${(r.activeWeightDelta ?? r.weightDelta) > 0 ? 'text-buy' : (r.activeWeightDelta ?? r.weightDelta) < 0 ? 'text-sell' : 'text-slate-400'
+                            <span className={`font-mono text-sm shrink-0 font-semibold flex items-center gap-0.5 ${changeDirection(r) === 'buying' ? 'text-buy' : changeDirection(r) === 'selling' ? 'text-sell' : 'text-slate-400'
                                 }`}>
-                                {(r.activeWeightDelta ?? r.weightDelta) > 0 ? <ArrowUpRight className="h-3 w-3" /> : (r.activeWeightDelta ?? r.weightDelta) < 0 ? <ArrowDownRight className="h-3 w-3" /> : null}
+                                {changeDirection(r) === 'buying' ? <ArrowUpRight className="h-3 w-3" /> : changeDirection(r) === 'selling' ? <ArrowDownRight className="h-3 w-3" /> : null}
                                 {(r.activeWeightDelta ?? r.weightDelta) > 0 ? '+' : ''}{(r.activeWeightDelta ?? r.weightDelta).toFixed(2)}%
                             </span>
                         </div>

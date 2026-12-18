@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-05T03:58:41.559713+00:00",
+  "isInitial": false,
+  "totals": {
+    "allOptionable": 5411,
+    "weeklyEtfs": 110,
+    "weeklyEquities": 579
+  },
+  "diff": {
+    "optionable": {
+      "new": {},
+      "removed": {
+        "FTHM": "FATHOM HOLDINGS INC COM",
+        "GPMT": "GRANITE PT MTG TR INC COM STK",
+        "IP": "INTERNATIONAL PAPER CO COM"
+      }
+    },
+    "weeklyEtfs": {
+      "new": {},
+      "removed": {}
+    },
+    "weeklyEquities": {
+      "new": {},
+      "removed": {}
+    }
+  },
+  "hasChanges": true
+}

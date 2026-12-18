@@ -15,7 +15,7 @@ export const FUND_PROVIDERS: Record<string, string> = {
     AVEM: 'Avantis', AVDV: 'Avantis', AVDE: 'Avantis', AVUS: 'Avantis', AVSC: 'Avantis', AVES: 'Avantis', AVIV: 'Avantis',
     ARKK: 'ARK Invest', ARKQ: 'ARK Invest', ARKW: 'ARK Invest',
     ARKG: 'ARK Invest', ARKF: 'ARK Invest', ARKX: 'ARK Invest',
-    KYLD: 'Kurv', KQQQ: 'Kurv',
+    KYLD: 'Kurv', KQQQ: 'Kurv', TSLP: 'Kurv',
     ULTY: 'YieldMax', SLTY: 'YieldMax',
     ULTI: 'REX Shares',
     BLOX: 'Tidal / NicholasX',
@@ -29,7 +29,21 @@ export const FUND_PROVIDERS: Record<string, string> = {
     MSTY: 'YieldMax', NVDY: 'YieldMax', CONY: 'YieldMax',
     CHPY: 'YieldMax', YMAX: 'YieldMax', AMDY: 'YieldMax', AMZY: 'YieldMax', GOOY: 'YieldMax', GDXY: 'YieldMax',
     TSLY: 'YieldMax', HOOY: 'YieldMax', PLTY: 'YieldMax',
+    AIYY: 'YieldMax', BABO: 'YieldMax', BIGY: 'YieldMax', CRSH: 'YieldMax', CVNY: 'YieldMax', DIPS: 'YieldMax',
+    FBY: 'YieldMax', FIAT: 'YieldMax', GPTY: 'YieldMax', LFGY: 'YieldMax', MARO: 'YieldMax',
+    MRNY: 'YieldMax', MSFO: 'YieldMax', NFLY: 'YieldMax', OARK: 'YieldMax', PYPY: 'YieldMax', RDTY: 'YieldMax',
+    SDTY: 'YieldMax', SMCY: 'YieldMax', SNOY: 'YieldMax', SOXY: 'YieldMax', TSMY: 'YieldMax',
+    WNTR: 'YieldMax', XOMO: 'YieldMax', YQQQ: 'YieldMax',
     NVII: 'REX Shares', TSII: 'REX Shares',
+    YMAG: 'YieldMax',
+    MSST: 'YieldMax',
+    NVIT: 'YieldMax',
+    AMDW: 'Roundhill', TOPW: 'Roundhill', XPAY: 'Roundhill', WEEK: 'Roundhill',
+    FEPI: 'REX Shares', AIPI: 'REX Shares', CEPI: 'REX Shares',
+    // Neos Funds — covered-call / put-write income ETFs
+    SPYI: 'Neos', QQQI: 'Neos', IWMI: 'Neos', BTCI: 'Neos', CSHI: 'Neos', IAUI: 'Neos',
+    // Global X — index covered-call / risk-managed income ETFs
+    QYLD: 'Global X', XYLD: 'Global X', RYLD: 'Global X', QRMI: 'Global X', XRMI: 'Global X', QYLG: 'Global X', XYLG: 'Global X', DJIA: 'Global X',
     // Corgi Funds — thematic + founder-led (launched May 2026)
     EUV: 'Corgi Funds', CMAG: 'Corgi Funds', CQTM: 'Corgi Funds',
     XA: 'Corgi Funds', EYES: 'Corgi Funds', KYC: 'Corgi Funds',
@@ -39,6 +53,8 @@ export const FUND_PROVIDERS: Record<string, string> = {
     FDRX: 'Corgi Funds',
     // Sprott — actively managed precious metals miners
     GBUG: 'Sprott',
+    // VanEck WARP (space, index-tracking) and Tuttle Capital FOTO (photonics, active, swap-heavy)
+    WARP: 'VanEck', FOTO: 'Tuttle Capital',
     // Amplify ETFs — thematic + dividend/income (Firestore feed)
     BLOK: 'Amplify', AIEQ: 'Amplify', ETHO: 'Amplify', IBUY: 'Amplify',
     HACK: 'Amplify', SILJ: 'Amplify', BATT: 'Amplify', IPAY: 'Amplify',
@@ -55,7 +71,7 @@ export const FUND_PROVIDERS: Record<string, string> = {
 
 export const PROVIDER_ORDER = [
     'Avantis', 'ARK Invest', 'Capital Group', 'Corgi Funds', 'Sprott', 'First Trust', 'Amplify', 'Kurv',
-    'YieldMax', 'REX Shares', 'Roundhill', 'Tidal / NicholasX', 'Tidal / NestYield',
+    'YieldMax', 'REX Shares', 'Roundhill', 'Neos', 'Global X', 'VanEck', 'Tuttle Capital', 'Tidal / NicholasX', 'Tidal / NestYield',
 ];
 
 // Funds removed from scraping — filter any residual data from CSVs.
@@ -91,6 +107,8 @@ export const FUND_AUM: Record<string, number> = {
     GLAM: 0.05, NYNY: 0.05, STYL: 0.05, WNDR: 0.05, FDRS: 0.05, FDRX: 0.05,
     // Sprott
     GBUG: 0.16,
+    // VanEck / Tuttle Capital (approximate, non-authoritative)
+    WARP: 0.04, FOTO: 0.09,
     // Amplify (approximate, non-authoritative)
     BLOK: 1.0, AIEQ: 0.1, ETHO: 0.15, IBUY: 0.25, HACK: 0.4, SILJ: 1.2,
     BATT: 0.1, IPAY: 0.5, ITEQ: 0.15, COWS: 0.6, DRVR: 0.15, AWAY: 0.2,
@@ -136,13 +154,13 @@ export function getETFColor(fund: string): string {
 export type FundCategory = 'active-equity' | 'option-income';
 
 const OPTION_INCOME_PROVIDERS = new Set<string>([
-    'Kurv', 'YieldMax', 'REX Shares', 'Roundhill',
+    'Kurv', 'YieldMax', 'REX Shares', 'Roundhill', 'Neos', 'Global X',
     'Tidal / NestYield', 'Tidal / NicholasX',
 ]);
 
 // Per-fund overrides for providers shipping BOTH product lines. Mirrors
 // _OPTION_INCOME_FUNDS in api/data.py — keep the two in lockstep.
-const OPTION_INCOME_FUNDS = new Set<string>(['DIVO', 'QDVO', 'IDVO']);
+const OPTION_INCOME_FUNDS = new Set<string>(['DIVO', 'QDVO', 'IDVO', 'YYY']);
 
 // Mirror image: Roundhill is an income provider, but DRAM and CHAT are active
 // stock-pickers. Mirrors _ACTIVE_EQUITY_FUNDS in api/data.py; checked first.

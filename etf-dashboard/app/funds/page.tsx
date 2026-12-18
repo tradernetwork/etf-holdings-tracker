@@ -6,6 +6,7 @@ import { Building2, AlertCircle, ArrowUpRight, ArrowDownRight } from 'lucide-rea
 import Link from 'next/link';
 import { formatAum } from '@/lib/utils';
 import { PROVIDER_ORDER } from '@/lib/providers';
+import { TMBridge } from '@/components/tm-bridge';
 
 export const dynamic = 'force-dynamic';
 
@@ -136,7 +137,7 @@ export default async function FundsPage({
     const categoryLabel = category === 'active-equity' ? 'active equity ' : category === 'option-income' ? 'option income ' : '';
 
     return (
-        <div className="min-h-screen bg-canvas text-foreground p-6 space-y-6 font-sans">
+        <div className="min-h-dvh bg-canvas text-foreground p-6 space-y-6 font-sans">
             <SiteNav />
 
             <div className="bg-surface border border-rule p-4 rounded-xl shadow-lg">
@@ -317,6 +318,15 @@ export default async function FundsPage({
                 );
             })()
             )}
+            {/* TM Bridge: holdings file after close, flow is live on TM */}
+            <TMBridge
+                compact
+                placement="funds_banner"
+                title="TraderMatrix shows the options flow behind these names during the session."
+                body="Holdings are filed after the close."
+                cta="Open live flow →"
+            />
+
         </div>
     );
 }

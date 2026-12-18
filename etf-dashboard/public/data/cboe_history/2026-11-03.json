@@ -1,0 +1,26 @@
+{
+  "date": "2026-11-03T23:31:37.750127+00:00",
+  "isInitial": false,
+  "totals": {
+    "allOptionable": 5315,
+    "weeklyEtfs": 111,
+    "weeklyEquities": 580
+  },
+  "diff": {
+    "optionable": {
+      "new": {},
+      "removed": {
+        "INDV": "INDIVIOR PHARMACEUTICALS INC COM"
+      }
+    },
+    "weeklyEtfs": {
+      "new": {},
+      "removed": {}
+    },
+    "weeklyEquities": {
+      "new": {},
+      "removed": {}
+    }
+  },
+  "hasChanges": true
+}

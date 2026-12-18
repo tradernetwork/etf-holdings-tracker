@@ -1,11 +1,16 @@
-import { getLatestHoldings, getDailyDiff, getLatestHoldingsDate } from '@/lib/holdings';
 import { DataTable } from './data-table';
+import { deltaSpan } from '@/lib/delta-period';
 import { columns } from './columns';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { SiteNav } from '@/components/site-nav';
+import { TMBridge } from '@/components/tm-bridge';
+import { parseHoldingsQuery, queryHoldings } from '@/lib/holdings-query';
+import { catchUpLabel } from '@/lib/catch-up';
 
-export const revalidate = 3600; // 1 hour ISR
+// Server-paginated: reads searchParams, so it renders per request and only
+// ever ships one page of rows (the full book was 20+ MB and broke the build).
+export const dynamic = 'force-dynamic';
 
 function formatDate(iso: string): string {
     return new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', {
@@ -13,49 +18,19 @@ function formatDate(iso: string): string {
     });
 }
 
-export default function HoldingsPage() {
-    const data = getLatestHoldings();
-    const diff = getDailyDiff();
-    const asOfDate = getLatestHoldingsDate();
-
-    // Build a lookup map: "FUND|TICKER" → { weightDelta, sharesDelta }.
-    // The displayed "Δ Weight" uses activeWeightDelta (price drift removed) so a
-    // position whose weight only moved because its price moved doesn't read as a
-    // trade. sharesDelta is the true share change — the honest companion signal.
-    const changeMap = new Map<string, { weightDelta: number; sharesDelta: number }>();
-    if (diff) {
-        for (const c of [...diff.newPositions, ...diff.removedPositions, ...diff.changedPositions]) {
-            const key = `${c.fund}|${c.ticker}`;
-            changeMap.set(key, {
-                weightDelta: c.activeWeightDelta,
-                sharesDelta: c.currentShares - c.previousShares,
-            });
-        }
-    }
-
-    // Enrich holdings with deltas
-    const enriched = data.map(h => {
-        const key = `${h['ETF Ticker']}|${h.Ticker}`;
-        const change = changeMap.get(key);
-        return {
-            ...h,
-            weightDelta: change?.weightDelta ?? 0,
-            sharesDelta: change?.sharesDelta ?? 0,
-        };
-    });
-
-    const changedCount = enriched.filter(h => h.weightDelta !== 0).length;
-
-    // Exclude cash-like entries that aren't real positions
-    const EXCLUDED_TICKERS = new Set(['CASH', 'OTHER', '', 'USD', 'MARGIN', 'TBILL']);
-    const filtered = enriched.filter(h =>
-        !EXCLUDED_TICKERS.has(String(h.Ticker || '').toUpperCase()) &&
-        !String(h.Name || '').toLowerCase().includes('cash') &&
-        !String(h.Name || '').toLowerCase().includes('treasury bill')
-    );
+export default async function HoldingsPage({
+    searchParams,
+}: {
+    searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+    const result = queryHoldings(parseHoldingsQuery(await searchParams));
+    const { asOfDate, activeCount, changedCount, catchUp } = result;
+    // Group catch-up funds by their since-date so the note stays one short line.
+    const catchUpGroups = new Map<string, string[]>();
+    for (const c of catchUp) catchUpGroups.set(c.since ?? '', [...(catchUpGroups.get(c.since ?? '') ?? []), c.fund]);
 
     return (
-        <div className="min-h-screen bg-canvas text-foreground p-6 font-sans">
+        <div className="min-h-dvh bg-canvas text-foreground p-6 font-sans">
             <div className="max-w-[1600px] mx-auto space-y-4">
                 <SiteNav />
                 <Link href="/dashboard" className="inline-flex items-center text-sm font-medium text-slate-400 hover:text-white mb-2 transition-colors">
@@ -68,17 +43,32 @@ export default function HoldingsPage() {
                         </h1>
                         <p className="text-sm text-muted-foreground mt-1">
                             {asOfDate && <span className="font-mono">{formatDate(asOfDate)} · </span>}
-                            {filtered.length.toLocaleString()} active positions across all tracked funds
+                            {activeCount.toLocaleString()} active positions across all tracked funds
+                            {result.previousDate && <span className="text-slate-400 ml-2">· Δ Weight and Δ Shares {deltaSpan({ previousDate: result.previousDate, comparisonTradingDays: result.comparisonTradingDays })}</span>}
                             {changedCount > 0 && (
                                 <span className="text-equity ml-2">· {changedCount} changed today</span>
                             )}
                         </p>
+                        {[...catchUpGroups].map(([since, funds]) => (
+                            <p key={since} className="text-xs text-amber-400/90 mt-1">
+                                {funds.join(', ')}: {catchUpLabel(since)}. Their previous file was carried forward, so Δ Weight and Δ Shares show — instead of weeks of trades as one day.
+                            </p>
+                        ))}
                     </div>
                 </div>
 
                 <div className="bg-surface border border-rule rounded-xl overflow-hidden shadow-xl p-4">
-                    <DataTable columns={columns} data={filtered} />
+                    <DataTable columns={columns} result={result} />
                 </div>
+
+                {/* holdings_export_bridge — compact gold bridge after the table */}
+                <TMBridge
+                    placement="holdings_export_bridge"
+                    title="TraderMatrix has 7 ready-made screeners"
+                    body="that use this data alongside live flow."
+                    cta="Open screeners →"
+                    compact
+                />
             </div>
         </div>
     );

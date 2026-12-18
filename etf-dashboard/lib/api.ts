@@ -30,6 +30,13 @@ export interface ApiOptionDetails {
     strike: number;
     expiry: string;
     underlying?: string;
+    // Added 2026-09-27 on /api/v1/ticker option rows (optional: older API deploys).
+    /** Uppercase CALL / PUT — `type` keeps the CSV's 'Call' / 'Put'. */
+    optionType?: "CALL" | "PUT" | null;
+    /** Signed contracts: negative = written. */
+    contracts?: number;
+    /** FLEX (non-listed) contract — often one leg of a synthetic. */
+    isFlex?: boolean | null;
 }
 
 export interface ApiChangeRecord {
@@ -39,8 +46,13 @@ export interface ApiChangeRecord {
     sector: string;
     weightDelta: number;
     /** Price-drift-removed weight delta — the part the manager actually chose.
-     *  Use this for direction/conviction; falls back to weightDelta when absent. */
+     *  Use this for conviction/ranking; falls back to weightDelta when absent. */
     activeWeightDelta?: number;
+    /** Split-adjusted share-count direction: what was traded, the ADD/TRIM badge truth.
+     *  Can legitimately disagree with the sign of activeWeightDelta. See lib/direction.ts. */
+    direction?: 'buying' | 'selling' | 'unchanged';
+    /** The fund's own per-share mark on the snapshot date (market value / shares). An end-of-day valuation, never a fill. */
+    price?: number | null;
     sharesDelta: number;
     currentWeight: number;
     previousWeight: number;
@@ -223,6 +235,8 @@ export interface ApiBriefing {
         record: ApiChangeRecord;
         signal: ApiOptionSignal;
     }[];
+    /** Brand-new equity positions opened today, biggest estimated dollar position first (optional for back-compat). */
+    notableEntries?: (ApiChangeRecord & { positionUsd?: number | null })[];
 }
 
 export interface ApiFundSummary {
@@ -292,6 +306,9 @@ export interface ApiTickerIndexEntry {
 
 export interface ApiFundDetail {
     fund: string;
+    /** The earlier snapshot the deltas are measured against, and how many trading days that spans. */
+    previousDate?: string | null;
+    comparisonTradingDays?: number | null;
     provider: string;
     category: FundCategory;
     aum: number | null;
@@ -305,10 +322,20 @@ export interface ApiFundDetail {
         weight: number;
         shares: number;
         sector: string;
-        weightDelta: number;
-        activeWeightDelta?: number;
-        sharesDelta: number;
+        /** null on a catch-up fund (see catchUp/catchUpSince): the delta would span a stale gap. */
+        weightDelta: number | null;
+        activeWeightDelta?: number | null;
+        sharesDelta: number | null;
     }[];
+    /** The fund's own holdings date (issuer file). asOfDate is the snapshot date. */
+    holdingsDate?: string | null;
+    /** holdingsDate older than the previous trading day. */
+    stale?: boolean;
+    /** False = today's issuer fetch failed; rows carried forward. */
+    refreshed?: boolean | null;
+    /** True when the fund's latest daily delta is a catch-up across a carried-forward gap. */
+    catchUp?: boolean;
+    catchUpSince?: string | null;
     optionHoldings: ApiOptionHolding[];
     recentChanges: ApiChangeRecord[];
     streaks: ApiFundStreak[];
@@ -377,10 +404,19 @@ export interface ApiTickerHolding {
     optionDetails?: ApiOptionDetails;
     /** Fund AUM in $B, from the backend's get_fund_aum(). Null when unknown. */
     aum?: number | null;
+    /** The fund's own holdings date (issuer file), not the snapshot date. */
+    fileDate?: string | null;
+    /** fileDate older than the previous trading day. */
+    stale?: boolean;
+    /** False = carried forward because today's issuer fetch failed. */
+    refreshed?: boolean | null;
 }
 
 export interface ApiTickerDetail {
     ticker: string;
+    /** The earlier snapshot the deltas are measured against, and how many trading days that spans. */
+    previousDate?: string | null;
+    comparisonTradingDays?: number | null;
     name: string;
     sector: string;
     fundCount: number;
@@ -617,9 +653,109 @@ export interface ApiIncomeFundSummary {
     incomeLegVisible: boolean;
 }
 
+/** One leg of a dated option trade — contracts are signed (negative = written). */
+export interface ApiActivityLeg {
+    optionType: "CALL" | "PUT" | null;
+    strike: number | null;
+    expiry: string | null;
+    contracts: number;
+    prevContracts: number;
+    change: number;
+    isFlex: boolean | null;
+    dte: number | null;
+    marketValue: number | null;
+}
+
+export interface ApiOptionTrade {
+    /** Paired by equal |contract change| within fund + underlying. */
+    kind: "roll" | "synthetic" | "spread" | "collar" | "pair" | "single";
+    /** For `single`: what the lone change was. */
+    action?: "open" | "close" | "expired" | "add" | "reduce" | "flip";
+    size: number;
+    underlying: string;
+    legs: ApiActivityLeg[];
+}
+
+export interface ApiOptionActivityDay {
+    date: string;
+    /** The fund's previous snapshot this day was diffed against. */
+    compareDate: string;
+    /** False = rows carried forward (issuer fetch failed) — no trades knowable. */
+    refreshed: boolean | null;
+    trades: ApiOptionTrade[];
+}
+
+/** An option leg inside a brokerage-style position row. */
+export interface ApiPositionLeg {
+    /** 'synthetic' = one half of a long-call/short-put synthetic stock pair. */
+    role: "written-call" | "written-put" | "long-call" | "long-put" | "synthetic";
+    optionType: string;
+    strike: number;
+    expiry: string;
+    dte: number | null;
+    /** Contract already expired but still in the provider's file. */
+    expired: boolean;
+    /** Signed contracts — negative = written. */
+    contracts: number;
+    /** Per-share option price (market value ÷ contracts ÷ 100). */
+    price: number | null;
+    marketValue: number | null;
+    weight: number;
+    /** (K − S)/S for written calls — how far the stock can run before the cap. */
+    upsideRoomPct: number | null;
+}
+
+/** One stock, held outright and/or synthetically, with its option legs. */
+export interface ApiPosition {
+    ticker: string;
+    name: string;
+    /** Blank when neither the file nor the ticker fallback map knows it. */
+    sector?: string;
+    sharesHeld: number;
+    syntheticShares: number;
+    totalShares: number;
+    price: number | null;
+    spotSuppressed: boolean;
+    marketValue: number;
+    /** |totalShares| × price — includes synthetic shares, unlike marketValue. */
+    exposureValue: number;
+    weight: number;
+    exposurePctNav: number | null;
+    coveredShares: number;
+    /** Null when the fund holds no shares (real or synthetic) in this name. */
+    coveragePct: number | null;
+    /** Written beyond shares held and beyond any long wings — genuinely naked. */
+    nakedShares: number;
+    legs: ApiPositionLeg[];
+}
+
+export interface ApiOtherPosition {
+    sleeve: "treasury" | "cash" | "swap";
+    label: string;
+    marketValue: number;
+    weight: number;
+    lines: number;
+}
+
+export interface ApiPositionsSummary {
+    coveredPct: number | null;
+    uncoveredPct: number | null;
+    syntheticPct: number | null;
+    stockExposureValue: number;
+    coveredValue: number;
+    stockPositions: number;
+    otherPctNav: number;
+}
+
 export interface ApiIncomeFund extends ApiIncomeFundSummary {
     book: ApiIncomeBookRow[];
     asOfDate: string;
+    /** Optional — absent from API deploys that predate the positions view. */
+    positions?: ApiPosition[];
+    /** Dated option trades, newest day first (last 10 snapshots). */
+    optionActivity?: ApiOptionActivityDay[];
+    otherPositions?: ApiOtherPosition[];
+    positionsSummary?: ApiPositionsSummary;
 }
 
 export interface ApiIncomeOverview {
@@ -628,6 +764,8 @@ export interface ApiIncomeOverview {
     funds: ApiIncomeFundSummary[];
     archetypes: { key: IncomeArchetype; label: string; summary: string; funds: string[] }[];
 }
+
+const FETCH_TIMEOUT_MS = 8000;
 
 async function rawFetch<T>(path: string, revalidate: number, retries: number): Promise<T> {
     const url = `${API_BASE}${path}`;
@@ -643,7 +781,10 @@ async function rawFetch<T>(path: string, revalidate: number, retries: number): P
     let lastError: unknown;
     for (let attempt = 0; attempt <= retries; attempt++) {
         try {
-            const res = await fetch(url, fetchInit);
+            // Hard per-attempt ceiling. When the API box is thrashing, a request can
+            // sit for 60s+ (measured), and 4 attempts of that is a page that never
+            // paints. Fail fast so the retry / error boundary / stale cache can act.
+            const res = await fetch(url, { ...fetchInit, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS), headers: { ...fetchInit.headers, "X-TickerTrace-Client": "web" } });
             if (res.ok) return (await res.json()) as T;
             const body = await res.text().catch(() => res.statusText);
             const err = new ApiError(res.status, path, `API ${res.status} on ${path}: ${body}`);
@@ -689,9 +830,49 @@ async function apiFetchResource<T>(path: string, opts: ApiOptions = {}): Promise
     try {
         return await rawFetch<T>(path, revalidate, retries);
     } catch (e) {
-        if (e instanceof ApiError && e.status === 404) return null;
+        if (e instanceof ApiError && (e.status === 404 || e.status === 400)) return null; // 400 = malformed id (e.g. "Cash&Other"): not found, not a 500
         throw e;
     }
+}
+
+// ─── Leveraged / inverse ETFs (re-priced nightly, see api/leveraged.py) ─────
+
+export interface ApiLeveragedFund {
+    symbol: string;
+    leverage: number | null;
+    avgDollarVolume20d: number | null;
+    name?: string | null;
+    issuer?: string | null;
+}
+
+export interface ApiLeveragedRow {
+    underlying: string;
+    group: string;
+    long: ApiLeveragedFund | null;
+    short: ApiLeveragedFund | null;
+    otherLongs: string[];
+    otherShorts: string[];
+}
+
+interface ApiLeveragedMeta {
+    asOf: string | null;
+    method: string | null;
+    source: string | null;
+    thinBelowUsd: number;
+}
+
+export interface ApiLeveragedList extends ApiLeveragedMeta {
+    groups: string[];
+    count: number;
+    underlyings: ApiLeveragedRow[];
+}
+
+export interface ApiLeveragedDetail extends ApiLeveragedMeta, ApiLeveragedRow {
+    query: string;
+    matchedVia: 'underlying' | 'alias' | 'fund';
+    isLeveragedFund: boolean;
+    allLongs: ApiLeveragedFund[];
+    allShorts: ApiLeveragedFund[];
 }
 
 // ─── Endpoint wrappers ──────────────────────────────────────────────────────
@@ -794,8 +975,21 @@ export const api = {
     stock: (ticker: string, opts?: ApiOptions) =>
         apiFetchResource<ApiStockDetail>(`/api/v1/stock/${encodeURIComponent(ticker)}`, {
             revalidate: 600,
+            // Long-tail tickers are crawled constantly; one retry, not three, so a
+            // struggling API is not hit 4x per visit (8s timeout x 2 = ~17s worst case).
+            retries: 1,
             ...opts,
         }),
+
+    /** Leveraged/inverse ETFs on one underlying. Null when there are none (404) or on failure: optional card. */
+    leveraged: (ticker: string, opts?: ApiOptions) =>
+        apiFetch<ApiLeveragedDetail>(`/api/v1/leveraged/${encodeURIComponent(ticker)}`, {
+            revalidate: 3600, throwOnError: false, retries: 1, ...opts,
+        }),
+
+    /** The whole leveraged list, biggest dollar volume first. */
+    leveragedList: (opts?: ApiOptions) =>
+        apiFetch<ApiLeveragedList>("/api/v1/leveraged", { revalidate: 3600, ...opts }),
 
     changes: (
         params: {
@@ -814,7 +1008,7 @@ export const api = {
         if (params.period) qs.set("period", params.period);
         if (params.limit) qs.set("limit", String(params.limit));
         const query = qs.toString();
-        return apiFetch<{ asOfDate: string; count: number; changes: ApiChangeRecord[] }>(
+        return apiFetch<{ asOfDate: string; previousDate?: string | null; comparisonTradingDays?: number | null; count: number; changes: ApiChangeRecord[] }>(
             `/api/v1/changes${query ? `?${query}` : ""}`,
             { revalidate: 600, ...opts },
         );
@@ -869,10 +1063,23 @@ export const api = {
                 sector: string;
                 weight: number;
                 shares: number;
-                weightDelta: number;
-                sharesDelta: number;
+                /** null on a catch-up fund (row has catchUpSince). */
+                weightDelta: number | null;
+                sharesDelta: number | null;
+                catchUpSince?: string;
                 isOption: boolean;
                 cusip: string;
+                // Added 2026-09-27 — optional so older API deploys still type-check.
+                marketValue?: number | null;
+                fileDate?: string | null;
+                refreshed?: boolean | null;
+                stale?: boolean;
+                underlying?: string | null;
+                optionType?: "CALL" | "PUT" | null;
+                strike?: number | null;
+                expiry?: string | null;
+                contracts?: number | null;
+                isFlex?: boolean | null;
             }[];
         }>("/api/v1/holdings", opts),
 };

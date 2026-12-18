@@ -1,3 +1,5 @@
+import { deltaSpan } from '@/lib/delta-period';
+import { completeChanges } from '@/lib/complete-changes';
 import { api } from '@/lib/api';
 import { PROVIDER_ORDER } from '@/lib/holdings';
 import { ArrowLeft, Share2 } from 'lucide-react';
@@ -40,11 +42,14 @@ export default async function ChangesPage({
     // /signals payload truncates to the top 50 by magnitude, which silently
     // drops broad value funds like Avantis whose per-name deltas are tiny.
     // Equity changes come from /changes; option activity from /activity.
+    // An API hiccup (the proxy 502s now and then) must not 500 the page: each
+    // call degrades to null, and the page says so when the main list is missing.
+    const safe = <T,>(p: Promise<T>) => p.catch((e) => { console.error('changes page fetch failed:', e); return null; });
     const [changesResp, activity, institutional, trend] = await Promise.all([
-        api.changes({ period, limit: 5000 }),
-        api.activity(period),
-        api.institutional(period, 25),
-        api.institutionalTrend(12),
+        safe(completeChanges(period)),
+        safe(api.activity(period)),
+        safe(api.institutional(period, 25)),
+        safe(api.institutionalTrend(12)),
     ]);
 
     const asOfDate = changesResp?.asOfDate ?? 'unknown';
@@ -52,7 +57,7 @@ export default async function ChangesPage({
     const allChanges: {
         fund: string; ticker: string; name: string;
         type: string; weightDelta: number; activeWeightDelta?: number; isOption: boolean;
-        sector?: string; underlying?: string;
+        sector?: string; underlying?: string; previousShares?: number | null; currentShares?: number | null;
     }[] = [];
 
     const equity = changesResp?.changes ?? [];
@@ -68,6 +73,7 @@ export default async function ChangesPage({
             isOption: c.isOption,
             sector: c.sector || undefined,
             underlying: c.optionDetails?.underlying,
+            previousShares: c.previousShares, currentShares: c.currentShares,
         });
     }
 
@@ -78,7 +84,7 @@ export default async function ChangesPage({
     const shareUrl = 'https://tickertrace.pro/changes';
 
     return (
-        <div className="min-h-screen bg-canvas text-foreground p-6 space-y-6 font-sans">
+        <div className="min-h-dvh bg-canvas text-foreground p-6 space-y-6 font-sans">
             <SiteNav />
             <div className="bg-surface border border-rule p-4 rounded-xl shadow-lg">
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -91,6 +97,7 @@ export default async function ChangesPage({
                         </h1>
                         <p className="text-sm text-slate-400 font-mono mt-1">
                             {asOfDate !== 'unknown' ? formatAsOfDate(asOfDate) : asOfDate} · {allChanges.length} position changes across {new Set(allChanges.map(c => c.fund)).size} funds
+                            {deltaSpan(changesResp ?? {}) && <> · Δ {deltaSpan(changesResp ?? {})}</>}
                         </p>
                     </div>
                     <div className="flex items-center gap-2">
@@ -129,6 +136,12 @@ export default async function ChangesPage({
                     >{p.label}</Link>
                 ))}
             </div>
+
+            {!changesResp && (
+                <div role="alert" className="rounded-xl border border-tm-gold/30 bg-tm-gold/5 px-4 py-3 text-sm text-slate-300">
+                    The live feed is catching its breath, so today&apos;s change list isn&apos;t loaded. Refresh in a minute.
+                </div>
+            )}
 
             {institutional && <InstitutionalSummary flow={institutional} />}
 

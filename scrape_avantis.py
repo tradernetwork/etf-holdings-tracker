@@ -8,6 +8,7 @@ import sys
 import time
 import io
 import glob
+import json
 import sqlite3
 import urllib.parse
 import yfinance as yf
@@ -64,10 +65,16 @@ FUNDS = [
     {'ticker': 'AVIV', 'type': 'avantis', 'id': '807'},
     {'ticker': 'KYLD', 'type': 'csv', 'url': 'https://web.services.kurvinvest.com/etfdata/KYLD/holdings.csv'},
     {'ticker': 'KQQQ', 'type': 'csv', 'url': 'https://web.services.kurvinvest.com/etfdata/KQQQ/holdings.csv'},
+    {'ticker': 'TSLP', 'type': 'csv', 'url': 'https://web.services.kurvinvest.com/etfdata/TSLP/holdings.csv'},
     {'ticker': 'BLOX', 'type': 'csv', 'url': 'https://nicholasx.com/wp-content/uploads/data/TidalFG_Holdings_BLOX.csv'},
-    {'ticker': 'EGGQ', 'type': 'csv', 'url': 'https://nestyield.com/wp-content/uploads/data/TidalFG_Holdings_EGGQ.csv'},
-    {'ticker': 'EGGY', 'type': 'csv', 'url': 'https://nestyield.com/wp-content/uploads/data/TidalFG_Holdings_EGGY.csv'},
-    {'ticker': 'EGGS', 'type': 'csv', 'url': 'https://nestyield.com/wp-content/uploads/data/TidalFG_Holdings_EGGS.csv'},
+    # NestYield froze these fixed `uploads/data/` URLs on 2026-08-14 (they still
+    # answer 200 with that day's file) and now publishes dated, versioned media
+    # uploads linked from each fund page, e.g.
+    # uploads/2026/09/TidalFG_Holdings_EGGQ-10.csv. `page` makes
+    # get_holdings_csv discover the current link each run; `url` is the fallback.
+    {'ticker': 'EGGQ', 'type': 'csv', 'page': 'https://nestyield.com/fund-eggq.html', 'url': 'https://nestyield.com/m9k.87d.mytemp.website/Tidaldata/TidalFG_Holdings_EGGQ.csv'},
+    {'ticker': 'EGGY', 'type': 'csv', 'page': 'https://nestyield.com/fund-eggy.html', 'url': 'https://nestyield.com/m9k.87d.mytemp.website/Tidaldata/TidalFG_Holdings_EGGY.csv'},
+    {'ticker': 'EGGS', 'type': 'csv', 'page': 'https://nestyield.com/fund-eggs.html', 'url': 'https://nestyield.com/m9k.87d.mytemp.website/Tidaldata/TidalFG_Holdings_EGGS.csv'},
     {'ticker': 'ULTY', 'type': 'csv', 'url': 'https://yieldmaxetfs.com/wp-content/uploads/funds/ULTY/TidalFG_Holdings_ULTY.csv'},
     {'ticker': 'SLTY', 'type': 'csv', 'url': 'https://yieldmaxetfs.com/wp-content/uploads/funds/SLTY/TidalFG_Holdings_SLTY.csv'},
     {'ticker': 'CHPY', 'type': 'csv', 'url': 'https://yieldmaxetfs.com/wp-content/uploads/funds/CHPY/TidalFG_Holdings_CHPY.csv'},
@@ -136,6 +143,10 @@ FUNDS = [
     {'ticker': 'TSLW', 'type': 'roundhill'},
     {'ticker': 'HOOW', 'type': 'roundhill'},
     {'ticker': 'PLTW', 'type': 'roundhill'},
+    {'ticker': 'AMDW', 'type': 'roundhill'},
+    {'ticker': 'TOPW', 'type': 'roundhill'},
+    {'ticker': 'XPAY', 'type': 'roundhill'},
+    {'ticker': 'WEEK', 'type': 'roundhill'},
     # Roundhill daily/weekly options ETFs
     {'ticker': 'QDTE', 'type': 'roundhill'},
     {'ticker': 'XDTE', 'type': 'roundhill'},
@@ -155,12 +166,53 @@ FUNDS = [
     {'ticker': 'TSLY', 'type': 'csv', 'url': 'https://yieldmaxetfs.com/wp-content/uploads/funds/TSLY/TidalFG_Holdings_TSLY.csv'},
     {'ticker': 'HOOY', 'type': 'csv', 'url': 'https://yieldmaxetfs.com/wp-content/uploads/funds/HOOY/TidalFG_Holdings_HOOY.csv'},
     {'ticker': 'PLTY', 'type': 'csv', 'url': 'https://yieldmaxetfs.com/wp-content/uploads/funds/PLTY/TidalFG_Holdings_PLTY.csv'},
+    {'ticker': 'YMAG', 'type': 'csv', 'url': 'https://yieldmaxetfs.com/wp-content/uploads/funds/YMAG/TidalFG_Holdings_YMAG.csv'},
+    {'ticker': 'MSST', 'type': 'csv', 'url': 'https://yieldmaxetfs.com/wp-content/uploads/funds/MSST/TidalFG_Holdings_MSST.csv'},
+    {'ticker': 'NVIT', 'type': 'csv', 'url': 'https://yieldmaxetfs.com/wp-content/uploads/funds/NVIT/TidalFG_Holdings_NVIT.csv'},
+    # Neos income ETFs: Tidal-style columns but numbers arrive as text ("$1,234", "0.07%").
+    {'ticker': 'SPYI', 'type': 'csv', 'url': 'https://www.neosfunds.com/wp-admin/admin-ajax.php?action=download_holdings_csv&ticker=SPYI'},
+    {'ticker': 'QQQI', 'type': 'csv', 'url': 'https://www.neosfunds.com/wp-admin/admin-ajax.php?action=download_holdings_csv&ticker=QQQI'},
+    {'ticker': 'IWMI', 'type': 'csv', 'url': 'https://www.neosfunds.com/wp-admin/admin-ajax.php?action=download_holdings_csv&ticker=IWMI'},
+    {'ticker': 'BTCI', 'type': 'csv', 'url': 'https://www.neosfunds.com/wp-admin/admin-ajax.php?action=download_holdings_csv&ticker=BTCI'},
+    {'ticker': 'CSHI', 'type': 'csv', 'url': 'https://www.neosfunds.com/wp-admin/admin-ajax.php?action=download_holdings_csv&ticker=CSHI'},
+    {'ticker': 'IAUI', 'type': 'csv', 'url': 'https://www.neosfunds.com/wp-admin/admin-ajax.php?action=download_holdings_csv&ticker=IAUI'},
+    # YieldMax additions (2026-10-14): same Tidal CSV feed as above. ABNY, DISO and JPMO
+    # were probed but their files are months stale (likely liquidated), so skipped.
+    {'ticker': 'AIYY', 'type': 'csv', 'url': 'https://yieldmaxetfs.com/wp-content/uploads/funds/AIYY/TidalFG_Holdings_AIYY.csv'},
+    {'ticker': 'BABO', 'type': 'csv', 'url': 'https://yieldmaxetfs.com/wp-content/uploads/funds/BABO/TidalFG_Holdings_BABO.csv'},
+    {'ticker': 'BIGY', 'type': 'csv', 'url': 'https://yieldmaxetfs.com/wp-content/uploads/funds/BIGY/TidalFG_Holdings_BIGY.csv'},
+    {'ticker': 'CRSH', 'type': 'csv', 'url': 'https://yieldmaxetfs.com/wp-content/uploads/funds/CRSH/TidalFG_Holdings_CRSH.csv'},
+    {'ticker': 'CVNY', 'type': 'csv', 'url': 'https://yieldmaxetfs.com/wp-content/uploads/funds/CVNY/TidalFG_Holdings_CVNY.csv'},
+    {'ticker': 'DIPS', 'type': 'csv', 'url': 'https://yieldmaxetfs.com/wp-content/uploads/funds/DIPS/TidalFG_Holdings_DIPS.csv'},
+    {'ticker': 'FBY', 'type': 'csv', 'url': 'https://yieldmaxetfs.com/wp-content/uploads/funds/FBY/TidalFG_Holdings_FBY.csv'},
+    {'ticker': 'FIAT', 'type': 'csv', 'url': 'https://yieldmaxetfs.com/wp-content/uploads/funds/FIAT/TidalFG_Holdings_FIAT.csv'},
+    {'ticker': 'GPTY', 'type': 'csv', 'url': 'https://yieldmaxetfs.com/wp-content/uploads/funds/GPTY/TidalFG_Holdings_GPTY.csv'},
+    {'ticker': 'LFGY', 'type': 'csv', 'url': 'https://yieldmaxetfs.com/wp-content/uploads/funds/LFGY/TidalFG_Holdings_LFGY.csv'},
+    {'ticker': 'MARO', 'type': 'csv', 'url': 'https://yieldmaxetfs.com/wp-content/uploads/funds/MARO/TidalFG_Holdings_MARO.csv'},
+    {'ticker': 'MRNY', 'type': 'csv', 'url': 'https://yieldmaxetfs.com/wp-content/uploads/funds/MRNY/TidalFG_Holdings_MRNY.csv'},
+    {'ticker': 'MSFO', 'type': 'csv', 'url': 'https://yieldmaxetfs.com/wp-content/uploads/funds/MSFO/TidalFG_Holdings_MSFO.csv'},
+    {'ticker': 'NFLY', 'type': 'csv', 'url': 'https://yieldmaxetfs.com/wp-content/uploads/funds/NFLY/TidalFG_Holdings_NFLY.csv'},
+    {'ticker': 'OARK', 'type': 'csv', 'url': 'https://yieldmaxetfs.com/wp-content/uploads/funds/OARK/TidalFG_Holdings_OARK.csv'},
+    {'ticker': 'PYPY', 'type': 'csv', 'url': 'https://yieldmaxetfs.com/wp-content/uploads/funds/PYPY/TidalFG_Holdings_PYPY.csv'},
+    {'ticker': 'RDTY', 'type': 'csv', 'url': 'https://yieldmaxetfs.com/wp-content/uploads/funds/RDTY/TidalFG_Holdings_RDTY.csv'},
+    {'ticker': 'SDTY', 'type': 'csv', 'url': 'https://yieldmaxetfs.com/wp-content/uploads/funds/SDTY/TidalFG_Holdings_SDTY.csv'},
+    {'ticker': 'SMCY', 'type': 'csv', 'url': 'https://yieldmaxetfs.com/wp-content/uploads/funds/SMCY/TidalFG_Holdings_SMCY.csv'},
+    {'ticker': 'SNOY', 'type': 'csv', 'url': 'https://yieldmaxetfs.com/wp-content/uploads/funds/SNOY/TidalFG_Holdings_SNOY.csv'},
+    {'ticker': 'SOXY', 'type': 'csv', 'url': 'https://yieldmaxetfs.com/wp-content/uploads/funds/SOXY/TidalFG_Holdings_SOXY.csv'},
+    {'ticker': 'TSMY', 'type': 'csv', 'url': 'https://yieldmaxetfs.com/wp-content/uploads/funds/TSMY/TidalFG_Holdings_TSMY.csv'},
+    {'ticker': 'WNTR', 'type': 'csv', 'url': 'https://yieldmaxetfs.com/wp-content/uploads/funds/WNTR/TidalFG_Holdings_WNTR.csv'},
+    {'ticker': 'XOMO', 'type': 'csv', 'url': 'https://yieldmaxetfs.com/wp-content/uploads/funds/XOMO/TidalFG_Holdings_XOMO.csv'},
+    {'ticker': 'YQQQ', 'type': 'csv', 'url': 'https://yieldmaxetfs.com/wp-content/uploads/funds/YQQQ/TidalFG_Holdings_YQQQ.csv'},
     # REX Shares Growth & Income (weekly pay).
     # MSII/COII/HOII/PLTI were liquidated by REX on 2026-06-16 (trading halted
     # 2026-06-09) — removed from tracking. NVII and TSII were not part of that
     # liquidation and remain live.
     {'ticker': 'NVII', 'type': 'csv', 'url': 'https://www.rexshares.com/nvii/', 'method': 'post', 'data': {'CSV': 'Download CSV', 'symbol': 'NVII'}},
     {'ticker': 'TSII', 'type': 'csv', 'url': 'https://www.rexshares.com/tsii/', 'method': 'post', 'data': {'CSV': 'Download CSV', 'symbol': 'TSII'}},
+    # REX income funds added 2026-10-14 (same POST download as ULTI/NVII/TSII)
+    {'ticker': 'FEPI', 'type': 'csv', 'url': 'https://www.rexshares.com/fepi/', 'method': 'post', 'data': {'CSV': 'Download CSV', 'symbol': 'FEPI'}},
+    {'ticker': 'AIPI', 'type': 'csv', 'url': 'https://www.rexshares.com/aipi/', 'method': 'post', 'data': {'CSV': 'Download CSV', 'symbol': 'AIPI'}},
+    {'ticker': 'CEPI', 'type': 'csv', 'url': 'https://www.rexshares.com/cepi/', 'method': 'post', 'data': {'CSV': 'Download CSV', 'symbol': 'CEPI'}},
 
     # Capital Group — actively managed, multi-manager active-equity ETFs.
     # Daily holdings via a public XLSX download endpoint; see get_holdings_capitalgroup.
@@ -183,6 +235,21 @@ FUNDS = [
     {'ticker': 'CRPT', 'type': 'firsttrust'},  # SkyBridge Crypto Industry & Digital Economy
     {'ticker': 'MMSC', 'type': 'firsttrust'},  # Multi Manager Small Cap
     {'ticker': 'EMLP', 'type': 'firsttrust'},  # North American Energy Infrastructure
+
+    # Global X — index covered-call / risk-managed income ETFs (dated full-holdings CSV);
+    # see get_holdings_globalx. Added 2026-10-14. RYLG, QCLR, XCLR skipped (under $10M).
+    {'ticker': 'QYLD', 'type': 'globalx'},
+    {'ticker': 'XYLD', 'type': 'globalx'},
+    {'ticker': 'RYLD', 'type': 'globalx'},
+    {'ticker': 'QRMI', 'type': 'globalx'},
+    {'ticker': 'XRMI', 'type': 'globalx'},
+    {'ticker': 'QYLG', 'type': 'globalx'},
+    {'ticker': 'XYLG', 'type': 'globalx'},
+    {'ticker': 'DJIA', 'type': 'globalx'},
+
+    # VanEck / Tuttle Capital — added 2026-11-04 (TraderMatrix #1408).
+    {'ticker': 'WARP', 'type': 'vaneck'},   # VanEck Space ETF (index-tracking)
+    {'ticker': 'FOTO', 'type': 'tuttle'},   # Tuttle Capital Pure Play Photonics (active, swap-heavy)
 ]
 
 AVANTIS_BASE_URL_TEMPLATE = "https://www.avantisinvestors.com/avantis-investments/total-holdings/{id}/?type=etf"
@@ -481,13 +548,89 @@ def get_holdings_avantis(fund_config):
         
     return pd.DataFrame(holdings_list)
 
+# ─── Source-file discovery & validation ─────────────────────────────
+_HREF_LINK_RE = r'href=["\']([^"\'<>]*TidalFG_Holdings_{ticker}\.csv)["\']'
+_UPLOAD_LINK_RE = r'https?://[^"\'\s<>]*/wp-content/uploads/(\d{{4}})/(\d{{2}})/TidalFG_Holdings_{ticker}(?:-(\d+))?\.csv'
+
+
+def discover_upload_csv(page_html: str, ticker: str, page_url: str | None = None) -> str | None:
+    """Newest `…/uploads/YYYY/MM/TidalFG_Holdings_{ticker}[-N].csv` linked from a
+    fund page. Ordered by (year, month, version suffix) so a re-upload that
+    WordPress renamed `-11` beats `-10`. None when the page links none."""
+    pattern = re.compile(_UPLOAD_LINK_RE.format(ticker=re.escape(ticker)), re.IGNORECASE)
+    best = None
+    for m in pattern.finditer(page_html or ''):
+        key = (int(m.group(1)), int(m.group(2)), int(m.group(3) or 0))
+        if best is None or key > best[0]:
+            best = (key, m.group(0))
+    if best:
+        return best[1]
+    # 2026-11 redesign: static pages link the file by a RELATIVE href with no
+    # scheme ("m9k.87d.mytemp.website/Tidaldata/TidalFG_Holdings_EGGQ.csv"),
+    # which a browser resolves against the page URL. The old WordPress paths
+    # 404, so EGGQ/EGGS/EGGY were carried forward from 2026-11-12 onwards.
+    if page_url:
+        href = re.search(_HREF_LINK_RE.format(ticker=re.escape(ticker)), page_html or '', re.IGNORECASE)
+        if href:
+            return urllib.parse.urljoin(page_url, href.group(1))
+    return None
+
+
+class NotACsvError(ValueError):
+    """A 200 response whose body isn't the holdings CSV.
+
+    YieldMax intermittently serves an HTML/challenge page with HTTP 200 (18
+    weekdays between 2026-04-14 and 09-23). pandas then fails with
+    'Expected 1 fields in line 5, saw 2' — the first line had no commas.
+    Raising a named error keeps the log readable and lets the caller retry.
+    """
+
+
+def looks_like_holdings_csv(lines: list[str]) -> bool:
+    """Header line has several comma-separated fields and a known column name."""
+    if not lines:
+        return False
+    head = lines[0]
+    if head.lstrip().startswith('<'):
+        return False
+    # Case-insensitive: ARK publishes a lowercase header ("date,fund,company,
+    # ticker,...,weight (%)"), which a case-sensitive match rejected as
+    # "not a holdings CSV" — all six ARK funds then carried forward silently.
+    header_keywords = ['ticker', 'name', 'date', 'symbol', 'weight', 'quantity', 'account']
+    head = head.lower()
+    return head.count(',') >= 2 and any(kw in head for kw in header_keywords)
+
+
+def clean_numeric_text(df):
+    """Turn "$1,234.50" style text in the money/share columns into numbers.
+
+    Neos publishes Price, NetAssets, SharesOutstanding and CreationUnits as
+    formatted strings; the API reads them with float() and would see 0.
+    """
+    for col in ('Price', 'NetAssets', 'SharesOutstanding', 'CreationUnits'):
+        if col in df.columns and not pd.api.types.is_numeric_dtype(df[col]):
+            df[col] = pd.to_numeric(df[col].astype(str).str.replace(r'[$,]', '', regex=True), errors='coerce')
+    return df
+
+
 def get_holdings_csv(fund_config):
     url = fund_config['url']
     fund_ticker = fund_config['ticker']
     method = fund_config.get('method', 'get').lower()
     data = fund_config.get('data', None)
-    log(f"Fetching CSV data for {fund_ticker} from {url}...")
     headers = {'User-Agent': USER_AGENT}
+    if fund_config.get('page'):
+        try:
+            page = _http_get(fund_config['page'], headers=headers)
+            page.raise_for_status()
+            found = discover_upload_csv(page.text, fund_ticker, fund_config['page'])
+            if found:
+                url = found
+            else:
+                log(f"No holdings upload linked from {fund_config['page']} — falling back to {url}")
+        except Exception as e:
+            log(f"Could not read {fund_config['page']} ({e}) — falling back to {url}")
+    log(f"Fetching CSV data for {fund_ticker} from {url}...")
     try:
         if method == 'post':
             response = _http_post(url, headers=headers, data=data)
@@ -500,6 +643,10 @@ def get_holdings_csv(fund_config):
         lines = [line.strip() for line in content.splitlines() if line.strip()]
         if not lines:
              return None
+        if not looks_like_holdings_csv(lines):
+            raise NotACsvError(
+                f"response is not a holdings CSV (content-type "
+                f"{response.headers.get('content-type', '?')!r}, first line {lines[0][:80]!r})")
              
         # Check if the first line looks like a header (contains common header keywords)
         header_keywords = ['Ticker', 'Name', 'Date', 'Symbol', 'Weight', 'Quantity', 'Account']
@@ -512,7 +659,7 @@ def get_holdings_csv(fund_config):
             # However, most seem to have headers but might have empty first lines.
             df = pd.read_csv(io.StringIO("\n".join(lines)))
             
-        return df
+        return clean_numeric_text(df)
     except Exception as e:
         log(f"Error processing CSV for {fund_ticker}: {e}")
         return None
@@ -1048,6 +1195,127 @@ def get_holdings_capitalgroup(fund_config):
     return df
 
 
+_EXCH_CODE_RE = re.compile(r'\s+[A-Z]{2}$')
+VANECK_XLSX_URL = "https://www.vaneck.com/us/en/investments/{slug}/downloads/holdings/"
+VANECK_SLUGS = {'WARP': 'space-etf-warp'}
+
+
+@_RETRY
+def _vaneck_get(url, headers):
+    """Session GET (cookie jar follows VanEck's set-cookie redirect) with the shared retry."""
+    with requests.Session() as sess:
+        return sess.get(url, headers=headers, timeout=30)
+
+
+def get_holdings_vaneck(fund_config):
+    """VanEck's daily holdings XLSX.
+
+    The first hit on the download URL 302s to the homepage while setting session
+    cookies; a requests.Session keeps them and follows the redirect back, so one
+    Session GET lands on the workbook (a cookieless curl never does). The sheet has a title row ("Daily Holdings (%)  11/03/2026"), a blank row, then
+    the header (Number, Ticker, Holding Name, Identifier (FIGI), Shares, Asset
+    Class, Market Value (US$), Notional Value, % of Net Assets), the rows, and a
+    disclaimer. Only 'Stock' rows are kept: cash balances and the 'Other/Cash'
+    plug have no ticker and would otherwise ride along as phantom positions.
+    Foreign lines carry a Bloomberg exchange code ("SESG FP", "9412 JP"); it is
+    stripped so they match the convention used for the other global funds.
+    """
+    fund_ticker = fund_config['ticker']
+    slug = VANECK_SLUGS[fund_ticker]
+    headers = {'User-Agent': USER_AGENT}
+    log(f"Fetching VanEck holdings XLSX for {fund_ticker}...")
+    try:
+        response = _vaneck_get(VANECK_XLSX_URL.format(slug=slug), headers)
+        response.raise_for_status()
+    except requests.exceptions.RequestException as e:
+        log(f"Error fetching VanEck XLSX for {fund_ticker}: {e}")
+        return None
+    if not response.content.startswith(b'PK'):  # an HTML redirect page, not a workbook
+        log(f"VanEck {fund_ticker}: response is not an XLSX (cookie handshake failed?)")
+        return None
+
+    try:
+        raw = pd.read_excel(io.BytesIO(response.content), header=None)
+    except Exception as e:
+        log(f"Error parsing VanEck XLSX for {fund_ticker}: {e}")
+        return None
+
+    header_idx = next((i for i in range(min(10, len(raw)))
+                       if 'Holding Name' in raw.iloc[i].astype(str).tolist()), None)
+    if header_idx is None:
+        log(f"VanEck {fund_ticker}: header row not found")
+        return None
+    as_of = re.search(r'(\d{1,2}/\d{1,2}/\d{4})', str(raw.iloc[0, 0]))
+
+    df = raw.iloc[header_idx + 1:].copy()
+    df.columns = [str(c).strip() for c in raw.iloc[header_idx]]
+    df = df[df['Asset Class'].astype(str).str.strip() == 'Stock']
+    df = df.rename(columns={'Holding Name': 'Name', 'Identifier (FIGI)': 'FIGI',
+                            'Market Value (US$)': 'Market Value', '% of Net Assets': 'Weight'})
+    df['Ticker'] = df['Ticker'].astype(str).str.strip().str.replace(_EXCH_CODE_RE, '', regex=True)
+    df['Date'] = as_of.group(1) if as_of else datetime.date.today().strftime('%m/%d/%Y')
+    df = df.drop(columns=['Number', 'Notional Value', 'Asset Class'], errors='ignore')
+    log(f"VanEck XLSX returned {len(df)} holdings for {fund_ticker}")
+    return df
+
+
+NAVSTAR_API_URL = "https://jdkfnvgkfwotjlyovbrk.supabase.co/functions/v1/fund-public-api"
+_TUTTLE_RECV_RE = re.compile(r'^RECV \S+ TRS (\S+) EQ$')
+
+
+def get_holdings_tuttle(fund_config):
+    """Tuttle Capital holdings via the Navstar fund-public-api.
+
+    Tuttle has no file download; fotoetf.com renders its table client-side from
+    this public Supabase function (`?ticker=FOTO&view=all`), so we read the same
+    JSON. FOTO is ~94% cash with most of its stock exposure held through
+    total-return swaps, which the feed lists as separate rows:
+
+      - direct stock rows carry `security_ticker` ("LITE", "POET US")
+      - "RECV FOTO TRS LITE EQ" is the long equity leg: real exposure, folded
+        into the direct row for that ticker (shares and market value summed)
+      - "PAYB FOTO TRS LITE EQ" is the financing leg: a negative notional, not a
+        position. Dropped; left in, its sign corrupts clean_data's weight recompute.
+      - "CASH AND CASH EQUIVALENTS" is dropped.
+
+    Same idea as Roundhill's DRAM fold. A RECV leg with no direct row keeps its
+    own row under the ticker parsed from its name.
+    """
+    fund_ticker = fund_config['ticker']
+    log(f"Fetching Tuttle/Navstar holdings JSON for {fund_ticker}...")
+    try:
+        response = _http_get(f"{NAVSTAR_API_URL}?ticker={fund_ticker}&view=all", headers={'User-Agent': USER_AGENT})
+        response.raise_for_status()
+        rows = response.json().get('holdings') or []
+    except (requests.exceptions.RequestException, ValueError) as e:
+        log(f"Error fetching Tuttle holdings for {fund_ticker}: {e}")
+        return None
+    if not rows:
+        log(f"Tuttle {fund_ticker}: feed returned no holdings")
+        return None
+
+    book = {}  # ticker -> row dict, direct rows first so they keep name/price
+    order = sorted(rows, key=lambda r: bool(_TUTTLE_RECV_RE.match(str(r.get('security_name') or ''))))
+    for r in order:
+        name = str(r.get('security_name') or '').strip()
+        m = _TUTTLE_RECV_RE.match(name)
+        raw_t = (r.get('security_ticker') or (m.group(1) if m else '') or '').strip()
+        if not raw_t:
+            continue  # cash and PAYB financing legs
+        t = _EXCH_CODE_RE.sub('', raw_t)
+        qty, mv, wt = (float(r.get(k) or 0) for k in ('quantity', 'market_value', 'weight'))
+        if t in book:
+            book[t]['Share Quantity'] += qty
+            book[t]['Market Value'] += mv
+            book[t]['Weight'] += wt
+        else:
+            book[t] = {'Ticker': t, 'Name': name if not m else t, 'Share Quantity': qty,
+                       'Market Value': mv, 'Weight': wt, 'Date': r.get('as_of_date')}
+    df = pd.DataFrame(list(book.values()))
+    log(f"Tuttle feed: {len(rows)} rows -> {len(df)} after swap fold for {fund_ticker}")
+    return df if not df.empty else None
+
+
 def normalize_columns(df):
     if df is None or df.empty: return df
     df = df.rename(columns=COLUMN_MAPPING)
@@ -1230,6 +1498,298 @@ def cleanup_old_records():
     except Exception as vacuum_e:
         log(f"Vacuum warning: {vacuum_e}")
 
+# Retry passes for funds that failed on the first sweep (seconds before each
+# pass). Retried at the END of the run, not in place, so a whole-issuer outage
+# (14 YieldMax funds) costs ~2 minutes rather than ~20. Override with
+# SCRAPE_RETRY_DELAYS="" to disable, e.g. in tests.
+FUND_RETRY_DELAYS = [int(x) for x in os.environ.get('SCRAPE_RETRY_DELAYS', '30,90').split(',') if x.strip()]
+
+HISTORY_DIR = os.path.join(SCRIPT_DIR, "etf-dashboard", "public", "data", "history")
+SCRAPE_STATUS_JSON = os.path.join(SCRIPT_DIR, "etf-dashboard", "public", "data", "scrape_status.json")
+
+_FLEX_ROOT_RE = re.compile(r'^\d[A-Z]')
+
+
+def is_flex_option(ticker, name, strike) -> bool:
+    """FLEX (customised, OTC-cleared) option — not a listed contract.
+
+    OCC gives FLEX series a root with a leading digit ('2AMAT 261218C00440000').
+    That is the primary test: it also catches FLEX legs struck at ordinary
+    prices (KQQQ, KYLD). A strike off the $0.25 listing grid (490.01, 95.01) is
+    a secondary test in case an issuer ever drops the prefix. On 2026-09-25,
+    52 of 615 option rows were FLEX; all 33 off-grid strikes had the prefix.
+    """
+    for s in (ticker, name):
+        if isinstance(s, str) and _FLEX_ROOT_RE.match(s.strip()):
+            return True
+    try:
+        cents = round(float(strike) * 100)
+    except (TypeError, ValueError):
+        return False
+    return cents % 25 != 0
+
+
+def add_quality_columns(df, refreshed: bool):
+    """Additive columns: Refreshed, Source_Date, Is_Flex (see README)."""
+    df['Refreshed'] = refreshed
+    if 'Source_Date' not in df.columns or refreshed:
+        df['Source_Date'] = df['Date'] if 'Date' in df.columns else None
+    if 'Option_Type' in df.columns:
+        is_opt = df['Option_Type'].notna() & (df['Option_Type'].astype(str).str.strip() != '')
+        df['Is_Flex'] = [
+            is_flex_option(t, n, k) if o else None
+            for t, n, k, o in zip(df.get('Ticker'), df.get('Name'), df.get('Option_Strike'), is_opt)
+        ]
+    return df
+
+
+def get_holdings_globalx(fund_config):
+    """Global X publishes one dated full-holdings CSV per fund:
+    assets.globalxetfs.com/funds/holdings/{ticker}_full-holdings_{YYYYMMDD}.csv
+
+    Two title lines (fund name, "Fund Holdings Data as of M/D/YYYY") precede the
+    header and a legal disclaimer trails the table. Written option legs have a
+    blank ticker and a "NDX US 10/16/26 C29475" name, which parse_option_ticker
+    already understands. The file lags by a day, so walk back up to a week.
+    """
+    fund_ticker = fund_config['ticker']
+    for days_back in range(7):
+        dt = datetime.date.today() - datetime.timedelta(days=days_back)
+        url = f"https://assets.globalxetfs.com/funds/holdings/{fund_ticker.lower()}_full-holdings_{dt.strftime('%Y%m%d')}.csv"
+        try:
+            response = _http_get(url, headers={'User-Agent': USER_AGENT})
+        except Exception as e:
+            log(f"Global X fetch error for {fund_ticker} ({dt}): {e}")
+            continue
+        if response.status_code != 200:
+            continue
+        lines = [l for l in response.content.decode('utf-8-sig').splitlines() if l.strip()]
+        if len(lines) < 4 or not lines[2].startswith('% of Net Assets'):
+            log(f"Global X {fund_ticker}: unexpected layout, trying earlier date")
+            continue
+        as_of = re.search(r'as of (\d{1,2}/\d{1,2}/\d{4})', lines[1])
+        df = pd.read_csv(io.StringIO(chr(10).join(lines[2:])), on_bad_lines='skip')
+        df = df[df['Shares Held'].notna()]  # drops the trailing disclaimer
+        df = df.rename(columns={'% of Net Assets': 'Weight', 'Market Price ($)': 'Price', 'Market Value ($)': 'Market Value'})
+        df['Date'] = as_of.group(1) if as_of else dt.strftime('%m/%d/%Y')
+        return df
+    log(f"FAILED to fetch Global X holdings for {fund_ticker} after 7 attempts")
+    return None
+
+
+def fetch_fund(fund):
+    """Dispatch one fund to its provider fetcher. Returns a DataFrame or None."""
+    kind = fund['type']
+    if kind == 'avantis':
+        return get_holdings_avantis(fund)
+    if kind == 'ishares':
+        return get_holdings_ishares(fund)
+    if kind == 'roundhill':
+        return get_holdings_roundhill(fund)
+    if kind == 'corgi':
+        return get_holdings_corgi(fund)
+    if kind == 'sprott':
+        return get_holdings_sprott(fund)
+    if kind == 'amplify':
+        return get_holdings_amplify(fund)
+    if kind == 'capitalgroup':
+        return get_holdings_capitalgroup(fund)
+    if kind == 'firsttrust':
+        return get_holdings_firsttrust(fund)
+    if kind == 'globalx':
+        return get_holdings_globalx(fund)
+    if kind == 'vaneck':
+        return get_holdings_vaneck(fund)
+    if kind == 'tuttle':
+        return get_holdings_tuttle(fund)
+    return get_holdings_csv(fund)
+
+
+def process_fund_frame(df, ticker, today):
+    """Normalise, clean and enrich one fund's freshly fetched rows."""
+    log(f"Extracted {len(df)} rows for {ticker}")
+    df = normalize_columns(df)
+    # Always set ETF Ticker to our config ticker (source CSVs may use different names like REX_ULTI)
+    df['ETF Ticker'] = ticker
+    
+    if 'Ticker' in df.columns:
+        df['Ticker'] = df['Ticker'].astype(str).str.strip().replace('nan', '')
+        # Strip Bloomberg exchange suffixes (e.g. "RKLB UQ" → "RKLB", "NU UN" → "NU")
+        # ARK fund CSVs use Bloomberg-style tickers with exchange codes appended
+        BLOOMBERG_SUFFIXES = r'\s+(?:UQ|UN|UW|UP|UA|FP|LN|GY|SJ|AU|CT|CN|JP|HK|SW|SS|IT|SM|NA|BB|PL|DC|NO|AV|ID|MK|TB|PM|IJ)$'
+        df['Ticker'] = df['Ticker'].str.replace(BLOOMBERG_SUFFIXES, '', regex=True)
+        mask = (df['Ticker'] == '') | (df['Ticker'].isnull())
+        if mask.any():
+            df.loc[mask, 'Ticker'] = df.loc[mask, 'Name'].apply(lambda x: 'CASH' if 'CASH' in str(x).upper() or 'GOVT' in str(x).upper() else 'OTHER')
+    
+    # CUSIP lookup: resolve 'OTHER' tickers using CUSIP→ticker mapping
+    if 'Ticker' in df.columns and 'CUSIP' in df.columns:
+        other_mask = df['Ticker'] == 'OTHER'
+        if other_mask.any():
+            cusips_to_resolve = df.loc[other_mask, 'CUSIP'].dropna().unique().tolist()
+            cusips_to_resolve = [c for c in cusips_to_resolve if c.strip()]
+            if cusips_to_resolve:
+                resolved = cusip_resolver.resolve_batch(cusips_to_resolve)
+                if resolved:
+                    for idx in df[other_mask].index:
+                        cusip = str(df.at[idx, 'CUSIP']).strip()
+                        if cusip in resolved:
+                            df.at[idx, 'Ticker'] = resolved[cusip]
+                    resolved_count = sum(1 for c in cusips_to_resolve if c in resolved)
+                    log(f"CUSIP lookup resolved {resolved_count}/{len(cusips_to_resolve)} tickers for {ticker}")
+    
+    # Filter out disclaimers (e.g. iShares puts disclaimers in the Ticker column)
+    if 'Ticker' in df.columns:
+        df = df[df['Ticker'].astype(str).str.len() < 30]
+    
+    if 'Name' in df.columns:
+        df = df.dropna(subset=['Name'])
+        
+    if 'Date' not in df.columns:
+        df['Date'] = today
+        
+    df = clean_data(df)
+    # Enrich with option analytics and real-time prices
+    df = enrich_with_analytics(df)
+    
+    raw_date_dir = os.path.join(RAW_DIR, today)
+    os.makedirs(raw_date_dir, exist_ok=True)
+    df.to_csv(os.path.join(raw_date_dir, f"{ticker}_{today}.csv"), index=False)
+    return add_quality_columns(df, refreshed=True)
+
+
+def carry_forward_rows(ticker, today, history_dir=None):
+    """The fund's rows from the newest history file, marked not refreshed.
+
+    Source_Date keeps the date the data is really from — if those rows were
+    themselves carried, their original Source_Date survives, so a fund that
+    has been failing for a week still says so. DTE is recomputed for today;
+    everything else is exactly what the issuer last published.
+    """
+    history_dir = history_dir or HISTORY_DIR
+    files = sorted(glob.glob(os.path.join(history_dir, "holdings_*.csv")))
+    files = [f for f in files if os.path.basename(f) < f"holdings_{today}.csv"]
+    if not files:
+        return None
+    prev = pd.read_csv(files[-1], dtype=str, keep_default_na=False)
+    rows = prev[prev.get('ETF Ticker', pd.Series(dtype=str)) == ticker].copy()
+    if rows.empty:
+        return None
+    src = rows['Source_Date'] if 'Source_Date' in rows.columns else pd.Series('', index=rows.index)
+    fallback = rows['Date'] if 'Date' in rows.columns else pd.Series(os.path.basename(files[-1])[9:19], index=rows.index)
+    rows['Source_Date'] = src.where(src.astype(str).str.strip() != '', fallback)
+    for col in ('Weight', 'Market Value', 'Share Quantity'):
+        if col in rows.columns:
+            rows[col] = pd.to_numeric(rows[col], errors='coerce').fillna(0)
+    if 'Option_Expiry' in rows.columns:
+        t = datetime.date.fromisoformat(today)
+        def _dte(exp):
+            try:
+                return (datetime.date.fromisoformat(str(exp)[:10]) - t).days
+            except ValueError:
+                return None
+        rows['DTE'] = [(_dte(e) if str(e).strip() else None) for e in rows['Option_Expiry']]
+    rows['Refreshed'] = False
+    if 'Option_Type' in rows.columns:
+        rows['Is_Flex'] = [
+            is_flex_option(tk, nm, k) if str(o).strip() else None
+            for tk, nm, k, o in zip(rows.get('Ticker'), rows.get('Name'), rows.get('Option_Strike'), rows['Option_Type'])
+        ]
+    return rows
+
+
+def same_day_fresh_rows(ticker, day, history_dir=None):
+    """The fund's fresh rows from an earlier attempt at the same snapshot, if any.
+
+    The preflight re-scrapes a session whose late funds had not rolled yet. A
+    fund that was fresh on the first attempt and fails on the retry keeps the
+    good rows instead of falling back to the previous session's book."""
+    path = os.path.join(history_dir or HISTORY_DIR, f"holdings_{day}.csv")
+    if not os.path.isfile(path):
+        return None
+    prev = pd.read_csv(path, dtype=str, keep_default_na=False)
+    if 'ETF Ticker' not in prev.columns or 'Refreshed' not in prev.columns:
+        return None
+    rows = prev[prev['ETF Ticker'] == ticker].copy()
+    if rows.empty or not (rows['Refreshed'].str.strip().str.lower() == 'true').all():
+        return None
+    for col in ('Weight', 'Market Value', 'Share Quantity'):
+        if col in rows.columns:
+            rows[col] = pd.to_numeric(rows[col], errors='coerce').fillna(0)
+    rows['Refreshed'] = True
+    return rows
+
+
+def previous_snapshot_sources(day, history_dir=None) -> dict:
+    """fund -> Source_Date in the newest history snapshot strictly before `day`."""
+    history_dir = history_dir or HISTORY_DIR
+    files = sorted(glob.glob(os.path.join(history_dir, "holdings_*.csv")))
+    files = [f for f in files if os.path.basename(f) < f"holdings_{day}.csv"]
+    if not files:
+        return {}
+    prev = pd.read_csv(files[-1], dtype=str, keep_default_na=False)
+    if 'ETF Ticker' not in prev.columns:
+        return {}
+    src = prev['Source_Date'] if 'Source_Date' in prev.columns else pd.Series('', index=prev.index)
+    if 'Date' in prev.columns:
+        src = src.where(src.str.strip() != '', prev['Date'])
+    out = {}
+    for fund, d in zip(prev['ETF Ticker'], src):
+        d = str(d).strip()[:10]
+        if d and d > out.get(fund, ''):
+            out[fund] = d
+    return out
+
+
+def mark_unchanged_files(frames, day, history_dir=None) -> list:
+    """Flag funds whose issuer file has not moved since the previous snapshot.
+
+    A fund fetched fine but still serving the file the previous snapshot already
+    holds has not published this session yet (YieldMax and Global X roll theirs
+    after 22:30 New York; 53 funds on 2026-12-03). Its rows are the old book
+    under a new date: a flat day now, then two sessions of trades reported as
+    one tomorrow. Mark the whole fund Refreshed=False, exactly like a carried
+    fund, so api.data._catch_up_funds drops the two-session pair and the
+    preflight knows to scrape again (scripts/scrape_schedule.py).
+
+    Compares the issuer's own Source_Date, never date arithmetic: issuers date
+    files differently (next session, close date, calendar day).
+    Returns the funds marked, as "FUND@date".
+    """
+    prev = previous_snapshot_sources(day, history_dir)
+    marked = []
+    for df in frames:
+        if df is None or df.empty or 'ETF Ticker' not in df.columns:
+            continue
+        if not (df['Refreshed'] == True).all():  # noqa: E712 - carried already
+            continue
+        fund = str(df['ETF Ticker'].iloc[0])
+        srcs = {str(x).strip()[:10] for x in df['Source_Date'] if str(x).strip()}
+        if fund in prev and srcs and max(srcs) <= prev[fund]:
+            df['Refreshed'] = False
+            marked.append(f"{fund}@{max(srcs)}")
+    return marked
+
+
+def write_scrape_status(day, stale, path=None):
+    """Sidecar the preflight reads to decide whether to scrape `day` again.
+
+    `stale` maps each fund that is not this session's book (carried forward or
+    unchanged issuer file) to the date its rows are really from."""
+    path = path or SCRAPE_STATUS_JSON
+    status = {}
+    try:
+        with open(path) as f:
+            status = json.load(f)
+    except (OSError, ValueError):
+        status = {}
+    attempts = status.get('attempts', []) if status.get('snapshot') == day else []
+    attempts.append(datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds'))
+    with open(path, 'w') as f:
+        json.dump({'snapshot': day, 'attempts': attempts, 'stale': dict(sorted(stale.items()))}, f, indent=1)
+        f.write('\n')
+
+
 def main():
     # Ensure DB is setup correctly
     setup_database()
@@ -1245,94 +1805,76 @@ def main():
     
     failed_funds = []
     
-    for fund in FUNDS:
-        ticker = fund['ticker']
-        df = None
-        try:
-            if fund['type'] == 'avantis':
-                df = get_holdings_avantis(fund)
-            elif fund['type'] == 'ishares':
-                df = get_holdings_ishares(fund)
-            elif fund['type'] == 'roundhill':
-                df = get_holdings_roundhill(fund)
-            elif fund['type'] == 'corgi':
-                df = get_holdings_corgi(fund)
-            elif fund['type'] == 'sprott':
-                df = get_holdings_sprott(fund)
-            elif fund['type'] == 'amplify':
-                df = get_holdings_amplify(fund)
-            elif fund['type'] == 'capitalgroup':
-                df = get_holdings_capitalgroup(fund)
-            elif fund['type'] == 'firsttrust':
-                df = get_holdings_firsttrust(fund)
+    pending = list(FUNDS)
+    for attempt, delay in enumerate([0] + FUND_RETRY_DELAYS):
+        if not pending:
+            break
+        if attempt:
+            log(f"Retry pass {attempt}: {len(pending)} fund(s) after {delay}s — {[f['ticker'] for f in pending]}")
+            time.sleep(delay)
+        still_failing = []
+        for fund in pending:
+            ticker = fund['ticker']
+            try:
+                df = fetch_fund(fund)
+            except Exception as e:
+                log(f"CRITICAL ERROR for {ticker}: {e}")
+                df = None
+            if df is None or df.empty:
+                log(f"FAILED to extract data for {ticker}")
+                still_failing.append(fund)
             else:
-                df = get_holdings_csv(fund)
-        except Exception as e:
-            log(f"CRITICAL ERROR for {ticker}: {e}")
-            failed_funds.append(ticker)
-            continue
-        
-        if df is not None:
-            log(f"Extracted {len(df)} rows for {ticker}")
-            df = normalize_columns(df)
-            # Always set ETF Ticker to our config ticker (source CSVs may use different names like REX_ULTI)
-            df['ETF Ticker'] = ticker
-            
-            if 'Ticker' in df.columns:
-                df['Ticker'] = df['Ticker'].astype(str).str.strip().replace('nan', '')
-                # Strip Bloomberg exchange suffixes (e.g. "RKLB UQ" → "RKLB", "NU UN" → "NU")
-                # ARK fund CSVs use Bloomberg-style tickers with exchange codes appended
-                BLOOMBERG_SUFFIXES = r'\s+(?:UQ|UN|UW|UP|UA|FP|LN|GY|SJ|AU|CT|CN|JP|HK|SW|SS|IT|SM|NA|BB|PL|DC|NO|AV|ID|MK|TB|PM|IJ)$'
-                df['Ticker'] = df['Ticker'].str.replace(BLOOMBERG_SUFFIXES, '', regex=True)
-                mask = (df['Ticker'] == '') | (df['Ticker'].isnull())
-                if mask.any():
-                    df.loc[mask, 'Ticker'] = df.loc[mask, 'Name'].apply(lambda x: 'CASH' if 'CASH' in str(x).upper() or 'GOVT' in str(x).upper() else 'OTHER')
-            
-            # CUSIP lookup: resolve 'OTHER' tickers using CUSIP→ticker mapping
-            if 'Ticker' in df.columns and 'CUSIP' in df.columns:
-                other_mask = df['Ticker'] == 'OTHER'
-                if other_mask.any():
-                    cusips_to_resolve = df.loc[other_mask, 'CUSIP'].dropna().unique().tolist()
-                    cusips_to_resolve = [c for c in cusips_to_resolve if c.strip()]
-                    if cusips_to_resolve:
-                        resolved = cusip_resolver.resolve_batch(cusips_to_resolve)
-                        if resolved:
-                            for idx in df[other_mask].index:
-                                cusip = str(df.at[idx, 'CUSIP']).strip()
-                                if cusip in resolved:
-                                    df.at[idx, 'Ticker'] = resolved[cusip]
-                            resolved_count = sum(1 for c in cusips_to_resolve if c in resolved)
-                            log(f"CUSIP lookup resolved {resolved_count}/{len(cusips_to_resolve)} tickers for {ticker}")
-            
-            # Filter out disclaimers (e.g. iShares puts disclaimers in the Ticker column)
-            if 'Ticker' in df.columns:
-                df = df[df['Ticker'].astype(str).str.len() < 30]
-            
-            if 'Name' in df.columns:
-                df = df.dropna(subset=['Name'])
-                
-            if 'Date' not in df.columns:
-                df['Date'] = today
-                
-            df = clean_data(df)
-            # Enrich with option analytics and real-time prices
-            df = enrich_with_analytics(df)
-            
-            raw_date_dir = os.path.join(RAW_DIR, today)
-            os.makedirs(raw_date_dir, exist_ok=True)
-            df.to_csv(os.path.join(raw_date_dir, f"{ticker}_{today}.csv"), index=False)
-            
-            all_holdings.append(df)
-        else:
-            log(f"FAILED to extract data for {ticker}")
-            failed_funds.append(ticker)
-        time.sleep(1)
+                all_holdings.append(process_fund_frame(df, ticker, today))
+            time.sleep(1)
+        pending = still_failing
+    failed_funds = [f['ticker'] for f in pending]
+
+    # Never silently drop a fund. Anything that still failed is carried forward
+    # from the newest history file, marked Refreshed=False with the date its
+    # data is actually from — downstream sees a stale fund, not a vanished one
+    # (a vanished fund also reads as a full exit today and a full re-entry
+    # tomorrow in every day-over-day diff).
+    # INVARIANT: a fund is carried forward whole — every one of its rows gets
+    # Refreshed=False, never a subset. api/data.py's catch-up guard
+    # (_catch_up_funds) treats a half-carried fund as fresh, so a partial
+    # carry-forward would put the issuer-gap's trades back into one day's
+    # changes. tests/test_catch_up.py pins this.
+    # The session the issuers' files hold (scripts/scrape_schedule.py). The
+    # runner's UTC date is the next day for any run after 19:00 New York.
+    snapshot = os.environ.get('SNAPSHOT_DATE') or today
+
+    unchanged = mark_unchanged_files(all_holdings, snapshot)
+    if unchanged:
+        log(f"Issuer file unchanged since previous snapshot (Refreshed=False): {unchanged}")
+        print(f"::warning title=Issuer files not rolled yet::{', '.join(unchanged)}")
+
+    kept = []
+    for ticker in list(failed_funds):
+        rows = same_day_fresh_rows(ticker, snapshot)
+        if rows is not None:
+            all_holdings.append(rows)
+            failed_funds.remove(ticker)
+            kept.append(ticker)
+    if kept:
+        log(f"Kept this session's rows from the earlier attempt: {kept}")
+
+    carried = []
+    for ticker in failed_funds:
+        cf = carry_forward_rows(ticker, snapshot)
+        if cf is not None and not cf.empty:
+            all_holdings.append(cf)
+            carried.append(f"{ticker}@{cf['Source_Date'].iloc[0]}")
+    if carried:
+        log(f"Carried forward (Refreshed=False): {carried}")
+        # Surfaces on the Actions run summary instead of only in the log.
+        print(f"::warning title=Funds not refreshed::{', '.join(carried)}")
     
     if all_holdings:
         final_df = pd.concat(all_holdings, ignore_index=True)
         
-        # 1. Save to SQLite
-        save_to_db(final_df)
+        # 1. Save to SQLite — fresh rows only; carried-forward rows are not a
+        #    new observation and must not overwrite history with old values.
+        save_to_db(final_df[final_df['Refreshed'] != False])  # noqa: E712
         
         # 2. Generate Changes in DB
         generate_changes_sql(today)
@@ -1343,6 +1885,13 @@ def main():
         # 4. Update Dashboard Source
         final_df.to_csv(DASHBOARD_CSV, index=False)
         log(f"Updated global dashboard file: {DASHBOARD_CSV}")
+
+        # 5. Which funds are not this session's book (carried or unchanged).
+        old = final_df[final_df['Refreshed'] == False]  # noqa: E712
+        stale = {}
+        for fund, src in zip(old['ETF Ticker'].astype(str), old['Source_Date'].astype(str)):
+            stale[fund] = max(stale.get(fund, ''), src.strip()[:10])
+        write_scrape_status(snapshot, stale)
         
     else:
         log("No data collected today.")
