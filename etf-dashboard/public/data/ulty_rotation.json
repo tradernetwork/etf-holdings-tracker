@@ -21,8 +21,8 @@
   "themes": [
     "Technology",
     "Uncategorized",
-    "Consumer",
     "Industrials",
+    "Consumer",
     "Materials",
     "Communications",
     "Financials",
@@ -187,28 +187,28 @@
     {
       "date": "2026-12-17",
       "weights": {
-        "Materials": 5.875483196761318,
-        "Technology": 39.5244420241473,
-        "Crypto": 1.5876255653597713,
-        "Uncategorized": 25.60254531679158,
-        "Healthcare": 3.0327473150333386,
-        "Communications": 4.868079886993056,
-        "Industrials": 7.987193446061104,
-        "Consumer": 8.04646439340849,
-        "Financials": 3.3887206738099467
+        "Technology": 41.72940895585011,
+        "Uncategorized": 25.7770784305255,
+        "Industrials": 8.266680533787195,
+        "Materials": 5.8611580740510565,
+        "Consumer": 8.041486701321855,
+        "Healthcare": 3.0048044845575634,
+        "Communications": 4.988452389721347,
+        "Crypto": 1.6950146456002508,
+        "Financials": 3.6997943226737426
       }
     }
   ],
   "currentThemes": {
-    "Technology": 39.5,
-    "Uncategorized": 25.6,
+    "Technology": 41.7,
+    "Uncategorized": 25.8,
+    "Industrials": 8.3,
     "Consumer": 8.0,
-    "Industrials": 8.0,
     "Materials": 5.9,
-    "Communications": 4.9,
-    "Financials": 3.4,
+    "Communications": 5.0,
+    "Financials": 3.7,
     "Healthcare": 3.0,
-    "Crypto": 1.6
+    "Crypto": 1.7
   },
   "churnSincePrior": {
     "added": [],
