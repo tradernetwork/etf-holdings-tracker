@@ -32,7 +32,7 @@ Every one of these is deliberate placement — inventory it before changing any 
 ## What you enforce
 1. **No ad SDK, ever**, web or native. Also no analytics SDK that exists primarily to serve ads.
 2. **TraderMatrix.pro is the only sister product pitched to a user.** A new outbound CTA needs an explicit decision, not a PR.
-3. **Referral attribution survives.** `?ref=MPHINANCE` must not be dropped when a link is refactored, and `referral-tracker` must keep capturing. A CTA that loses its ref code is worse than no CTA — it converts and pays nobody.
+3. **Referral attribution survives.** `?ref=MPHINANCE` must not be dropped when a link is refactored, and `referral-tracker` must keep capturing. A CTA that loses its ref code is worse than no CTA — it converts and pays nobody. **How it survives (2026-12-09):** `TMLink` renders the *clean* URL in `href` (`tmCleanHref`/`TM_CLEAN_URL`) and swaps in the `?ref=` URL on pointerdown/click/contextmenu. That keeps Google from indexing tens of thousands of sitewide `?ref=` links (TraderMatrix SEO audit) while every real click still carries the code. Do not put `?ref=` back into the rendered href, and do not hand-roll a TraderMatrix `<a>` outside `TMLink`.
 4. **The disclosure at `app/page.tsx:345` stays.** If you add a referral CTA somewhere new, the disclosure obligation travels with it.
 5. **Share buttons and the webhook field are not ads.** The X/Reddit/LinkedIn intents in `components/share-buttons.tsx` and the intent links on `/changes` and `/effectiveness` are user-initiated. `components/discord-webhook.tsx` takes the *user's own* webhook URL. Leave all of it alone.
 

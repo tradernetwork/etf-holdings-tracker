@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-15T11:34:16.635304+00:00",
+  "isInitial": false,
+  "totals": {
+    "allOptionable": 5400,
+    "weeklyEtfs": 110,
+    "weeklyEquities": 582
+  },
+  "diff": {
+    "optionable": {
+      "new": {
+        "TBIT": "21shares Bitcoin ETF"
+      },
+      "removed": {
+        "ARKB": "ARK 21Shares Bitcoin ETF",
+        "FULC": "FULCRUM THERAPEUTICS INC COM",
+        "LVWR": "LIVEWIRE GROUP INC COM"
+      }
+    },
+    "weeklyEtfs": {
+      "new": {},
+      "removed": {}
+    },
+    "weeklyEquities": {
+      "new": {},
+      "removed": {}
+    }
+  },
+  "hasChanges": true
+}

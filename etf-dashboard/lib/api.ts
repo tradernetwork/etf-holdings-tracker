@@ -765,6 +765,8 @@ export interface ApiIncomeOverview {
     archetypes: { key: IncomeArchetype; label: string; summary: string; funds: string[] }[];
 }
 
+const FETCH_TIMEOUT_MS = 8000;
+
 async function rawFetch<T>(path: string, revalidate: number, retries: number): Promise<T> {
     const url = `${API_BASE}${path}`;
     // Vercel's Data Cache silently refuses to store any entry over 2MB — it
@@ -779,7 +781,10 @@ async function rawFetch<T>(path: string, revalidate: number, retries: number): P
     let lastError: unknown;
     for (let attempt = 0; attempt <= retries; attempt++) {
         try {
-            const res = await fetch(url, { ...fetchInit, headers: { ...fetchInit.headers, "X-TickerTrace-Client": "web" } });
+            // Hard per-attempt ceiling. When the API box is thrashing, a request can
+            // sit for 60s+ (measured), and 4 attempts of that is a page that never
+            // paints. Fail fast so the retry / error boundary / stale cache can act.
+            const res = await fetch(url, { ...fetchInit, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS), headers: { ...fetchInit.headers, "X-TickerTrace-Client": "web" } });
             if (res.ok) return (await res.json()) as T;
             const body = await res.text().catch(() => res.statusText);
             const err = new ApiError(res.status, path, `API ${res.status} on ${path}: ${body}`);
@@ -828,6 +833,46 @@ async function apiFetchResource<T>(path: string, opts: ApiOptions = {}): Promise
         if (e instanceof ApiError && (e.status === 404 || e.status === 400)) return null; // 400 = malformed id (e.g. "Cash&Other"): not found, not a 500
         throw e;
     }
+}
+
+// ─── Leveraged / inverse ETFs (re-priced nightly, see api/leveraged.py) ─────
+
+export interface ApiLeveragedFund {
+    symbol: string;
+    leverage: number | null;
+    avgDollarVolume20d: number | null;
+    name?: string | null;
+    issuer?: string | null;
+}
+
+export interface ApiLeveragedRow {
+    underlying: string;
+    group: string;
+    long: ApiLeveragedFund | null;
+    short: ApiLeveragedFund | null;
+    otherLongs: string[];
+    otherShorts: string[];
+}
+
+interface ApiLeveragedMeta {
+    asOf: string | null;
+    method: string | null;
+    source: string | null;
+    thinBelowUsd: number;
+}
+
+export interface ApiLeveragedList extends ApiLeveragedMeta {
+    groups: string[];
+    count: number;
+    underlyings: ApiLeveragedRow[];
+}
+
+export interface ApiLeveragedDetail extends ApiLeveragedMeta, ApiLeveragedRow {
+    query: string;
+    matchedVia: 'underlying' | 'alias' | 'fund';
+    isLeveragedFund: boolean;
+    allLongs: ApiLeveragedFund[];
+    allShorts: ApiLeveragedFund[];
 }
 
 // ─── Endpoint wrappers ──────────────────────────────────────────────────────
@@ -930,8 +975,21 @@ export const api = {
     stock: (ticker: string, opts?: ApiOptions) =>
         apiFetchResource<ApiStockDetail>(`/api/v1/stock/${encodeURIComponent(ticker)}`, {
             revalidate: 600,
+            // Long-tail tickers are crawled constantly; one retry, not three, so a
+            // struggling API is not hit 4x per visit (8s timeout x 2 = ~17s worst case).
+            retries: 1,
             ...opts,
         }),
+
+    /** Leveraged/inverse ETFs on one underlying. Null when there are none (404) or on failure: optional card. */
+    leveraged: (ticker: string, opts?: ApiOptions) =>
+        apiFetch<ApiLeveragedDetail>(`/api/v1/leveraged/${encodeURIComponent(ticker)}`, {
+            revalidate: 3600, throwOnError: false, retries: 1, ...opts,
+        }),
+
+    /** The whole leveraged list, biggest dollar volume first. */
+    leveragedList: (opts?: ApiOptions) =>
+        apiFetch<ApiLeveragedList>("/api/v1/leveraged", { revalidate: 3600, ...opts }),
 
     changes: (
         params: {

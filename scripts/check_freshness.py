@@ -4,8 +4,9 @@ Data-freshness canary.
 
 Two independent checks against the live API's /health:
 
-  DATA   `asOfDate` more than ONE business day stale — a normal weekend/Monday
-         never trips it, but a genuine freeze (2026-06-09) does.
+  DATA   `asOfDate` older than the newest session whose 04:00 UTC delivery
+         deadline has elapsed. A normal weekend/Monday never trips it (the
+         session is simply not due yet), but a genuine freeze (2026-06-09) does.
 
   CODE   `commit` behind origin/main by more than MAX_COMMITS_BEHIND. This
          exists because on 2026-09-03 the Vultr box sat FOUR PRs behind for
@@ -37,20 +38,27 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from api.data import _is_trading_day
 
 API_BASE = (sys.argv[1] if len(sys.argv) > 1 else "https://api.tickertrace.pro").rstrip("/")
-MAX_BUSINESS_DAY_LAG = 1   # alert when the live DATA is >1 business day behind
 MAX_COMMITS_BEHIND = 5     # alert when the deployed CODE is >5 commits behind main.
                            # The box syncs every 15 min and the nightly scrape commits
                            # on its own, so being 1-2 behind is normal transient lag.
 MAX_FUND_LAG = 3           # alert when a fund's own holdings are >3 business days behind
 REPO = "tradernetwork/etf-holdings-tracker"
 
+# The scrape starts at or after 19:50 New York, or overnight for the session that
+# just closed (scripts/scrape_schedule.py), so a
+# session's snapshot is due by 04:00 UTC the next day: 23:00 EST, midnight EDT.
+# Shifting the clock back by DEADLINE_SHIFT puts that deadline at 21:00 on the
+# session's own date, which the logic below reads.
+DEADLINE_SHIFT = datetime.timedelta(hours=7)
+
+
 def required_snapshot_date(now: datetime.datetime, *, require_due: bool = False) -> datetime.date | None:
-    """The latest session whose 21:00 UTC delivery deadline has elapsed.
+    """The latest session whose 04:00 UTC (next day) delivery deadline has elapsed.
 
     Strict late-canary runs still enforce yesterday if GitHub delays them past
     midnight. Morning checks retain the existing relaxed business-day rule.
     """
-    now = now.astimezone(datetime.timezone.utc)
+    now = now.astimezone(datetime.timezone.utc) - DEADLINE_SHIFT
     day = now.date()
     after_deadline = now.hour >= 21
     if not require_due:
@@ -98,6 +106,20 @@ def stale_funds(api_base: str, asof: datetime.date, max_lag: int = MAX_FUND_LAG)
     return out
 
 
+def due_snapshot(now: datetime.datetime) -> datetime.date | None:
+    """The newest session whose 04:00 UTC delivery deadline has elapsed.
+
+    This is the single floor the canary measures against, at both crons. The
+    relaxed morning run used to fall back to a raw business-day count from
+    `today(UTC)`, which counts a session that is not due yet: a run that GitHub
+    fires at ~03:00 UTC on a Tuesday sees Friday's data and calls it 2 business
+    days stale, when Monday's snapshot is not owed until 04:00 UTC. The
+    false alarm is silent-by-design's opposite (it emails about a healthy
+    system), so the lag branch is gone and the deadline rule is the only rule.
+    """
+    return required_snapshot_date(now, require_due=True)
+
+
 def main() -> int:
     url = f"{API_BASE}/health"
     try:
@@ -119,15 +141,11 @@ def main() -> int:
     print(f"Live API: {API_BASE} | asOfDate={asof} | today(UTC)={today} | business-day lag={lag}")
 
     failed = False
-    due = required_snapshot_date(now, require_due=os.environ.get('REQUIRE_DAILY_SNAPSHOT') == '1')
+    due = due_snapshot(now)
     if due is not None and asof < due:
-        print(f"::error::MISSED DAILY SNAPSHOT — expected at least {due} by 21:00 UTC; "
+        print(f"::error::MISSED DAILY SNAPSHOT — expected at least {due} by 04:00 UTC the next day; "
               f"live API still serves {asof}. Check scheduled scrape delivery, failed runs "
               "and sync_data.sh. Dispatch scrape.yml manually if today's run is missing.")
-        failed = True
-    elif lag > MAX_BUSINESS_DAY_LAG:
-        print(f"::error::STALE DATA — live site is {lag} business days behind (asOf {asof}). "
-              f"The daily scrape or the box self-sync (sync_data.sh) likely broke.")
         failed = True
     else:
         print("✅ Data is fresh.")
@@ -165,13 +183,19 @@ def check_code_drift(commit: str | None) -> bool:
         req.add_header("Authorization", f"Bearer {token}")
     try:
         with urllib.request.urlopen(req, timeout=20) as resp:
-            behind = json.load(resp).get("behind_by")
+            # compare/BASE...MAIN returns ahead_by = commits main has that BASE
+            # does not, which is exactly "how far behind is the deployed build".
+            # behind_by is the mirror (commits BASE has that main lacks) and is
+            # always 0 for a deployed ancestor, so reading it made STALE CODE
+            # unreachable: on 2026-12-08 the box sat on dad4b53 with the canary
+            # fix unmerged and the check still printed "0 commit(s) behind".
+            behind = json.load(resp).get("ahead_by")
     except Exception as e:
         print(f"::warning::Could not compare deployed commit against main: {e}")
         return False
 
     if behind is None:
-        print("::warning::GitHub compare returned no behind_by; skipping drift check.")
+        print("::warning::GitHub compare returned no ahead_by; skipping drift check.")
         return False
 
     print(f"Deployed commit {commit[:8]} is {behind} commit(s) behind main.")

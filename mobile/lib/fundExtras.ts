@@ -6,6 +6,7 @@
 import { ApiError, NetworkError } from "./api";
 import { fetchWithRetry } from "./retry";
 import type { Change } from "./types";
+import type { LeveragedDetail } from "./leveraged";
 
 const API_BASE = process.env.EXPO_PUBLIC_API_URL ?? "https://api.tickertrace.pro";
 
@@ -211,5 +212,7 @@ export const fundExtras = {
   effectiveness: (fund: string, signal?: AbortSignal) => getJson<Effectiveness>(`${API_BASE}/api/v1/fund-effectiveness/${encodeURIComponent(fund)}`, signal),
   peers: (signal?: AbortSignal) => getJson<{ funds: Effectiveness[] }>(`${API_BASE}/api/v1/fund-effectiveness`, signal),
   /** Same-origin with the API (so the web preview needs no CORS): ULTI and ULTY only, a 404 lists the funds that have one. */
+  /** Leveraged long / inverse pick on an underlying. 404 = none exist (an answer, not a failure). */
+  leveraged: (ticker: string, signal?: AbortSignal) => getJson<LeveragedDetail>(`${API_BASE}/api/v1/leveraged/${encodeURIComponent(ticker)}`, signal),
   rotation: (fund: string, signal?: AbortSignal) => getJson<RotationData>(`${API_BASE}/api/v1/fund/${encodeURIComponent(fund)}/rotation`, signal),
 };

@@ -37,17 +37,18 @@ from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
-from slowapi.util import get_remote_address
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.middleware.gzip import GZipMiddleware
 
 from . import data, usage
 from . import income
 from . import structures
+from . import leveraged
 from . import trades
 from . import auth
 from . import visits
 from . import retail_feed
+from .client_ip import client_ip
 from .response_schemas import install_response_schemas
 from .mcp_server import mcp
 # Heavy import paid at server startup, not on first request (review #18)
@@ -125,7 +126,7 @@ ALLOWED_ORIGINS = (
 # and 500s every rate-limited endpoint. Rate limiting itself (the 429 path)
 # still works fine; we just don't advertise remaining quota in headers.
 limiter = Limiter(
-    key_func=get_remote_address,
+    key_func=client_ip,
     default_limits=["120/minute", "10000/day"],
     headers_enabled=False,
 )
@@ -143,7 +144,7 @@ def _effectiveness_refresher(interval_s: float = 60.0) -> None:
 
 
 # ─── Lifespan: one-time startup work ─────────────────────────────
-# Remote MCP endpoint (streamable HTTP) at /mcp. Stateless because uvicorn runs
+# 2 workers and MCP sessions would otherwise live in one worker's memory (now 1 worker; keep stateless anyway).
 # 2 workers and MCP sessions would otherwise live in one worker's memory.
 mcp_app = mcp.http_app(path="/mcp", stateless_http=True)
 
@@ -256,11 +257,11 @@ class _GZipSkipMCP(GZipMiddleware):
 _CACHEABLE_EXACT = frozenset({
     "/api/v1/signals", "/api/v1/changes", "/api/v1/funds", "/api/v1/sectors",
     "/api/v1/divergences", "/api/v1/stats", "/api/v1/fund-effectiveness",
-    "/api/v1/trades",
+    "/api/v1/trades", "/api/v1/leveraged",
 })
 _CACHEABLE_PREFIXES = (
     "/api/v1/fund/", "/api/v1/ticker/", "/api/v1/options/",
-    "/api/v1/fund-effectiveness/",
+    "/api/v1/fund-effectiveness/", "/api/v1/leveraged/",
 )
 _CACHE_CONTROL = "public, max-age=300"
 
@@ -287,7 +288,7 @@ async def snapshot_aum_context(request: Request, call_next):
             key = usage.request_key(request.url.path, request.headers.get('X-TickerTrace-Client', ''), request.headers.get('User-Agent', ''))
             if key:
                 usage.counter.add(*key)
-                retail_feed.window.add(key[1], visits._visitor_hash(get_remote_address(request)))
+                retail_feed.window.add(key[1], visits._visitor_hash(client_ip(request)))
     except Exception:
         pass  # Popularity stats can never turn a successful data request into 500.
     return response
@@ -820,6 +821,32 @@ def option_structures(request: Request, underlying: str):
     return result
 
 
+@app.get("/api/v1/leveraged", tags=["public"])
+@limiter.limit("60/minute")
+def leveraged_list(request: Request, group: Optional[str] = Query(None, description="index, sector, single-stock, crypto, commodity, country, bond, currency or volatility")):
+    """Leveraged and inverse ETFs, one long and one short pick per underlying.
+
+    The pick is the fund with the highest 20-session average daily dollar
+    volume, re-priced nightly (`asOf` is the last bar date). Leverage 1.5x or
+    more either way. Under `thinBelowUsd` a day, spreads get wide.
+    """
+    return leveraged.list_leveraged(group)
+
+
+@app.get("/api/v1/leveraged/{ticker}", tags=["public"])
+@limiter.limit("60/minute")
+def leveraged_for(request: Request, ticker: str):
+    """Leveraged/inverse ETFs on one underlying: the long and short pick plus every
+    other fund on it. Accepts the underlying (MU, QQQ), a sector ETF alias (SMH,
+    XLE, GLD) or a leveraged fund itself (MUU returns what it tracks)."""
+    if not _TICKER_PATTERN.match(ticker):
+        raise HTTPException(status_code=400, detail="Invalid ticker format")
+    result = leveraged.get_leveraged(ticker)
+    if result is None:
+        raise HTTPException(status_code=404, detail=f"No leveraged or inverse ETF on {ticker.upper()}")
+    return result
+
+
 @app.get("/api/v1/tickers", tags=["public"])
 @limiter.limit("120/minute")
 def list_tickers(
@@ -847,10 +874,14 @@ class TrackBody(BaseModel):
 def track_visit(request: Request, body: TrackBody | None = None):
     """Record a pageview. Fire-and-forget from the browser; never returns
     visitor data. Visitor identity is hashed (sha256(ip + salt)) before
-    storage so we don't keep raw IPs."""
+    storage so we don't keep raw IPs. Crawlers that execute JS (Meta's
+    meta-externalagent, Baiduspider-render, bingbot...) are dropped so the
+    footer pill counts people, not bots."""
+    if visits.is_bot(request.headers.get("user-agent", "")):
+        return {"ok": True}
     try:
         visits.record(
-            ip=get_remote_address(request),
+            ip=client_ip(request),
             path=(body.path if body else "") or request.headers.get("referer", "")[:120],
         )
     except Exception as e:  # never fail the request — it's telemetry

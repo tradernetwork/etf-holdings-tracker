@@ -48,7 +48,7 @@ Remote MCP server (streamable HTTP, open, read-only): https://api.tickertrace.pr
 
 Claude Code: `claude mcp add --transport http tickertrace https://api.tickertrace.pro/mcp`
 
-Also works as a custom connector in Claude Desktop/claude.ai and in Cursor. 22 tools:
+Also works as a custom connector in Claude Desktop/claude.ai and in Cursor. 23 tools:
 
 - get_signals, get_changes, get_holdings_changes: buying/selling signals and position changes
 - get_fund_detail, get_ticker_detail, get_stock_activity: per-fund, per-ticker and per-stock views
@@ -60,6 +60,7 @@ Also works as a custom connector in Claude Desktop/claude.ai and in Cursor. 22 t
 - get_options_listings, get_option_structures: options data
 - get_trades: trades YieldMax funds actually executed (intraday blotter) with FIFO realized P&L
 - get_signal_performance: how past signals played out
+- get_leveraged_etfs: leveraged and inverse ETFs on an underlying (long and short pick by dollar volume; volume re-priced nightly)
 
 ## Optional
 
@@ -68,6 +69,7 @@ Also works as a custom connector in Claude Desktop/claude.ai and in Cursor. 22 t
 - [Changes](https://tickertrace.pro/changes): daily position changes
 - [Funds](https://tickertrace.pro/funds): fund profiles
 - [Income funds](https://tickertrace.pro/income): option-income fund view
+- [Leveraged ETFs](https://tickertrace.pro/leveraged): 2x/3x long and inverse funds mapped to the underlying
 - [TraderMatrix](https://www.tradermatrix.pro/?ref=MPHINANCE): trading agent that consumes this data (referral link)
 
 ## Stock history freshness

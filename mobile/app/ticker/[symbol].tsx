@@ -8,6 +8,7 @@ import { FlowBridge } from "@/components/FlowBridge";
 import { OptionHolders } from "@/components/ticker/OptionHolders";
 import { MinorAdjustments } from "@/components/minor-adjustments";
 import { TickerOptions } from "@/components/options/TickerOptions";
+import { LeveragedCard } from "@/components/ticker/LeveragedCard";
 import { Badge, Card, ErrorNote, FreshnessLabel, Hint, Loading, Monogram, Mono, Note, QueryStatus, Screen, SectionHeader, Tappable } from "@/components/ui";
 import { useAppState } from "@/lib/app-state";
 import { ApiError } from "@/lib/api";
@@ -151,6 +152,8 @@ export default function TickerScreen() {
       <OptionHolders symbol={symbol} holdings={t.holdings} changes={t.changes} />
 
       <TickerOptions symbol={symbol} />
+
+      <LeveragedCard symbol={symbol} />
 
       <Hint style={{ marginTop: spacing.md }}>Source name: {t.name}</Hint>
       <FlowBridge ticker={symbol} />

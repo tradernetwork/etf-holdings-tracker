@@ -42,6 +42,7 @@ from mcp.types import ToolAnnotations
 from . import data, usage
 from . import income
 from . import structures
+from . import leveraged
 from . import trades
 
 mcp = FastMCP("TickerTrace")
@@ -448,6 +449,33 @@ def get_option_structures(underlying: str) -> dict:
     """
     result = structures.get_option_structures(underlying.upper())
     return result or {"error": f"No tracked fund holds options on {underlying.upper()}"}
+
+
+@mcp.tool(annotations=_read_only("Leveraged ETFs"))
+@usage.counted('ticker', 'ticker')
+def get_leveraged_etfs(ticker: str = "", group: str = "") -> dict:
+    """
+    Get leveraged and inverse ETFs mapped to their underlying: one long and one
+    short pick per underlying (highest 20-session average daily dollar volume),
+    plus every other fund on it. Leverage 1.5x or more either way.
+
+    Args:
+        ticker: Underlying (e.g. 'MU', 'QQQ'), a sector ETF alias ('SMH', 'XLE',
+            'GLD') or a leveraged fund itself ('MUU' returns what it tracks).
+            Empty lists every underlying.
+        group: With no ticker, filter the list: index, sector, single-stock,
+            crypto, commodity, country, bond, currency, volatility.
+
+    Returns:
+        `long` / `short` picks with leverage and avgDollarVolume20d, other funds
+        on the same underlying, and `asOf` (volume re-priced nightly). Under
+        thinBelowUsd a day, spreads get wide. Leveraged funds
+        reset daily and decay when held.
+    """
+    if ticker:
+        result = leveraged.get_leveraged(ticker)
+        return result or {"error": f"No leveraged or inverse ETF on {ticker.upper()}"}
+    return leveraged.list_leveraged(group or None)
 
 
 @mcp.tool(annotations=_read_only("Executed Trades"))

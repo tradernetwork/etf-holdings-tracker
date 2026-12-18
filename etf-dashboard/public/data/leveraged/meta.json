@@ -1,0 +1,6 @@
+{
+  "asOf": "2026-11-19",
+  "method": "One pick per side per underlying: the fund with the highest average daily dollar volume over the last 20 sessions. Leverage 1.5x or more either way.",
+  "source": "Nasdaq ETF list, fund names verified against Yahoo, volume from daily bars. Ported from mphinance/leveraged-etfs.",
+  "thinBelowUsd": 5000000
+}

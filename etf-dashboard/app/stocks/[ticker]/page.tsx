@@ -10,6 +10,7 @@ import { ShareButtons } from '@/components/share-buttons';
 import { WatchButton } from '@/components/watch-star';
 import { TMMark } from '@/components/tm-mark';
 import { TMLink } from '@/components/tm-link';
+import { LeveragedCard } from '@/components/leveraged-card';
 import { ArrowLeft, ArrowUpRight, ArrowDownRight, Flame, Share2, Lock } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -98,8 +99,9 @@ export default async function StockPage({ params }: { params: Promise<{ ticker: 
     const { ticker: raw } = await params;
     const ticker = decodeURIComponent(raw).toUpperCase();
 
-    const [detail] = await Promise.all([
+    const [detail, lev] = await Promise.all([
         api.stock(ticker),
+        api.leveraged(ticker),
     ]);
     if (!detail) notFound();
 
@@ -372,6 +374,8 @@ export default async function StockPage({ params }: { params: Promise<{ ticker: 
                 </div>
             )}
 
+            <LeveragedCard data={lev} ticker={ticker} />
+
             {/* ── Live options flow panel (stock_flow_panel) ── */}
             <div
                 className="rounded-xl border border-tm-gold/35 overflow-hidden"
@@ -456,6 +460,18 @@ export default async function StockPage({ params }: { params: Promise<{ ticker: 
                     Set {ticker} alert →
                 </TMLink>
             </div>
+
+            {/* More on this ticker at TraderMatrix (stock_more_tm). Plain links so
+                crawlers reading TickerTrace's stock pages reach TraderMatrix's. */}
+            <nav aria-label={`More on ${ticker} at TraderMatrix`} className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[13px]">
+                <span className="text-slate-500">More on {ticker} at TraderMatrix:</span>
+                <TMLink placement="stock_more_quality" ticker={ticker} page="quality-score" className="text-tm-gold-bright font-semibold hover:text-white transition-colors">
+                    {ticker} quality score
+                </TMLink>
+                <TMLink placement="stock_more_options_volume" ticker={ticker} page="options-volume" className="text-tm-gold-bright font-semibold hover:text-white transition-colors">
+                    {ticker} options volume
+                </TMLink>
+            </nav>
 
             {/* Share row */}
             <div className="space-y-2">

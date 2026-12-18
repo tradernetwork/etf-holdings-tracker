@@ -2,104 +2,34 @@
   "fund": "ULTY",
   "groupBy": "sector",
   "blurb": "ULTY actively rotates a high-IV large-cap basket by IV/momentum \u2014 this tracks its sector tilt and which names rotate in and out over time.",
-  "asOf": "2026-11-09",
+  "asOf": "2026-12-17",
   "holdings": 29,
   "dates": [
-    "2026-08-28",
-    "2026-09-04",
-    "2026-09-11",
-    "2026-09-18",
-    "2026-09-25",
     "2026-10-02",
     "2026-10-10",
     "2026-10-16",
     "2026-10-23",
     "2026-10-30",
     "2026-11-06",
-    "2026-11-09"
+    "2026-11-13",
+    "2026-11-20",
+    "2026-11-27",
+    "2026-12-04",
+    "2026-12-11",
+    "2026-12-17"
   ],
   "themes": [
     "Technology",
     "Uncategorized",
-    "Materials",
-    "Consumer",
-    "Communications",
     "Industrials",
+    "Consumer",
+    "Materials",
+    "Communications",
     "Financials",
-    "Crypto",
-    "Healthcare"
+    "Healthcare",
+    "Crypto"
   ],
   "timeline": [
-    {
-      "date": "2026-08-28",
-      "weights": {
-        "Technology": 42.927476567188414,
-        "Industrials": 10.846286847370525,
-        "Healthcare": 3.464055926276189,
-        "Uncategorized": 11.51615506441533,
-        "Crypto": 3.9019299746094602,
-        "Financials": 3.4919021206404985,
-        "Communications": 7.108822701645446,
-        "Materials": 10.703513857057438,
-        "Consumer": 5.053462458479877
-      }
-    },
-    {
-      "date": "2026-09-04",
-      "weights": {
-        "Communications": 7.372211745201608,
-        "Technology": 39.33235425375134,
-        "Materials": 10.609778736972984,
-        "Crypto": 4.2293290772790515,
-        "Uncategorized": 13.81195046990951,
-        "Industrials": 10.964712815237197,
-        "Healthcare": 3.3771350020521154,
-        "Consumer": 5.359156675002779,
-        "Financials": 4.080414312640607
-      }
-    },
-    {
-      "date": "2026-09-11",
-      "weights": {
-        "Consumer": 5.245098741152843,
-        "Technology": 40.695059036360156,
-        "Industrials": 9.951772099063234,
-        "Materials": 8.522179048472637,
-        "Communications": 7.402989496273793,
-        "Uncategorized": 14.02914311939267,
-        "Crypto": 3.8380594005289534,
-        "Financials": 3.7903205657577863,
-        "Healthcare": 3.375321636294314
-      }
-    },
-    {
-      "date": "2026-09-18",
-      "weights": {
-        "Financials": 3.7467682909221187,
-        "Healthcare": 3.509089845825961,
-        "Materials": 8.6803299091292,
-        "Technology": 41.364909539246526,
-        "Industrials": 10.071664901818536,
-        "Consumer": 5.123571732554287,
-        "Communications": 7.231820402305674,
-        "Uncategorized": 14.331668010049196,
-        "Crypto": 4.027962329643604
-      }
-    },
-    {
-      "date": "2026-09-25",
-      "weights": {
-        "Consumer": 4.043755319743097,
-        "Financials": 4.103580328277865,
-        "Healthcare": 3.3817922716304536,
-        "Uncategorized": 13.865607063549541,
-        "Technology": 43.76313904664718,
-        "Communications": 7.134213266817575,
-        "Industrials": 10.358370426502967,
-        "Materials": 8.485781183562553,
-        "Crypto": 3.967154741552824
-      }
-    },
     {
       "date": "2026-10-02",
       "weights": {
@@ -185,30 +115,100 @@
       }
     },
     {
-      "date": "2026-11-09",
+      "date": "2026-11-13",
       "weights": {
-        "Technology": 35.53152000571258,
-        "Healthcare": 2.5790421800318026,
-        "Materials": 10.202073782466591,
-        "Uncategorized": 21.87726512845077,
-        "Financials": 3.6970022277278947,
-        "Communications": 7.242298435880706,
-        "Crypto": 3.324839200226352,
-        "Industrials": 6.17751624211566,
-        "Consumer": 7.37389625227241
+        "Industrials": 6.577047488888703,
+        "Technology": 38.251684411187945,
+        "Uncategorized": 21.306305030742163,
+        "Consumer": 7.045891998542968,
+        "Financials": 3.552412454586228,
+        "Communications": 7.255552976992719,
+        "Materials": 9.317886768407512,
+        "Healthcare": 2.569035807462598,
+        "Crypto": 2.8194658901040515
+      }
+    },
+    {
+      "date": "2026-11-20",
+      "weights": {
+        "Healthcare": 2.8560882782708545,
+        "Technology": 36.92698350368407,
+        "Uncategorized": 22.330010061327187,
+        "Crypto": 2.309012884134739,
+        "Communications": 7.18300244845262,
+        "Materials": 8.725332575365206,
+        "Industrials": 6.9998497804719895,
+        "Consumer": 7.184433737297724,
+        "Financials": 3.2611848647889885
+      }
+    },
+    {
+      "date": "2026-11-27",
+      "weights": {
+        "Technology": 36.252610033593676,
+        "Communications": 5.512030730582805,
+        "Financials": 3.3062782920751337,
+        "Materials": 9.363773359953353,
+        "Uncategorized": 24.5995833359519,
+        "Crypto": 2.268064257147696,
+        "Consumer": 7.789592808958426,
+        "Industrials": 7.2209134757314875,
+        "Healthcare": 3.0328433022354733
+      }
+    },
+    {
+      "date": "2026-12-04",
+      "weights": {
+        "Technology": 38.772607469693995,
+        "Industrials": 8.008526677738915,
+        "Financials": 3.449481805366037,
+        "Materials": 6.13571940529272,
+        "Consumer": 7.908356390888908,
+        "Uncategorized": 24.850703499400925,
+        "Crypto": 1.8153074267420313,
+        "Communications": 4.969399659481581,
+        "Healthcare": 3.142002016294448
+      }
+    },
+    {
+      "date": "2026-12-11",
+      "weights": {
+        "Consumer": 7.989974467398188,
+        "Materials": 5.964215415114619,
+        "Technology": 38.66099206951441,
+        "Uncategorized": 25.82598754786254,
+        "Crypto": 1.7353372388830113,
+        "Financials": 3.4312761654694532,
+        "Industrials": 7.533229830295674,
+        "Communications": 4.794263202644868,
+        "Healthcare": 2.949869071196689
+      }
+    },
+    {
+      "date": "2026-12-17",
+      "weights": {
+        "Technology": 41.72940895585011,
+        "Uncategorized": 25.7770784305255,
+        "Industrials": 8.266680533787195,
+        "Materials": 5.8611580740510565,
+        "Consumer": 8.041486701321855,
+        "Healthcare": 3.0048044845575634,
+        "Communications": 4.988452389721347,
+        "Crypto": 1.6950146456002508,
+        "Financials": 3.6997943226737426
       }
     }
   ],
   "currentThemes": {
-    "Technology": 35.5,
-    "Uncategorized": 21.9,
-    "Materials": 10.2,
-    "Consumer": 7.4,
-    "Communications": 7.2,
-    "Industrials": 6.2,
+    "Technology": 41.7,
+    "Uncategorized": 25.8,
+    "Industrials": 8.3,
+    "Consumer": 8.0,
+    "Materials": 5.9,
+    "Communications": 5.0,
     "Financials": 3.7,
-    "Crypto": 3.3,
-    "Healthcare": 2.6
+    "Healthcare": 3.0,
+    "Crypto": 1.7
   },
   "churnSincePrior": {
     "added": [],
@@ -218,6 +218,7 @@
       "ALAB",
       "AMD",
       "AMZN",
+      "ANT",
       "BABA",
       "CIEN",
       "COHR",
@@ -236,7 +237,6 @@
       "NVDA",
       "PLTR",
       "PWR",
-      "RDDT",
       "SCCO",
       "SHOP",
       "SILJ",
@@ -247,6 +247,7 @@
     "rate": 0.0
   },
   "unmapped": [
+    "ANT",
     "BABA",
     "FIGR",
     "META",

@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import hashlib
 import os
+import re
 import sqlite3
 import threading
 import time
@@ -85,6 +86,22 @@ def _ensure_schema() -> None:
         c.commit()
     finally:
         c.close()
+
+
+# Crawlers that render JS fire the browser's track beacon like a real
+# visitor. On 2026-12-02, ~97% of track calls were Meta's meta-externalagent
+# walking /stocks/<ticker> pages, which put "11 live now" on the pill.
+_BOT_UA = re.compile(
+    r'bot|crawl|spider|slurp|externalagent|webindexer|facebookexternalhit|'
+    r'headless|lighthouse|preview|scrapy|python-|curl/|wget/|go-http|axios/|'
+    r'node-fetch|httpclient|okhttp|java/',
+    re.IGNORECASE,
+)
+
+
+def is_bot(user_agent: str) -> bool:
+    """True for an empty or crawler user agent."""
+    return not user_agent or bool(_BOT_UA.search(user_agent))
 
 
 def _visitor_hash(ip: str) -> str:

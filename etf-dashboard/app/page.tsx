@@ -413,6 +413,54 @@ export default async function LandingPage() {
 
         <div className="max-w-2xl mx-auto space-y-4">
           <ChangelogEntry
+            date="December 9, 2026"
+            tag="polish"
+            title="Our TraderMatrix links stopped flooding Google with referral URLs"
+            desc="Every page here links to TraderMatrix, and every one of those links carried our referral code, so Google counted tens of thousands of links to a ?ref= address instead of to TraderMatrix itself. Turns out the referral thing we love was quietly diluting our sister site's search ranking. Links now point at the clean address, and the referral code goes on the moment you actually click, so nothing about attribution changed. We also noticed the whole site was being served twice, once here and once on an old vercel.app address, so that one now forwards here permanently. One copy of the site, one clean link, and hopefully a better shot at the top of Google for the stuff TraderMatrix does."
+          />
+          <ChangelogEntry
+            date="December 9, 2026"
+            tag="feature"
+            title="Every stock page now tells you how to trade it with leverage"
+            desc="I had a side list mapping 2x and 3x funds to what they track, one long and one inverse pick per name, and it lived in its own repo where nobody saw it. It's in TickerTrace now. Stock pages on the site and in the app get a Trade it levered card: MU shows MUU +2x and MUZ -2x, with the other funds on MU underneath. The pick is whichever fund actually trades the most dollars a day, because a 2x fund with no volume is a spread tax. It works for sector ETFs too, so SMH finds SOXL and SOXS, and if you look up a leveraged fund it tells you what it tracks. The whole list of 315 underlyings is at /leveraged, there's an API endpoint and an MCP tool, and the volume re-prices every night with the holdings scrape. New fund launches still get added by hand."
+          />
+          <ChangelogEntry
+            date="December 9, 2026"
+            tag="bugfix"
+            title="The app said DRAM was trimming Micron while it was buying it"
+            desc="On the app's fund page, the Changes tab sorted moves into Increased and Trimmed by active weight, the number we use to rank how big a move is. DRAM took in a pile of new money this week and bought more of everything, just a bit less than the new money would have bought on its own. Active weight read that as negative, so MU, Samsung, SK Hynix and four others all landed under Trimmed while the share counts right next to them went up. The website already sorted these by share count; the app didn't get the memo. Now it does: if the share count rose, it's an add. The pp number stays, because the size of a move is still worth ranking, but it no longer turns red on a buy. Follow alerts got the same fix."
+          />
+          <ChangelogEntry
+            date="December 3, 2026"
+            tag="feature"
+            title="Search engines finally get a map of the site"
+            desc="TickerTrace never had a sitemap or a robots.txt, so search engines only found stock pages by tripping over links. Now there is one: every fund page plus the 1,000 most widely held stocks, refreshed hourly off the live data. Each stock page also links to that name's quality score and options volume on TraderMatrix, next to the live-flow link that was already there."
+          />
+          <ChangelogEntry
+            date="December 2, 2026"
+            tag="bugfix"
+            title="The live visitor count was mostly Facebook's crawler"
+            desc="The footer said 11 people live and 400 today. About 97% of those pings were bots, mostly Meta's AI crawler reading obscure stock pages one at a time, and they count because they run the page like a browser does. Crawlers are now dropped before they're counted, so the pill shows people. The same day, the API went dark for about 32 hours after an overnight server update restarted the web server and it failed to come back. It's up, and it now restarts itself if that happens again."
+          />
+          <ChangelogEntry
+            date="November 24, 2026"
+            tag="bugfix"
+            title="Some API fixes were merging green and never going live"
+            desc="The server that runs the API only rebuilt itself when a change touched the api folder, the Dockerfile or the compose file. Two Python files that live at the project root, the fund scorecard engine and the options scanner, get baked into the same image but were not on the list. So the memory fix for the scorecard merged, passed every check, and then sat undeployed for 25 minutes until I rebuilt by hand. The rebuild trigger now covers every file the Dockerfile copies, and a test fails if the two ever drift apart again."
+          />
+          <ChangelogEntry
+            date="November 24, 2026"
+            tag="bugfix"
+            title="Found the real memory hog: the fund scorecard was hoarding every ETF"
+            desc="After the first fix we checked what the API was actually holding in RAM and it was 3.3GB, mostly from the option-income scorecard caching every holdings file for every fund, including the stock-picking ones it never looks at. It now keeps only the funds that hold options. Same grades on all 69 funds, checked digest for digest, at about a sixth of the memory and a fifth of the run time."
+          />
+          <ChangelogEntry
+            date="November 24, 2026"
+            tag="bugfix"
+            title="Stock pages were timing out because the API box was eating itself"
+            desc="Individual stock pages and a few list pages were failing for a lot of you. The server behind the API runs on about 4GB of RAM, and every time it rebuilt the per-stock history it parsed a month of holdings files, ran out of memory, got killed, restarted with an empty cache and did the whole thing again. We counted over 200 of those restarts in two hours. Now the finished result is saved to disk so a restart loads it in milliseconds, the rebuild uses about 40 percent less memory, the container has a memory cap, and the website gives up on a stuck request in 8 seconds instead of hanging. We also found out the real fix is a bigger box. That one is on the list."
+          />
+          <ChangelogEntry
             date="November 9, 2026"
             tag="bugfix"
             title="The website was quietly stuck on October 28 builds"

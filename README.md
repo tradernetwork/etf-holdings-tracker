@@ -60,7 +60,7 @@ The live count is always `fundsTracked` on [`/api/v1/stats`](https://api.tickert
 ## Architecture
 
 ```
-GitHub Actions (daily scraper) → CSV history ─┬─→ FastAPI REST  → Vultr → tickertrace.pro
+GitHub Actions (daily scraper) → CSV history ─┬─→ FastAPI REST → Railway → tickertrace.pro
                                               ├─→ FastMCP server → AI agents (Claude Desktop, etc.)
                                               └─→ Next.js dashboard (Vercel)
 ```
@@ -252,7 +252,9 @@ ssh vultr "cp /home/mphinance/TickerTrace/normalized_holdings.csv \
 
 **Frontend (Vercel):** auto-deploys on push to `main`. Domain: `tickertrace.pro`.
 
-**API (Vultr):**
+**API (Railway):** deploys itself on every push to `main`.
+
+**API fallback (Vultr, not live):**
 
 ```bash
 ssh vultr "cd /home/mphinance/TickerTrace && git pull origin main && \

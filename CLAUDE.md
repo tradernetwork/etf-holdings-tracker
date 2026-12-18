@@ -1,5 +1,12 @@
 # CLAUDE.md — TickerTrace Agent Context
 
+> **The live API runs on Railway since 2026-12-16 UTC.** `api.tickertrace.pro` is a CNAME to service
+> `tickertrace-api` (Railway project `traderdaddypro-options`), built from `Dockerfile.railway` on every push to
+> `main` that touches `railway.json`'s watch paths, including the daily holdings commit. SQLite lives on the volume
+> at `/app/api/data`, and the notification worker runs inside the API container (`scripts/railway_start.sh`).
+> Logs: `railway logs --service tickertrace-api`. The Vultr box below is a warm fallback only: it still syncs
+> `main`, but `NOTIFICATIONS_ENABLED=0` there and it must stay off, or members get duplicate digests.
+
 ## What is TickerTrace?
 
 TickerTrace tracks daily ETF holdings changes across institutional fund families (ARK Invest, Avantis, Kurv, YieldMax, REX Shares, NicholasX). It scrapes fund provider websites daily, normalizes the data, detects position changes, and surfaces conviction-scored trading signals.
@@ -39,6 +46,7 @@ All endpoints are open — no API key or authentication required.
 | `GET /api/v1/divergences` | Cross-fund conflicts (same ticker, opposite directions) |
 | `GET /api/v1/trades?fund=ULTY&days=5` | What YieldMax funds actually *executed* (intraday blotter: side, qty, exec price) + per-fund summary + FIFO realized P&L. Sees 0DTE writes the EOD holdings files cannot |
 | `GET /api/v1/options/AMD` | One underlying's option legs across funds, grouped into synthetics / spreads / collars / rolls |
+| `GET /api/v1/leveraged/MU` | Leveraged/inverse ETFs on one underlying: long + short pick by 20-day dollar volume, every other fund on it. Also takes sector aliases (SMH, GLD) and a levered fund itself (MUU). `GET /api/v1/leveraged` lists all 315. Data in `etf-dashboard/public/data/leveraged/` (ported from mphinance/leveraged-etfs). `scripts/refresh_leveraged.py` re-prices volume and re-picks nightly in `scrape.yml` (non-fatal; writes nothing if under 80% of funds price). The fund universe is hand-curated: add a new launch as a row in the long/inverse CSV and the next run ranks it |
 | `GET /api/v1/funds` | All tracked funds |
 | `GET /api/v1/stats` | Global stats |
 | `GET /docs` | Interactive Swagger docs |
@@ -53,21 +61,21 @@ The FastMCP server (`api/mcp_server.py`) exposes the same data as MCP tools:
 python -m api.mcp_server
 ```
 
-Tools (22 — an AI agent should not see less than a human does on the dashboard/REST API):
+Tools (23 — an AI agent should not see less than a human does on the dashboard/REST API):
 `get_signals`, `get_changes`, `get_fund_detail`, `get_ticker_detail`, `get_sector_flow`,
 `get_divergences`, `get_layering_patterns`, `get_market_summary`, `get_briefing`,
 `get_institutional_flow`, `get_institutional_trend`, `get_holdings_changes`,
 `get_stock_activity`, `list_all_funds`, `list_all_tickers`, `get_income_overview`,
 `get_income_fund_detail`, `get_options_listings`, `get_signal_performance`, `get_global_stats`,
-`get_option_structures`, `get_trades`
+`get_option_structures`, `get_trades`, `get_leveraged_etfs`
 
 ### Remote MCP (connect from anywhere)
 
-The same 22 tools are served over streamable HTTP at **`https://api.tickertrace.pro/mcp`**
+The same 23 tools are served over streamable HTTP at **`https://api.tickertrace.pro/mcp`**
 — open, no key, read-only. It is `mcp.http_app(path="/mcp", stateless_http=True)` mounted
 last on the FastAPI app in `api/server.py` (REST routes win; only `/mcp` falls through).
-`stateless_http=True` is required: uvicorn runs 2 workers and in-memory MCP sessions
-would break across them. Clients: Claude Desktop/claude.ai custom connector, Claude Code
+`stateless_http=True` is required: in-memory MCP sessions would break across workers
+(uvicorn now runs 1 worker, but keep it stateless). Clients: Claude Desktop/claude.ai custom connector, Claude Code
 (`claude mcp add --transport http tickertrace https://api.tickertrace.pro/mcp`), Cursor.
 
 All tools carry MCP annotations (`title`, `readOnlyHint=True`, `destructiveHint=False`, `idempotentHint=True`, `openWorldHint=False`) via the shared `_read_only()` helper in `api/mcp_server.py`; `tests/test_mcp_server.py` fails if a new tool ships unannotated, locally or over `/mcp`.
@@ -367,6 +375,26 @@ Three layers keep breakage from shipping silently:
    Fresh data proves nothing about whether the code serving it is current.
    Run it anytime:
 
+### Memory: the box is 3.9GB and was OOM-looping (fixed 2026-11-24)
+
+The Vultr host has 3.9GB RAM shared with Apache and other sites. The API container is capped at
+`mem_limit: 2200m`, runs **one** uvicorn worker, and idles around 1.1GB. Root causes, so they do
+not come back:
+
+- `/api/v1/stock/*` rebuilt `_stock_history_index` (30 CSVs) on every cold worker. It is now
+  persisted to `api/data/stock_index_*.pkl` (keyed by snapshot signature + `GIT_SHA` + code mtime)
+  and built from uncached per-file reads. Do not route it back through `_read_csv`'s 5-slot LRU.
+- `effectiveness._holdings_cache` held every date's full CSV (3.3GB). It now keeps only funds that
+  have option legs in that snapshot. Output verified identical across all 69 funds.
+- A cold index rebuild still takes ~45s on this host; every request after is ~0.5s.
+- `sync_data.sh` rebuilds on any file the Dockerfile COPYs (root `effectiveness.py`,
+  `cboe_scanner.py` included); `tests/test_sync_trigger.py` guards it. Add new root-level COPYs
+  and the guard keeps you honest.
+- Vultr disk was 93% from dead build images; `docker image prune -f` and
+  `docker builder prune -f --filter until=48h` are safe (run under `flock /var/lock/tickertrace-sync.lock`).
+
+Moving the API to Railway is planned but parked: see `docs/RAILWAY_CUTOVER.md`.
+
 ### SSH timeouts
 
 Long-running SSH commands (e.g., `docker run` with pip install) can appear to hang. The scraper typically takes 1–2 minutes. If an SSH command stalls with no output for >60s, the connection may have dropped — terminate and retry.
@@ -383,7 +411,7 @@ The `docker-compose.yml` mounts data as `:ro`. The scraper writes to the **host 
 - Domain: `tickertrace.pro`
 - Vercel rebuilds take ~1-2 minutes after push
 
-### Backend (Vultr VPS)
+### Backend fallback (Vultr VPS, not live)
 
 - **API URL**: `https://api.tickertrace.pro` — the working API domain. (Note: `api.tickertrace.mphinance.com` has no Apache vhost — requests fall through to the alpha.mphinance.com default vhost and return a wrong-cert + 503. Do not point the frontend at it.)
 - **VPS path**: `/home/mphinance/TickerTrace`
