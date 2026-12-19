@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-19T02:19:39.636119+00:00",
+  "isInitial": false,
+  "totals": {
+    "allOptionable": 5379,
+    "weeklyEtfs": 110,
+    "weeklyEquities": 585
+  },
+  "diff": {
+    "optionable": {
+      "new": {},
+      "removed": {
+        "CGW": "INVESCO EXCHANGE-TRADED FD TR S&P GBL WATER",
+        "CQTM": "Corgi Quantum Computing ETF",
+        "LAMR": "LAMAR ADVERTISING CO CL A",
+        "LITX": "Tradr 2X Long LITE Daily ETF",
+        "MAXNQ": "MAXEON SOLAR TECHNOLOGIES LTD SHS NEW",
+        "MKTX": "MARKETAXESS HLDGS INC COM"
+      }
+    },
+    "weeklyEtfs": {
+      "new": {},
+      "removed": {}
+    },
+    "weeklyEquities": {
+      "new": {},
+      "removed": {}
+    }
+  },
+  "hasChanges": true
+}
