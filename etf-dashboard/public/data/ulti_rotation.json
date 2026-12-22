@@ -24,15 +24,15 @@
     "Crypto financials",
     "Healthcare/biotech",
     "Nuclear/uranium",
-    "Cloud/AI",
     "Rare earth/materials",
+    "Cloud/AI",
     "Precious metals",
-    "Bitcoin miners",
-    "Fintech",
-    "Other",
     "Clean energy",
-    "Space",
-    "Quantum"
+    "Quantum",
+    "Bitcoin miners",
+    "Other",
+    "Fintech",
+    "Space"
   ],
   "timeline": [
     {
@@ -170,15 +170,15 @@
     "Crypto financials": 9.4,
     "Healthcare/biotech": 4.9,
     "Nuclear/uranium": 0.0,
-    "Cloud/AI": 0.0,
     "Rare earth/materials": 0.0,
+    "Cloud/AI": 0.0,
     "Precious metals": 0.0,
-    "Bitcoin miners": 0.0,
-    "Fintech": 0.0,
-    "Other": 0.0,
     "Clean energy": 0.0,
-    "Space": 0.0,
-    "Quantum": 0.0
+    "Quantum": 0.0,
+    "Bitcoin miners": 0.0,
+    "Other": 0.0,
+    "Fintech": 0.0,
+    "Space": 0.0
   },
   "churnSincePrior": {
     "added": [

@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-22T03:27:13.707354+00:00",
+  "isInitial": false,
+  "totals": {
+    "allOptionable": 5380,
+    "weeklyEtfs": 110,
+    "weeklyEquities": 585
+  },
+  "diff": {
+    "optionable": {
+      "new": {},
+      "removed": {
+        "BIOX": "BIOCERES CROP SOLUTIONS CORP SHS",
+        "NHTC": "NATURAL HEALTH TRENDS CORP COM"
+      }
+    },
+    "weeklyEtfs": {
+      "new": {},
+      "removed": {}
+    },
+    "weeklyEquities": {
+      "new": {},
+      "removed": {}
+    }
+  },
+  "hasChanges": true
+}
