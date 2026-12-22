@@ -8,15 +8,15 @@ _Auto-generated from daily holdings. As of **2026-12-21** · 29 holdings · last
 
 | Sector | Weight |
 |------|-------:|
-| Technology | 40.4% |
-| Uncategorized | 24.2% |
-| Industrials | 8.3% |
-| Consumer | 8.1% |
-| Materials | 5.8% |
-| Communications | 4.0% |
-| Financials | 3.7% |
+| Technology | 39.9% |
+| Uncategorized | 24.0% |
+| Industrials | 8.2% |
+| Consumer | 8.2% |
+| Materials | 5.7% |
+| Communications | 4.1% |
+| Financials | 3.8% |
 | Healthcare | 3.1% |
-| Crypto | 1.7% |
+| Crypto | 1.6% |
 
 ## Sector-weight drift (weekly)
 
