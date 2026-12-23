@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-23T20:03:54.659456+00:00",
+  "isInitial": false,
+  "totals": {
+    "allOptionable": 5378,
+    "weeklyEtfs": 110,
+    "weeklyEquities": 585
+  },
+  "diff": {
+    "optionable": {
+      "new": {
+        "CSTEQ": "CAESARSTONE LTD ORD SHS"
+      },
+      "removed": {
+        "CSTE": "CAESARSTONE LTD ORD SHS",
+        "LOOP": "LOOP INDS INC COM",
+        "TEAD": "TEADS HLDG CO COM"
+      }
+    },
+    "weeklyEtfs": {
+      "new": {},
+      "removed": {}
+    },
+    "weeklyEquities": {
+      "new": {},
+      "removed": {}
+    }
+  },
+  "hasChanges": true
+}
