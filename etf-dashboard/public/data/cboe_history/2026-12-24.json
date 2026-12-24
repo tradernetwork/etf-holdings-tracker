@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-24T06:21:43.750055+00:00",
+  "isInitial": false,
+  "totals": {
+    "allOptionable": 5387,
+    "weeklyEtfs": 114,
+    "weeklyEquities": 587
+  },
+  "diff": {
+    "optionable": {
+      "new": {
+        "ACCV": "ACCELEVATION HOLDINGS CORP COM CL A",
+        "BRVE": "BRAVEHEART BIO INC COM SHS",
+        "CAGE": "CALAMOS ETF TR AUTOC GROWT ETF",
+        "CSRE": "COHEN & STEERS ETF TRUST REAL EST ACT ETF",
+        "CTRN": "CITI TRENDS INC COM",
+        "KMTS": "KESTRA MED TECHNOLOGIES LTD SHS",
+        "MSGR": "MSG RANGERS CORP CLASS A COM STK",
+        "NLST": "NETLIST INC COM",
+        "PSQL": "PASQAL HLDG SA ORDINARY SHARE",
+        "PSUS": "PERSHING SQUARE USA LTD COM SHS",
+        "QC": "Roundhill Quantum Computing ETF",
+        "SMDS": "DS SMITH PLC SPONSORED ADS",
+        "SPTX": "SEAPORT THERAPEUTICS INC COMMON STOCK"
+      },
+      "removed": {
+        "BEPC": "BROOKFIELD RENEWABLE CORP CL A EX SUB VTG",
+        "BRAG": "BRAGG GAMING GROUP INC COM NEW",
+        "EYPT": "EYEPOINT INC COM NEW",
+        "IRE": "TIDAL TRUST II DEFI DA IREN ETF"
+      }
+    },
+    "weeklyEtfs": {
+      "new": {
+        "BMNU": "T-REX 2X Long BMNR Daily Target ETF",
+        "BUG": "GLOBAL X FDS CYBRSCURTY ETF",
+        "EWZS": "ISHARES TR BRAZIL SM-CP ETF",
+        "MSTZ": "T-Rex 2X Inverse MSTR Daily Target ETF"
+      },
+      "removed": {}
+    },
+    "weeklyEquities": {
+      "new": {
+        "FRVO": "FERVO ENERGY CO CL A COM",
+        "QNT": "QUANTINUUM INC CL A COM"
+      },
+      "removed": {}
+    }
+  },
+  "hasChanges": true
+}
