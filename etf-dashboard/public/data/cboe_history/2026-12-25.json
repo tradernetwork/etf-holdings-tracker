@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-25T06:22:34.108832+00:00",
+  "isInitial": false,
+  "totals": {
+    "allOptionable": 5384,
+    "weeklyEtfs": 114,
+    "weeklyEquities": 586
+  },
+  "diff": {
+    "optionable": {
+      "new": {},
+      "removed": {
+        "DEEP": "ETF SER SOLUTIONS ACQUIRERS SMALL",
+        "TEO": "TELECOM ARGENTINA SA SPON ADR REP B",
+        "VTGN": "VISTAGEN THERAPEUTICS INC COM"
+      }
+    },
+    "weeklyEtfs": {
+      "new": {},
+      "removed": {}
+    },
+    "weeklyEquities": {
+      "new": {},
+      "removed": {
+        "FOXA": "FOX CORP CL A COM"
+      }
+    }
+  },
+  "hasChanges": true
+}
