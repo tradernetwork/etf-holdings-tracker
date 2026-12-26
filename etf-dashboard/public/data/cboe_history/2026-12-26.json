@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-26T00:06:12.025084+00:00",
+  "isInitial": false,
+  "totals": {
+    "allOptionable": 5384,
+    "weeklyEtfs": 114,
+    "weeklyEquities": 586
+  },
+  "diff": {
+    "optionable": {
+      "new": {},
+      "removed": {}
+    },
+    "weeklyEtfs": {
+      "new": {},
+      "removed": {}
+    },
+    "weeklyEquities": {
+      "new": {},
+      "removed": {}
+    }
+  },
+  "hasChanges": false
+}
