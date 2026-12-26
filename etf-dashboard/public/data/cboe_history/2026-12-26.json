@@ -1,14 +1,17 @@
 {
-  "date": "2026-12-26T00:06:12.025084+00:00",
+  "date": "2026-12-26T06:08:56.618066+00:00",
   "isInitial": false,
   "totals": {
-    "allOptionable": 5384,
+    "allOptionable": 5386,
     "weeklyEtfs": 114,
     "weeklyEquities": 586
   },
   "diff": {
     "optionable": {
-      "new": {},
+      "new": {
+        "TEO": "TELECOM ARGENTINA SA SPON ADR REP B",
+        "VTGN": "VISTAGEN THERAPEUTICS INC COM"
+      },
       "removed": {}
     },
     "weeklyEtfs": {
@@ -20,5 +23,5 @@
       "removed": {}
     }
   },
-  "hasChanges": false
+  "hasChanges": true
 }
