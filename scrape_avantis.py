@@ -250,6 +250,13 @@ FUNDS = [
     # VanEck / Tuttle Capital — added 2026-11-04 (TraderMatrix #1408).
     {'ticker': 'WARP', 'type': 'vaneck'},   # VanEck Space ETF (index-tracking)
     {'ticker': 'FOTO', 'type': 'tuttle'},   # Tuttle Capital Pure Play Photonics (active, swap-heavy)
+
+    # State Street actively managed ETFs, added 2026-12-28. The issuer's daily
+    # XLSX (same file family as the SPDR sector funds).
+    {'ticker': 'DECO', 'type': 'ssga'},     # Galaxy Digital Asset Ecosystem
+    {'ticker': 'TEKX', 'type': 'ssga'},     # Galaxy Transformative Tech Accelerators
+    {'ticker': 'HECO', 'type': 'ssga'},     # Galaxy Hedged Digital Asset Ecosystem (collars)
+    {'ticker': 'SPIN', 'type': 'ssga'},     # US Equity Premium Income (writes SPX calls)
 ]
 
 AVANTIS_BASE_URL_TEMPLATE = "https://www.avantisinvestors.com/avantis-investments/total-holdings/{id}/?type=etf"
@@ -1259,6 +1266,75 @@ def get_holdings_vaneck(fund_config):
     return df
 
 
+SSGA_XLSX_URL = ("https://www.ssga.com/us/en/intermediary/library-content/products/fund-data/"
+                 "etfs/us/holdings-daily-us-en-{ticker}.xlsx")
+_OCC_TICKER_RE = re.compile(r'^[A-Z]+\d{6}[CP]\d{8}$')
+
+
+def get_holdings_ssga(fund_config):
+    """State Street's daily holdings XLSX.
+
+    Four title rows (the third reads "As of 24-Dec-2026"), a header row (Name,
+    Ticker, Identifier, SEDOL, Weight, Market Value, Notional Value, Sector,
+    Shares Held, Local Currency, Number of Contracts), the rows, a blank row,
+    then a disclaimer. Cash, currency and money-market lines carry '-' for a
+    ticker and are dropped, like the other XLSX funds.
+
+    Options arrive as unpadded OCC symbols with "Shares Held" counted in
+    underlying shares (contracts x 100, negative when written). Every other
+    provider reports contracts, so the count is divided back down: left alone,
+    one written call would read as 100. "Number of Contracts" says the same but
+    is missing from SPIN's sheet, so it is not relied on.
+    """
+    fund_ticker = fund_config['ticker']
+    log(f"Fetching State Street holdings XLSX for {fund_ticker}...")
+    try:
+        response = _http_get(SSGA_XLSX_URL.format(ticker=fund_ticker.lower()), headers={'User-Agent': USER_AGENT})
+        response.raise_for_status()
+    except requests.exceptions.RequestException as e:
+        log(f"Error fetching State Street XLSX for {fund_ticker}: {e}")
+        return None
+    if not response.content.startswith(b'PK'):
+        log(f"State Street {fund_ticker}: response is not an XLSX")
+        return None
+    try:
+        raw = pd.read_excel(io.BytesIO(response.content), header=None)
+    except Exception as e:
+        log(f"Error parsing State Street XLSX for {fund_ticker}: {e}")
+        return None
+
+    header_idx = next((i for i in range(min(12, len(raw)))
+                       if {'Name', 'Ticker', 'Shares Held'} <= set(raw.iloc[i].astype(str))), None)
+    if header_idx is None:
+        log(f"State Street {fund_ticker}: header row not found")
+        return None
+    # The file's own date is what makes a stale file detectable downstream. Never
+    # stand today's date in for it: that would publish an old book as fresh.
+    title = ' '.join(str(v) for v in raw.iloc[:header_idx].to_numpy().ravel())
+    as_of = re.search(r'As of (\d{1,2}-[A-Za-z]{3}-\d{4})', title)
+    if as_of is None:
+        log(f"State Street {fund_ticker}: no 'As of' date in the file")
+        return None
+
+    df = raw.iloc[header_idx + 1:].copy()
+    df.columns = [str(c).strip() for c in raw.iloc[header_idx]]
+    df = df[df['Ticker'].notna()]
+    df['Ticker'] = df['Ticker'].astype(str).str.strip()
+    df = df[~df['Ticker'].isin(['', '-', 'nan'])]
+    if df.empty:
+        log(f"State Street {fund_ticker}: no holdings rows")
+        return None
+
+    df['Shares Held'] = pd.to_numeric(df['Shares Held'], errors='coerce')
+    is_option = df['Ticker'].str.match(_OCC_TICKER_RE)
+    df.loc[is_option, 'Shares Held'] = df.loc[is_option, 'Shares Held'] / 100
+    df['Date'] = datetime.datetime.strptime(as_of.group(1), '%d-%b-%Y').strftime('%m/%d/%Y')
+    df = df.rename(columns={'Shares Held': 'Share Quantity', 'Identifier': 'CUSIP'})
+    df = df[['Name', 'Ticker', 'CUSIP', 'SEDOL', 'Share Quantity', 'Market Value', 'Weight', 'Date']]
+    log(f"State Street XLSX returned {len(df)} holdings for {fund_ticker}")
+    return df
+
+
 NAVSTAR_API_URL = "https://jdkfnvgkfwotjlyovbrk.supabase.co/functions/v1/fund-public-api"
 _TUTTLE_RECV_RE = re.compile(r'^RECV \S+ TRS (\S+) EQ$')
 
@@ -1602,6 +1678,8 @@ def fetch_fund(fund):
         return get_holdings_vaneck(fund)
     if kind == 'tuttle':
         return get_holdings_tuttle(fund)
+    if kind == 'ssga':
+        return get_holdings_ssga(fund)
     return get_holdings_csv(fund)
 
 

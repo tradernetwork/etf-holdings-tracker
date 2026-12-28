@@ -413,6 +413,12 @@ export default async function LandingPage() {
 
         <div className="max-w-2xl mx-auto space-y-4">
           <ChangelogEntry
+            date="December 28, 2026"
+            tag="feature"
+            title="Four State Street funds, because somebody else's list had them and ours didn't"
+            desc="I went through another ETF tracker's fund list to see what we were missing. We had none of its 55 funds, which stung, until I noticed the site stopped updating in September. Most of the list was rules-based index funds, where a 'buy' is just the calendar doing its thing, so we left those out. The four worth having are in: DECO and TEKX, the active digital-asset and tech books State Street runs with Galaxy, HECO, the same idea wrapped in option collars, and SPIN, which holds big US stocks and writes S&P calls against them. Akre's AKRE is the one I really wanted, but they only post full holdings twice a year, so that one waits."
+          />
+          <ChangelogEntry
             date="December 9, 2026"
             tag="polish"
             title="Our TraderMatrix links stopped flooding Google with referral URLs"

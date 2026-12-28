@@ -33,6 +33,16 @@ $10M in assets, file dated within a few business days.
 - The `{hash}` folder has to be scraped from each fund page, and reading `.xls` needs
   `xlrd`, which isn't in `requirements.txt`. Column layout past the headers is unchecked.
 
+## Checked 2026-12-28 (from etf-activity.com's list of 55)
+That site stopped updating on 2026-09-02. We tracked none of its funds. DECO, TEKX, HECO and SPIN
+(State Street) are now added. The rest:
+- AKRE (Akre Focus, about $5B, 19 names, real stock-picking): the best of the list, but akrefund.com
+  links only half-yearly "Complete Holdings" documents. No public daily file found; ask the issuer.
+- Pacer (50 funds): nearly all follow an index rulebook, so their trades are scheduled rebalances
+  and not a manager's decision. Skipped on purpose, like the passive Global X and Roundhill funds.
+  FLRT (floating-rate loans) and the Swan SOS option funds are the exceptions, and neither shows
+  stock picks. We did not open Pacer's files.
+
 ## Unverified or blocked (re-check before spending time)
 - JPMorgan JEPI / JEPQ: the FundsMarketingHandler excel URL returned 500, product-data null.
 - T. Rowe: 403. Dimensional: guessed CSV URL 404. Simplify and Innovator: no file link found.

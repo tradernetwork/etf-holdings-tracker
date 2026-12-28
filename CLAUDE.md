@@ -194,7 +194,7 @@ option-income fund work.
 
 ## Covered Funds
 
-150 funds across 17 providers (October 2026). The authoritative list is `FUNDS` in
+154 funds across 18 providers (December 2026). The authoritative list is `FUNDS` in
 `scrape_avantis.py`; the live count is `fundsTracked` on `/api/v1/stats`. Update
 the README table whenever `FUNDS` changes. `fundsTracked` and the length of
 `/api/v1/funds` are the same number by construction (`data.tracked_funds`: funds
@@ -253,6 +253,11 @@ with rows in the latest file, minus `EXCLUDED_FUNDS`).
   `get_holdings_tuttle` folds each `RECV FOTO TRS <TKR> EQ` leg into the direct row, and drops the
   `PAYB` financing legs and cash. Do not remove that fold: the signed payables would corrupt
   `clean_data`'s weight recompute.
+- **State Street**: DECO, TEKX (active stock-pickers run with Galaxy), HECO (same theme with option
+  collars) and SPIN (US equity premium income, writes SPX calls); added 2026-12-28. Daily XLSX at
+  `ssga.com/.../holdings-daily-us-en-{ticker}.xlsx`, parsed by `get_holdings_ssga`. The file counts
+  options in underlying shares, so the scraper divides by 100 to match every other provider's
+  contracts. HECO and SPIN are pinned to `option-income` through `_OPTION_INCOME_FUNDS`.
 
 ## HTTP behaviour
 

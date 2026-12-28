@@ -17,7 +17,7 @@ export function parseCategory(raw: string | null | undefined): CategoryChoice {
  * overlay (DIVO, QDVO, IDVO) or the CEF-holding income fund YYY can never sit under Active Equity, and the Roundhill stock-pickers (DRAM, CHAT) never
  * under Option-Income.
  */
-export const OPTION_INCOME_FUNDS: ReadonlySet<string> = new Set(["DIVO", "QDVO", "IDVO", "YYY"]);
+export const OPTION_INCOME_FUNDS: ReadonlySet<string> = new Set(["DIVO", "QDVO", "IDVO", "YYY", "HECO", "SPIN"]);
 export const ACTIVE_EQUITY_FUNDS: ReadonlySet<string> = new Set(["DRAM", "CHAT"]);
 
 export function effectiveCategory(fund: string, apiCategory: Category | undefined): Category | undefined {

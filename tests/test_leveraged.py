@@ -13,7 +13,7 @@ def test_underlying_lookup_returns_long_and_short_pick():
     assert r["long"]["symbol"] == "MUU" and r["long"]["leverage"] == 2.0
     assert r["short"]["symbol"] == "MUZ" and r["short"]["leverage"] == -2.0
     assert {f["symbol"] for f in r["allLongs"]} >= {"MUU", "MULL"}
-    assert r["asOf"] == "2026-11-19"
+    assert r["asOf"] >= "2026-11-19"  # re-priced nightly by refresh_leveraged.py
 
 
 def test_leveraged_fund_resolves_to_what_it_tracks():

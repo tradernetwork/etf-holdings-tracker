@@ -11,7 +11,7 @@
 
 Actively-managed ETFs publish their full holdings daily. TickerTrace scrapes, normalizes, and diffs them every morning so you can see who's accumulating, who's reducing, and where conviction is moving — before the opening bell.
 
-**150 ETFs tracked across 17 providers** (as of October 2026):
+**154 ETFs tracked across 18 providers** (as of December 2026):
 
 | Provider | # | Funds |
 |----------|---|-------|
@@ -32,6 +32,7 @@ Actively-managed ETFs publish their full holdings daily. TickerTrace scrapes, no
 | Sprott | 1 | GBUG |
 | VanEck | 1 | WARP |
 | Tuttle Capital | 1 | FOTO |
+| State Street | 4 | DECO, TEKX, HECO, SPIN |
 
 REX's MSII, COII, HOII, and PLTI were liquidated on 2026-06-16 (trading halted
 2026-06-09) and are no longer tracked. NVII and TSII were not part of that
@@ -307,7 +308,7 @@ Common gotchas:
 
 - `api/` — FastAPI + FastMCP servers, shared `data.py` layer
 - `etf-dashboard/` — Next.js 14 app (App Router, TS, Tailwind, shadcn/ui)
-- `scrape_avantis.py` — daily scraper (despite the name, scrapes all 150 funds across 17 providers)
+- `scrape_avantis.py` — daily scraper (despite the name, scrapes all 154 funds across 18 providers)
 - `cusip_lookup.py` — CUSIP → ticker resolver with persistent cache
 - `tests/` — pytest suite covering the data layer + 38 junk-ticker filter cases
 - `screenshots/` — README assets

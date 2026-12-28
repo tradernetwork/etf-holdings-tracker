@@ -423,6 +423,8 @@ FUND_PROVIDERS = {
     # VanEck WARP (space economy, index-tracking) and Tuttle Capital FOTO (photonics, active,
     # swap-heavy) — both added 2026-11-04 for TraderMatrix #1408
     'WARP': 'VanEck', 'FOTO': 'Tuttle Capital',
+    # State Street active ETFs. HECO (collars) and SPIN (written SPX calls) are in _OPTION_INCOME_FUNDS.
+    'DECO': 'State Street', 'TEKX': 'State Street', 'HECO': 'State Street', 'SPIN': 'State Street',
     # Amplify ETFs — thematic + dividend/income (Firestore feed)
     'BLOK': 'Amplify', 'AIEQ': 'Amplify', 'ETHO': 'Amplify', 'IBUY': 'Amplify',
     'HACK': 'Amplify', 'SILJ': 'Amplify', 'BATT': 'Amplify', 'IPAY': 'Amplify',
@@ -463,6 +465,8 @@ FUND_AUM = {
     'GBUG': 0.16,
     # VanEck / Tuttle Capital (approximate, non-authoritative)
     'WARP': 0.04, 'FOTO': 0.09,
+    # State Street active ETFs (summed from the 2026-12-24 files)
+    'DECO': 0.015, 'TEKX': 0.012, 'HECO': 0.048, 'SPIN': 0.045,
     # Amplify ETFs (approximate, non-authoritative)
     'BLOK': 1.0, 'AIEQ': 0.1, 'ETHO': 0.15, 'IBUY': 0.25, 'HACK': 0.4,
     'SILJ': 1.2, 'BATT': 0.1, 'IPAY': 0.5, 'ITEQ': 0.15, 'COWS': 0.6,
@@ -633,7 +637,7 @@ _OPTION_INCOME_PROVIDERS = frozenset({
 # tests/test_categories.py asserts this against the latest snapshot, so a new
 # overlay fund from a mixed provider fails CI instead of silently polluting
 # the equity signals.
-_OPTION_INCOME_FUNDS = frozenset({'DIVO', 'QDVO', 'IDVO', 'YYY'})
+_OPTION_INCOME_FUNDS = frozenset({'DIVO', 'QDVO', 'IDVO', 'YYY', 'HECO', 'SPIN'})
 
 # The mirror image: Roundhill is an option-income provider (WeeklyPay, 0DTE
 # overlays), but DRAM and CHAT are actively managed stock-pickers with no
