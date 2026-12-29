@@ -414,6 +414,12 @@ export default async function LandingPage() {
         <div className="max-w-2xl mx-auto space-y-4">
           <ChangelogEntry
             date="December 29, 2026"
+            tag="bugfix"
+            title="Avantis stopped 'selling' stocks it never sold"
+            desc="Our scraper tripped over the cash line in the Avantis files and ate whatever stock came right after it. The cash line moves around, so every day a different stock vanished and came back the next. About 750 fake exits in three months, all on us, not Avantis. It reads every line now."
+          />
+          <ChangelogEntry
+            date="December 29, 2026"
             tag="feature"
             title="We moved in with TraderMatrix"
             desc="The fund pages now live on TraderMatrix, still free, still no login. Every old link here sends you to the matching page over there. Your watchlist stays put, because it's saved only in your browser, and there's a button to copy it out. The API and the phone app keep working like before."

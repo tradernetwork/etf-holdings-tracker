@@ -517,6 +517,30 @@ def enrich_with_analytics(df):
     
     return df
 
+_AVANTIS_FIELDS = ('name', 'ticker', 'securityType', 'cusip', 'isin', 'sedol', 'shareQuantity',
+                   'baseMarketValue', 'weight', 'coupon', 'maturityDate', 'sector', 'country')
+_AVANTIS_ROW_RE = re.compile(r'\{name:(?:"(?:[^"\\]|\\.)*"|[^"{}])*\}')
+_AVANTIS_FIELD_RE = re.compile(r'(\w+):(?:"((?:[^"\\]|\\.)*)"|null)')
+
+
+def parse_avantis_holdings(script_content: str) -> list[dict]:
+    """The holdings rows in an Avantis page script, one dict per security.
+
+    Read one `{...}` row at a time. The old single pattern ran over the end of a
+    cash row (`securityType:null`, no quotes) and swallowed the security listed
+    after it. Cash moves around the list, so a different stock vanished each day
+    and came back the next: about 750 false sales and buys in the 90 days to
+    2026-12-29. Cash rows themselves are left out, as before.
+    """
+    rows = []
+    for m in _AVANTIS_ROW_RE.finditer(script_content):
+        found = {k: v for k, v in _AVANTIS_FIELD_RE.findall(m.group(0))}
+        if not found.get('securityType') and not found.get('ticker'):
+            continue
+        rows.append({k: found.get(k, '') for k in _AVANTIS_FIELDS})
+    return rows
+
+
 def get_holdings_avantis(fund_config):
     fund_id = fund_config['id']
     fund_ticker = fund_config['ticker']
@@ -542,13 +566,8 @@ def get_holdings_avantis(fund_config):
         log(f"Could not find script tag with holdings data for {fund_ticker}.")
         return None
 
-    pattern = r'\{name:"(?P<name>.*?)",ticker:"(?P<ticker>.*?)",securityType:"(?P<securityType>.*?)",.*?cusip:"(?P<cusip>.*?)",isin:"(?P<isin>.*?)",sedol:"(?P<sedol>.*?)",shareQuantity:"(?P<shareQuantity>.*?)",.*?baseMarketValue:"(?P<baseMarketValue>.*?)",weight:"(?P<weight>.*?)",coupon:"(?P<coupon>.*?)",maturityDate:"(?P<maturityDate>.*?)",sector:"(?P<sector>.*?)",country:"(?P<country>.*?)"\}'
-    matches = re.finditer(pattern, script_content)
-    holdings_list = []
-    for match in matches:
-        data = match.groupdict()
-        holdings_list.append(data)
-        
+    holdings_list = parse_avantis_holdings(script_content)
+
     if not holdings_list:
         log(f"No holdings extracted for {fund_ticker}.")
         return None
