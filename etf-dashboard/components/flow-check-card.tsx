@@ -49,7 +49,7 @@ export function FlowCheckCard({ rows, headerPlacement = 'flowcheck_header' }: { 
                     </TMLink>
                 </div>
             ))}
-            <p className="px-4 pb-2.5 pt-2 text-[10px] text-slate-500">Flow details live on TraderMatrix. Referral link disclosed.</p>
+            <p className="px-4 pb-2.5 pt-2 text-[10px] text-slate-500">Flow details live on TraderMatrix.</p>
         </div>
     );
 }

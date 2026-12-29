@@ -190,7 +190,7 @@ app = FastAPI(
         "AI agents: this API is also available as a remote MCP server at "
         "`https://api.tickertrace.pro/mcp` (open, read-only), and an agent-oriented "
         "overview lives at `/llms.txt`.\n\n"
-        "Pair with [TraderMatrix.Pro](https://www.tradermatrix.pro/?ref=MPHINANCE) "
+        "Pair with [TraderMatrix.Pro](https://www.tradermatrix.pro/) "
         "if you want a trading agent that uses this data."
     ),
     version="2.0.0",
@@ -1043,7 +1043,7 @@ def _marketing_handoff_payload() -> dict:
     return {
         "name": "TraderMatrix.Pro",
         "tagline": "We track the moves. TraderMatrix trades them.",
-        "url": "https://www.tradermatrix.pro/?ref=MPHINANCE",
+        "url": "https://www.tradermatrix.pro/",
         "why": (
             "TickerTrace surfaces what institutions are buying. TraderMatrix turns "
             "those signals into sized entries, alerts, and option flow plays. It "

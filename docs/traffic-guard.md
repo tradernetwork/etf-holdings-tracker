@@ -18,7 +18,7 @@ Runs only on `/stocks/<ticker>` and `/fund/<fund>` page requests
   In Vercel: Logs, search `[traffic]`.
 - **Soft limit.** Asks the firewall rule with rate-limit ID `detail-pages`
   whether this IP is over budget. Over budget gets a 429 page (no API call,
-  noindex) that points at TraderMatrix with `?ref=MPHINANCE`. Search engine
+  noindex) that points at TraderMatrix with the TickerTrace source tag. Search engine
   crawlers skip the check. If the rule is missing or the check fails or takes
   over 750 ms, the page renders as before.
 

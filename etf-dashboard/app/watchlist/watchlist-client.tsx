@@ -209,7 +209,7 @@ function AlertModal({ items, onClose }: { items: WatchItem[]; onClose: () => voi
 
                 {/* Disclosure */}
                 <p className="text-center text-[10px] text-slate-500 leading-relaxed">
-                    Your watchlist is passed to TraderMatrix only if you click. Referral link disclosed.
+                    Your watchlist is passed to TraderMatrix only if you click.
                 </p>
             </div>
         </div>

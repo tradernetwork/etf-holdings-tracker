@@ -9,7 +9,7 @@ import { slowDownHtml, trafficLogLine, visitorKind, type HitOutcome } from '@/li
  *     "[traffic]" to see who is crawling.
  *  2. Soft limit: asks the Vercel Firewall rule with rate-limit ID
  *     "detail-pages" whether this IP is over its budget. If it is, the visitor
- *     gets a small 429 page pointing at TraderMatrix (with ?ref=MPHINANCE)
+ *     gets a small 429 page pointing at TraderMatrix (tagged as from here)
  *     instead of a page render, so no function sits waiting on the API.
  *     Search engine crawlers skip the check.
  *

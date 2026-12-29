@@ -5,11 +5,10 @@
  * design in TT Channels.dc.html.  Pure data-in / strings-out — no network calls,
  * no side-effects.  Wire it up to your mailer of choice.
  *
- * The TraderMatrix CTA always carries ?ref=MPHINANCE (load-bearing referral code —
- * never swap for UTM params; tradermatrix.pro drops them when ?ref= is present).
+ * The TraderMatrix CTA carries the TickerTrace source tag and no referral code (lib/tm.ts).
  */
 
-export const TM_REF_URL = 'https://www.tradermatrix.pro/?ref=MPHINANCE';
+export const TM_EMAIL_URL = 'https://www.tradermatrix.pro/?utm_source=tickertrace&utm_medium=email';
 
 // ─── Input shape ──────────────────────────────────────────────────────────────
 
@@ -190,7 +189,7 @@ export function renderRecapEmail(input: RecapEmailInput): RecapEmailOutput {
                   <p style="margin:0 0 12px;font-size:14px;color:#cbd5e1;line-height:1.5">
                     ${esc(tmBoxBody)}
                   </p>
-                  <a href="${TM_REF_URL}"
+                  <a href="${TM_EMAIL_URL}"
                      data-placement="email_weekly"
                      style="display:inline-block;padding:12px 20px;border-radius:10px;background:${C.tmGold};color:${C.canvas};font-weight:800;font-size:14px;text-decoration:none">
                     See this week's flow &#x2192;
@@ -242,7 +241,7 @@ export function renderRecapEmail(input: RecapEmailInput): RecapEmailOutput {
         '',
         tmBoxBody,
         '',
-        `See this week's flow -> ${TM_REF_URL}`,
+        `See this week's flow -> ${TM_EMAIL_URL}`,
         '',
         ...(layeringLine ? ['---', layeringLine, ''] : []),
         '---',

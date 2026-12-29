@@ -8,7 +8,7 @@
 
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
-import { renderRecapEmail, TM_REF_URL, type RecapEmailInput } from './recap-email.ts';
+import { renderRecapEmail, TM_EMAIL_URL, type RecapEmailInput } from './recap-email.ts';
 
 const SAMPLE: RecapEmailInput = {
     weekLabel: 'WEEK OF OCT 6 – 10',
@@ -32,29 +32,25 @@ test('renderRecapEmail returns all three keys', () => {
     assert.ok(out.text, 'text must be non-empty');
 });
 
-test('html contains the referral URL', () => {
+test('html contains the TraderMatrix URL', () => {
     const { html } = renderRecapEmail(SAMPLE);
     assert.ok(
-        html.includes(TM_REF_URL),
-        `html must include the ref URL "${TM_REF_URL}"`,
+        html.includes(TM_EMAIL_URL),
+        `html must include the URL "${TM_EMAIL_URL}"`,
     );
 });
 
-test('text contains the referral URL', () => {
+test('text contains the TraderMatrix URL', () => {
     const { text } = renderRecapEmail(SAMPLE);
     assert.ok(
-        text.includes(TM_REF_URL),
-        `plain text must include the ref URL "${TM_REF_URL}"`,
+        text.includes(TM_EMAIL_URL),
+        `plain text must include the URL "${TM_EMAIL_URL}"`,
     );
 });
 
-test('ref code never appears without the full domain', () => {
-    // ?ref=MPHINANCE must always be part of the full tradermatrix.pro URL
-    for (const chunk of [renderRecapEmail(SAMPLE).html, renderRecapEmail(SAMPLE).text]) {
-        const all = (chunk.match(/\?ref=MPHINANCE/g) ?? []).length;
-        const full = (chunk.match(/tradermatrix\.pro\/\?ref=MPHINANCE/g) ?? []).length;
-        assert.equal(all, full, '?ref=MPHINANCE must only appear within the full tradermatrix.pro URL');
-    }
+test('no referral code in the email', () => {
+    const { html, text } = renderRecapEmail(SAMPLE);
+    assert.ok(!/[?&]ref=/.test(html + text));
 });
 
 test('html contains the headline text', () => {

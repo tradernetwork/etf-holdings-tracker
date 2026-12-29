@@ -79,8 +79,8 @@ export function symbolFromPath(path: string): string | null {
 
 /** What a visitor over the soft limit gets instead of the page: a small
  *  self-contained HTML page (no React, no API call) that points at
- *  TraderMatrix with the MPHINANCE ref code. Served with 429 and noindex, so
- *  search engines never index it and the ref link can't leak into results. */
+ *  TraderMatrix with the source tag. Served with 429 and noindex, so
+ *  search engines never index it and the tagged link can't leak into results. */
 export function slowDownHtml(path: string): string {
     const symbol = symbolFromPath(path);
     const tm = tmHref(symbol ?? undefined);

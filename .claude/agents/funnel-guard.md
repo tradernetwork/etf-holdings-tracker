@@ -18,22 +18,22 @@ Practical consequence for the Android app: an ad SDK drags in a device-identifie
 Every one of these is deliberate placement — inventory it before changing any of it:
 
 - `components/site-nav.tsx:138-146` — persistent top-nav CTA, "Trade it on TraderMatrix →" / "TraderMatrix →", on every non-landing route. The always-on surface.
-- `app/page.tsx:39-45` — header badge, `https://www.tradermatrix.pro/?ref=MPHINANCE`.
+- `app/page.tsx:39-45` — header badge.
 - `app/page.tsx:61,66,96,104,109` — hero copy and primary CTA, "Trade the Flow — TraderMatrix".
 - `app/page.tsx:145,164-177,200` — the comparison card ("TraderMatrix.Pro"). This is the argument, not just a link.
-- `app/page.tsx:284,325-345` — bottom-of-page CTA, with the referral disclosure at `:345`.
+- `app/page.tsx:284,325-345` — bottom-of-page CTA.
 - `app/page.tsx:1219-1226,1331-1336` — footer ribbon and link.
 - `components/referral-tracker.tsx` — ref-code capture.
 
 **Verified on `main` as of 2026-09-03**, the complete outbound-host inventory across `app/` and `components/` is `tickertrace.pro`, `api.tickertrace.pro`, `www.tradermatrix.pro`, plus `twitter.com` / `reddit.com` / `linkedin.com` share intents and `discord.com/api/webhooks/` (a user-supplied webhook field in `components/discord-webhook.tsx`, not an invite). No Discord invite, no Substack, no Whop link.
 
-**In flight:** branch `feat/network-footer` (commit 25107aa) adds a footer attribution line linking to both `www.tradermatrix.pro/?ref=MPHINANCE` and `tradernetwork.io`. **That is fine.** Naming the parent network is provenance, not a competing pitch, and the TraderMatrix link carries the ref code correctly. Draw the line here: attribution to the network TickerTrace belongs to is allowed; a *second product* asking for the user's money or signup is not.
+**In flight:** branch `feat/network-footer` (commit 25107aa) adds a footer attribution line linking to both `www.tradermatrix.pro` and `tradernetwork.io`. **That is fine.** Naming the parent network is provenance, not a competing pitch. Draw the line here: attribution to the network TickerTrace belongs to is allowed; a *second product* asking for the user's money or signup is not.
 
 ## What you enforce
 1. **No ad SDK, ever**, web or native. Also no analytics SDK that exists primarily to serve ads.
 2. **TraderMatrix.pro is the only sister product pitched to a user.** A new outbound CTA needs an explicit decision, not a PR.
-3. **Referral attribution survives.** `?ref=MPHINANCE` must not be dropped when a link is refactored, and `referral-tracker` must keep capturing. A CTA that loses its ref code is worse than no CTA — it converts and pays nobody. **How it survives (2026-12-09):** `TMLink` renders the *clean* URL in `href` (`tmCleanHref`/`TM_CLEAN_URL`) and swaps in the `?ref=` URL on pointerdown/click/contextmenu. That keeps Google from indexing tens of thousands of sitewide `?ref=` links (TraderMatrix SEO audit) while every real click still carries the code. Do not put `?ref=` back into the rendered href, and do not hand-roll a TraderMatrix `<a>` outside `TMLink`.
-4. **The disclosure at `app/page.tsx:345` stays.** If you add a referral CTA somewhere new, the disclosure obligation travels with it.
+3. **Source tagging survives; there is no referral code.** Owner decision 2026-12-29: `?ref=MPHINANCE` is gone from the web and API links, do not put any `?ref=` back. `TMLink` renders the *clean* URL in `href` and swaps in `utm_source=tickertrace&utm_medium=referral` (`TM_TAG`, `lib/tm.ts`) on pointerdown/click/contextmenu, so Google sees one URL and TraderMatrix still counts the visit. Do not hand-roll a TraderMatrix `<a>` outside `TMLink`. (`mobile/lib/tm.ts` still has the old code: any change there publishes the app.)
+4. **No referral disclosure is needed** while there is no referral code. If one ever comes back, the disclosure comes back with it.
 5. **Share buttons and the webhook field are not ads.** The X/Reddit/LinkedIn intents in `components/share-buttons.tsx` and the intent links on `/changes` and `/effectiveness` are user-initiated. `components/discord-webhook.tsx` takes the *user's own* webhook URL. Leave all of it alone.
 
 ## Constraints

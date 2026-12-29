@@ -140,14 +140,8 @@ function ContextLinks({ links, pathname }: { links: { href: string; label: strin
 }
 
 /**
- * The persistent CTA to TraderMatrix.pro, referral code intact
- * (?ref=MPHINANCE). Per funnel-guard: a CTA that loses its ref code
- * converts and pays nobody — confirmed live and load-bearing (109
- * referrals attributed to MPHINANCE in prod as of 2026-09-03). Do not
- * append utm_source: tradermatrix.pro's captureUtmParams() explicitly
- * skips UTM capture whenever ?ref= is present and synthesises its own
- * utm_source="referral" instead, so an appended param would be silently
- * discarded — just a longer URL for nothing. It stays in this top row —
+ * The persistent CTA to TraderMatrix.pro, tagged as coming from TickerTrace
+ * (lib/tm.ts; no referral code since 2026-12-29). It stays in this top row —
  * sticky, on every route, at every width — rather than competing for one
  * of the five bottom tab bar slots on mobile, which are reserved for the
  * decided destinations. A sticky top bar means it's still reachable after

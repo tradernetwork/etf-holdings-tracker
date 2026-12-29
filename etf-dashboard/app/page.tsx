@@ -399,7 +399,7 @@ export default async function LandingPage() {
             </Link>
           </div>
           <p className="text-[10px] text-slate-500 mt-5">
-            Referral link to TraderMatrix disclosed. We use this stack ourselves — we built TickerTrace to feed it.
+            We own TraderMatrix. We use this stack ourselves — we built TickerTrace to feed it.
           </p>
         </div>
       </section>
@@ -412,6 +412,12 @@ export default async function LandingPage() {
         </p>
 
         <div className="max-w-2xl mx-auto space-y-4">
+          <ChangelogEntry
+            date="December 29, 2026"
+            tag="housekeeping"
+            title="No more referral code on our TraderMatrix links"
+            desc="Every link from here to TraderMatrix used to carry my referral code. It's gone. We own both sites, so me getting credit for walking you across the hallway was a bit silly. The links now just say you came from TickerTrace so we can count visits. Nothing else changes and nothing costs more."
+          />
           <ChangelogEntry
             date="December 29, 2026"
             tag="bugfix"
@@ -1792,7 +1798,7 @@ export default async function LandingPage() {
           {' · '}
           <a href="mailto:mphinance@gmail.com" className="hover:text-white transition-colors">Contact</a>
         </p>
-        <p className="text-[10px] text-slate-600">Referral link to TraderMatrix disclosed.</p>
+        <p className="text-[10px] text-slate-600">TickerTrace is a TraderMatrix product.</p>
       </footer>
     </div>
   );

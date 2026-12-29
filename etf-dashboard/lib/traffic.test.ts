@@ -46,12 +46,12 @@ test('symbolFromPath only returns ticker-shaped symbols', () => {
     assert.equal(symbolFromPath('/stocks'), null);
 });
 
-test('slowDownHtml links TraderMatrix with the ref code and is noindex', () => {
+test('slowDownHtml links TraderMatrix with the source tag and is noindex', () => {
     const html = slowDownHtml('/stocks/AMD');
-    assert.ok(html.includes('https://www.tradermatrix.pro/live-flow/AMD?ref=MPHINANCE'));
+    assert.ok(html.includes('https://www.tradermatrix.pro/live-flow/AMD?utm_source=tickertrace&utm_medium=referral'));
     assert.ok(html.includes('noindex'));
     assert.ok(html.includes('href="/stocks/AMD"'));
     const odd = slowDownHtml('/stocks/"><script>');
     assert.ok(!odd.includes('<script>'));
-    assert.ok(odd.includes('https://www.tradermatrix.pro/?ref=MPHINANCE'));
+    assert.ok(odd.includes('https://www.tradermatrix.pro/?utm_source=tickertrace&utm_medium=referral'));
 });

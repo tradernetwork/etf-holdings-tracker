@@ -70,7 +70,7 @@ Also works as a custom connector in Claude Desktop/claude.ai and in Cursor. 23 t
 - [Funds](https://tickertrace.pro/funds): fund profiles
 - [Income funds](https://tickertrace.pro/income): option-income fund view
 - [Leveraged ETFs](https://tickertrace.pro/leveraged): 2x/3x long and inverse funds mapped to the underlying
-- [TraderMatrix](https://www.tradermatrix.pro/?ref=MPHINANCE): trading agent that consumes this data (referral link)
+- [TraderMatrix](https://www.tradermatrix.pro/): trading agent that consumes this data
 
 ## Stock history freshness
 

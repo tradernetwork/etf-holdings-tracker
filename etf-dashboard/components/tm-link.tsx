@@ -17,17 +17,17 @@ type Props = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href' | 'target' | '
 };
 
 /** Every outbound TraderMatrix link goes through this. The rendered href is
- *  the clean URL (no ?ref=), so Google indexes one TraderMatrix URL instead of
- *  every page of this site pointing at a ?ref= variant. The ref code is put on
+ *  the clean URL (no tag), so Google indexes one TraderMatrix URL instead of
+ *  every page of this site pointing at a tagged variant. The source tag is put on
  *  the moment a person activates the link (pointer down covers left, middle and
  *  long-press; click covers keyboard; contextmenu covers "open in new tab"), so
- *  ?ref=MPHINANCE still reaches TraderMatrix on every real visit (funnel-guard).
+ *  TraderMatrix still knows every real visit came from here (funnel-guard).
  *  Also sets target/rel and fires a GA4 outbound_click with the placement id. */
 export function TMLink({ placement, ticker, page, children, onClick, onPointerDown, onContextMenu, ...rest }: Props) {
     const cleanHref = ticker ? tmCleanHref(ticker, page) : TM_CLEAN_URL;
-    const refHref = ticker ? tmHref(ticker, page) : TM_URL;
+    const taggedHref = ticker ? tmHref(ticker, page) : TM_URL;
     const arm = (e: SyntheticEvent<HTMLAnchorElement>) => {
-        if (e.currentTarget.href !== refHref) e.currentTarget.href = refHref;
+        if (e.currentTarget.href !== taggedHref) e.currentTarget.href = taggedHref;
     };
     return (
         <a
