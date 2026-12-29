@@ -2480,12 +2480,16 @@ def compute_layering_patterns(window_days: int = 5, min_funds: int = 3,
         row = m.get((fund, ticker))
         return bool(row) and not row.get('option_type') and row.get('weight', 0) > 0
 
+    def _company(row: dict) -> str:
+        return ' '.join((row.get('name') or '').upper().split())
+
     # Collect each fund's FIRST new-entry per ticker within the scan window.
     # events[ticker][fund] = {idx, date, weight, name, sector}
     events: dict[str, dict[str, dict]] = defaultdict(dict)
     for i in range(start, len(ordered)):
         curr, prev = maps[i], maps[i - 1]
         catch_up = catch_up_funds_between(metas[i], metas[i - 1])
+        names_before = {(f, _company(r)) for (f, _t), r in prev.items() if _company(r) and not r.get('option_type') and r.get('weight', 0) > 0}
         for (fund, ticker), row in curr.items():
             if row.get('option_type') or row.get('weight', 0) <= 0:
                 continue
@@ -2495,6 +2499,8 @@ def compute_layering_patterns(window_days: int = 5, min_funds: int = 3,
                 continue
             if _held(prev, fund, ticker):
                 continue                    # not new — already held yesterday
+            if (fund, _company(row)) in names_before:
+                continue                    # same company under another symbol: a rename or a share-class switch
             if fund not in events[ticker]:  # keep the earliest entry in-window
                 events[ticker][fund] = {
                     'idx': i, 'date': ordered[i], 'weight': round(row.get('weight', 0), 4),

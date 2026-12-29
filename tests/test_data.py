@@ -689,6 +689,23 @@ def test_layering_respects_min_funds(tmp_path, monkeypatch):
     assert "TARGET" not in {p["ticker"] for p in res["patterns"]}
 
 
+
+def test_layering_ignores_a_company_the_fund_already_held_under_another_symbol(tmp_path, monkeypatch):
+    """Navigator (new CUSIP, new code) and TORM (share-class switch) read as three funds piling in."""
+    from api import data as _data
+
+    hist = tmp_path / "history"
+    hist.mkdir()
+    header = "ETF Ticker,Ticker,Name,Sector,Weight,Share Quantity\n"
+    funds = ("ARKK", "AVUV", "CMAG")
+    before = "".join(f"{f},TRMDA,TORM PLC A,Energy,1.0,500\n{f},ODD,,Energy,1.0,5\n" for f in funds)
+    after = before + "".join(f"{f},TRMD,TORM  plc A,Energy,0.5,90\n{f},NONAME,,Energy,0.5,70\n" for f in funds)
+    (hist / "holdings_2026-05-18.csv").write_text(header + before)
+    (hist / "holdings_2026-05-19.csv").write_text(header + after)
+    monkeypatch.setattr(_data, "HISTORY_DIR", str(hist))
+    found = {p["ticker"] for p in _data.compute_layering_patterns(window_days=5, min_funds=3)["patterns"]}
+    assert found == {"NONAME"}  # a row with no name is still new
+
 # ─── Sector canonicalization ─────────────────────────────────────
 
 def test_canonical_sector_collapses_case_and_whitespace():
