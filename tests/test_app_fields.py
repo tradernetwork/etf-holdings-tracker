@@ -131,6 +131,23 @@ def test_same_day_aum_correction_invalidates_cache(tmp_path, monkeypatch):
     data._fund_aum_map.cache_clear()
 
 
+def test_aum_nets_every_option_the_fund_owes(tmp_path, monkeypatch):
+    """REX files each sold call under OTHER; a deduped read kept one and overstated the fund."""
+    monkeypatch.setattr(data, 'HISTORY_DIR', str(tmp_path))
+    fields = ['ETF Ticker', 'Ticker', 'Name', 'Share Quantity', 'Market Value', 'Weight', 'NetAssets', 'net_assets', 'Option_Type']
+    with (tmp_path / 'holdings_2026-10-09.csv').open('w') as f:
+        w = csv.DictWriter(f, fieldnames=fields, restval='')
+        w.writeheader()
+        w.writerow({'ETF Ticker': 'FEPI', 'Ticker': 'NVDA', 'Name': 'NVIDIA', 'Share Quantity': 10, 'Market Value': 100000000, 'Weight': 103})
+        for name in ('NVDA US 01/15/27 C200', 'AMD US 01/15/27 C500'):
+            w.writerow({'ETF Ticker': 'FEPI', 'Ticker': 'OTHER', 'Name': name, 'Share Quantity': -5, 'Market Value': -2000000, 'Weight': -1.5, 'Option_Type': 'Call'})
+        w.writerow({'ETF Ticker': 'WATS', 'Ticker': 'Cash&Other', 'Name': 'Cash & Other', 'Share Quantity': -9, 'Market Value': -900000, 'Weight': -140, 'net_assets': 560000})
+    data._fund_aum_map.cache_clear()
+    assert data.get_fund_aum_usd('FEPI') == 96000000
+    assert data.get_fund_aum_usd('WATS') == 560000
+    data._fund_aum_map.cache_clear()
+
+
 def test_briefing_http_category_validation_and_forwarding(monkeypatch):
     from fastapi.testclient import TestClient
     from api.server import app, limiter

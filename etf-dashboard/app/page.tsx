@@ -415,6 +415,12 @@ export default async function LandingPage() {
           <ChangelogEntry
             date="December 29, 2026"
             tag="bugfix"
+            title="FEPI was never $625 million"
+            desc="Same OTHER label as below, second victim. We work out a fund's size by adding up its file, and we were only subtracting one of the calls each REX and Global X fund had sold. FEPI is $604 million, not $625 million, and QYLD drops about $213 million. ARKK goes the other way and picks up $100 million we had been dropping. WATS was showing $50 million I typed in by hand once; its own file says about half a million. I also stopped calling Navigator and TORM fresh picks. The funds already owned both, the ticker just changed."
+          />
+          <ChangelogEntry
+            date="December 29, 2026"
+            tag="bugfix"
             title="We were grading index funds on options we couldn't price"
             desc="QYLD, XYLD, RYLD and DJIA all had the exact same score, 52.8, a C. That should have been a clue. Their files don't give a price for the index they write calls on, so we had no way to judge the strikes, and we printed a grade anyway. Funds like that now say N/A. While I was in there: FEPI writes calls on 15 stocks and the income page said 1, because REX labels every contract OTHER and we kept one row per label. It now counts all of them, skips contracts that already expired, and stops telling you an index-call fund covers 0% of its stocks."
           />

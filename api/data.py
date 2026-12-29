@@ -502,6 +502,7 @@ FUND_AUM = {
 def _derive_fund_aum_map() -> dict[str, float | None]:
     rows = get_latest_holdings()
     net_assets: dict[str, float] = {}
+    own_figure: dict[str, float] = {}  # Corgi's own column; its rows disagree a little, so only when the sum is unusable
     mv_sum: dict[str, float] = defaultdict(float)
     funds_seen: set[str] = set()
     for r in rows:
@@ -513,7 +514,19 @@ def _derive_fund_aum_map() -> dict[str, float | None]:
             na = _safe_float(r.get('NetAssets', '0'))
             if na > 0:
                 net_assets[fund] = na
-        mv_sum[fund] += _safe_float(r.get('Market Value', '0'))
+        if (r.get('Ticker') or '') != 'OTHER':
+            mv_sum[fund] += _safe_float(r.get('Market Value', '0'))
+        if fund not in own_figure and _safe_float(r.get('net_assets', '0')) > 0:
+            own_figure[fund] = _safe_float(r.get('net_assets', '0'))
+
+    # REX and Global X file every sold option under the ticker OTHER and _read_csv keeps one row per ticker, so what
+    # the fund owes on the rest was missed (FEPI read $625M for $607M). Those rows come straight from the file.
+    path = os.path.join(HISTORY_DIR, f'holdings_{get_as_of_date()}.csv')
+    if os.path.exists(path):
+        with open(path, newline='', encoding='utf-8') as f:
+            for r in csv.DictReader(f):
+                if r.get('Ticker') == 'OTHER' and r.get('ETF Ticker') in funds_seen:
+                    mv_sum[r['ETF Ticker']] += _safe_float(r.get('Market Value', '0'))
 
     derived: dict[str, float | None] = {}
     for fund in funds_seen | set(FUND_AUM):
@@ -521,6 +534,8 @@ def _derive_fund_aum_map() -> dict[str, float | None]:
             derived[fund] = net_assets[fund] / 1e9
         elif mv_sum.get(fund, 0.0) > 0:
             derived[fund] = mv_sum[fund] / 1e9
+        elif fund in own_figure:
+            derived[fund] = own_figure[fund] / 1e9
         else:
             derived[fund] = FUND_AUM.get(fund)
     return derived
