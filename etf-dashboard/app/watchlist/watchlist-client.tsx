@@ -305,6 +305,37 @@ function WatchCard({ item }: { item: WatchItem }) {
     );
 }
 
+// ─── Moved notice ─────────────────────────────────────────────────────────────
+
+function MovedNotice({ items }: { items: WatchItem[] }) {
+    const [copied, setCopied] = useState<'no' | 'yes' | 'failed'>('no');
+    const list = [...new Set(items.map((i) => i.symbol))].join(', ');
+    const copy = () => {
+        if (!navigator.clipboard) return setCopied('failed');
+        navigator.clipboard.writeText(list).then(() => setCopied('yes'), () => setCopied('failed'));
+    };
+    return (
+        <div className="rounded-[14px] border border-tm-gold/40 bg-surface p-4 text-sm text-slate-200 flex flex-col gap-3">
+            <p>
+                TickerTrace now lives on TraderMatrix. {items.length > 0
+                    ? 'This list is saved only in this browser, so copy it before you go.'
+                    : 'The fund pages are still free there, no account needed.'}
+            </p>
+            {items.length > 0 && copied === 'failed' && <p className="select-all font-mono text-white">{list}</p>}
+            <div className="flex flex-wrap gap-3">
+                {items.length > 0 && (
+                    <button type="button" onClick={copy} aria-live="polite" className="min-h-11 px-4 rounded-xl border border-rule font-semibold hover:bg-surface-hover transition-colors">
+                        {copied === 'yes' ? 'Copied' : copied === 'failed' ? 'Copy it from above' : 'Copy my list'}
+                    </button>
+                )}
+                <a href="/funds" className="inline-flex items-center min-h-11 px-4 rounded-xl border border-rule font-semibold hover:bg-surface-hover transition-colors">
+                    Open the fund pages
+                </a>
+            </div>
+        </div>
+    );
+}
+
 // ─── Main exported component ──────────────────────────────────────────────────
 
 export function WatchlistClient() {
@@ -320,6 +351,8 @@ export function WatchlistClient() {
     return (
         <div className="min-h-dvh bg-canvas text-white">
             <div className="mx-auto max-w-5xl px-4 py-6 flex flex-col gap-6">
+                <MovedNotice items={items} />
+
                 {/* Header card */}
                 <div className="bg-surface border border-rule rounded-[14px] p-4 flex flex-wrap justify-between items-center gap-4">
                     <div>

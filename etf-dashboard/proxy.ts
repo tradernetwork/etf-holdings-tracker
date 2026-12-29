@@ -1,8 +1,14 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { checkRateLimit } from '@vercel/firewall';
+import { movedTo } from '@/lib/moved';
 import { slowDownHtml, trafficLogLine, visitorKind, type HitOutcome } from '@/lib/traffic';
 
-/** Runs in front of the per-stock and per-fund pages only (see matcher).
+/** Sends every page that moved to TraderMatrix there (lib/moved.ts), since 2026-12-29.
+ *  Undo: set REDIRECTS_TO_TRADERMATRIX=off on Vercel and redeploy. The redirect is a
+ *  301 for search engines, and browsers keep it for an hour only, so undoing works.
+ *  Each one is logged as a "[moved]" line; the visit itself is counted on TraderMatrix.
+ *
+ *  With redirects off, what is below runs again for the per-stock and per-fund pages.
  *
  *  1. Logs who asked: one "[traffic]" JSON line with user agent, IP, country,
  *     city, JA4 fingerprint and referer. Search the runtime logs for
@@ -24,6 +30,15 @@ const RATE_CHECK_TIMEOUT_MS = 750;
 export async function proxy(request: NextRequest) {
     const path = request.nextUrl.pathname;
     const kind = visitorKind(request.headers.get('user-agent'));
+
+    if (process.env.REDIRECTS_TO_TRADERMATRIX !== 'off' && (request.method === 'GET' || request.method === 'HEAD')) {
+        const to = movedTo(path, { q: request.nextUrl.searchParams.get('q'), tagged: kind !== 'search' });
+        if (to) {
+            console.log('[moved] ' + JSON.stringify({ path, kind, to }));
+            return NextResponse.redirect(to, { status: 301, headers: { 'cache-control': 'private, max-age=3600', vary: 'user-agent' } });
+        }
+    }
+    if (!/^\/(stocks|fund)\/[^/]+$/.test(path)) return NextResponse.next();
 
     let outcome: HitOutcome = 'pass';
     if (kind !== 'search' && process.env.VERCEL_ENV === 'production') {
@@ -55,18 +70,15 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-    // Page requests only (one path segment, so opengraph-image is not
-    // matched). Prefetches carry the next-router-prefetch header;
-    // they are skipped so a person hovering a list of tickers isn't counted
-    // as a crawler, and so the log stays one line per real page view.
+    // Pages only: no API, no built assets, and nothing with a file extension.
+    // /stocks and /fund are listed apart because a ticker can hold a dot (BRK.B).
+    // Prefetches carry the next-router-prefetch header; they are skipped so a
+    // person hovering a list of tickers isn't counted as a crawler.
+    // Written out in full: Next reads this at build time and cannot run code here.
     matcher: [
-        {
-            source: '/stocks/:ticker',
-            missing: [{ type: 'header', key: 'next-router-prefetch' }],
-        },
-        {
-            source: '/fund/:fund',
-            missing: [{ type: 'header', key: 'next-router-prefetch' }],
-        },
+        { source: '/', missing: [{ type: 'header', key: 'next-router-prefetch' }] },
+        { source: '/((?!api/|_next/|.*\\.).+)', missing: [{ type: 'header', key: 'next-router-prefetch' }] },
+        { source: '/stocks/:ticker', missing: [{ type: 'header', key: 'next-router-prefetch' }] },
+        { source: '/fund/:fund', missing: [{ type: 'header', key: 'next-router-prefetch' }] },
     ],
 };

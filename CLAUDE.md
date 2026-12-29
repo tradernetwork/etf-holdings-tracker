@@ -1,5 +1,8 @@
 # CLAUDE.md — TickerTrace Agent Context
 
+> **The website redirects to TraderMatrix since 2026-12-29** (`etf-dashboard/lib/moved.ts`, `proxy.ts`). Only `/watchlist`, `/privacy`, the API routes,
+> `/openapi.json` and `/llms.txt` still answer here. Undo: `REDIRECTS_TO_TRADERMATRIX=off` on Vercel (project `ticker-trace`) and redeploy.
+
 > **The live API runs on Railway since 2026-12-16 UTC.** `api.tickertrace.pro` is a CNAME to service
 > `tickertrace-api` (Railway project `traderdaddypro-options`), built from `Dockerfile.railway` on every push to
 > `main` that touches `railway.json`'s watch paths, including the daily holdings commit. SQLite lives on the volume

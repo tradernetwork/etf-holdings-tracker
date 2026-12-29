@@ -414,6 +414,12 @@ export default async function LandingPage() {
         <div className="max-w-2xl mx-auto space-y-4">
           <ChangelogEntry
             date="December 29, 2026"
+            tag="feature"
+            title="We moved in with TraderMatrix"
+            desc="The fund pages now live on TraderMatrix, still free, still no login. Every old link here sends you to the matching page over there. Your watchlist stays put, because it's saved only in your browser, and there's a button to copy it out. The API and the phone app keep working like before."
+          />
+          <ChangelogEntry
+            date="December 29, 2026"
             tag="housekeeping"
             title="No more referral code on our TraderMatrix links"
             desc="Every link from here to TraderMatrix used to carry my referral code. It's gone. We own both sites, so me getting credit for walking you across the hallway was a bit silly. The links now just say you came from TickerTrace so we can count visits. Nothing else changes and nothing costs more."

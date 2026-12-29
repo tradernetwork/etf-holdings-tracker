@@ -1,7 +1,7 @@
 /** One place for the TraderMatrix hand-off URL. The tag only says the visitor
  *  came from TickerTrace. No referral code since 2026-12-29 (owner decision):
  *  never add ?ref= here, tradermatrix.pro ignores UTM tags when it is present. */
-export const TM_TAG = 'utm_source=tickertrace&utm_medium=referral';
+export const TM_TAG = 'utm_source=tickertrace&utm_medium=site';
 export const TM_URL = `https://www.tradermatrix.pro/?${TM_TAG}`;
 
 /** The same destination with no tag. This is what goes in the rendered

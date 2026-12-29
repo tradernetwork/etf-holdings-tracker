@@ -11,10 +11,10 @@ test('crawler-visible hrefs carry no tag', () => {
 });
 
 test('click-time hrefs say the visit came from here, with no referral code', () => {
-    assert.equal(TM_URL, 'https://www.tradermatrix.pro/?utm_source=tickertrace&utm_medium=referral');
-    assert.equal(tmHref('amd'), 'https://www.tradermatrix.pro/live-flow/AMD?utm_source=tickertrace&utm_medium=referral');
+    assert.equal(TM_URL, 'https://www.tradermatrix.pro/?utm_source=tickertrace&utm_medium=site');
+    assert.equal(tmHref('amd'), 'https://www.tradermatrix.pro/live-flow/AMD?utm_source=tickertrace&utm_medium=site');
     assert.equal(tmHref('bad ticker!'), TM_URL);
     for (const t of ['AMD', 'BRK.B', '', undefined]) {
-        assert.equal(tmHref(t), `${tmCleanHref(t)}?utm_source=tickertrace&utm_medium=referral`);
+        assert.equal(tmHref(t), `${tmCleanHref(t)}?utm_source=tickertrace&utm_medium=site`);
     }
 });
