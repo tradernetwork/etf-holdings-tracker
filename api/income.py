@@ -39,8 +39,11 @@ Metric conventions
 
 from __future__ import annotations
 
+import csv
+import os
 from collections import defaultdict
 
+from . import data
 from .data import (
     _is_company_name,
     is_cash_name,
@@ -55,6 +58,7 @@ from .data import (
     _nullable_float,
     _safe_float,
     get_as_of_date,
+    get_available_dates,
     get_fund_category,
     get_latest_holdings,
 )
@@ -348,6 +352,9 @@ def _coverage_tiles(book: list[dict], options: list[dict], sleeves: dict[str, fl
     # denominator — they are the uncovered part of the sleeve.
     total_equity = sleeves.get('equity', 0.0)
     call_coverage = (covered_weight / total_equity * 100.0) if total_equity > 0 else None
+    # Calls on an index over a basket of its stocks (QYLD, SPYI) do cap the fund, but not stock by stock: 0% would be a lie.
+    if written_calls and covered_weight == 0:
+        call_coverage = None
 
     # M2 — weight-weighted moneyness of the written book (positive = ITM).
     mny_num = mny_den = 0.0
@@ -584,9 +591,27 @@ def build_positions(equities: list[dict], options: list[dict],
     return positions, others, summary
 
 
+def _latest_rows() -> list[dict]:
+    """The latest snapshot with every option leg.
+
+    get_latest_holdings keeps one row per (fund, ticker). REX and Global X publish every contract under the
+    ticker OTHER, so FEPI's 15 written calls came back as 1. Stock rows stay deduped; option rows come from
+    the file, as in effectiveness.py.
+    """
+    from effectiveness import _is_live
+
+    legs: list[dict] = []
+    dates = get_available_dates()
+    if dates:
+        with open(os.path.join(data.HISTORY_DIR, f'holdings_{dates[0]}.csv'), newline='', encoding='utf-8') as f:
+            # A contract the file still lists after it expired is no longer written.
+            legs = [r for r in csv.DictReader(f) if _is_option(r) and _is_live(r)]
+    return [r for r in get_latest_holdings() if not _is_option(r)] + legs
+
+
 def get_income_overview() -> dict:
     """Every option-income fund, one row each — the /income index."""
-    latest = get_latest_holdings()
+    latest = _latest_rows()
     by_fund: dict[str, list[dict]] = defaultdict(list)
     for r in latest:
         fund = r.get('ETF Ticker', '')
@@ -634,7 +659,7 @@ def get_income_fund(fund: str) -> dict | None:
     fund = fund.upper()
     if get_fund_category(fund) != 'option-income':
         return None
-    rows = [r for r in get_latest_holdings() if r.get('ETF Ticker', '') == fund]
+    rows = [r for r in _latest_rows() if r.get('ETF Ticker', '') == fund]
     if not rows:
         return None
     book = build_fund_book(fund, rows)

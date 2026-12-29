@@ -1558,7 +1558,9 @@ def compute_grade(metrics: dict, fund: str = '') -> tuple[str, float | None, dic
             weighted_sum += s * w
             weight_used += w
 
-    if weight_used == 0:
+    # No price for what the options are written on (index writers: QYLD, SPYI, QQQI) means the strikes cannot be
+    # judged. The rest of the metrics still produce a number, so all of Global X scored exactly 52.8: no grade.
+    if weight_used == 0 or scores['strikeSelection'] is None:
         return 'N/A', None, normalized
 
     composite = weighted_sum / weight_used

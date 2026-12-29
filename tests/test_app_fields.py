@@ -15,6 +15,7 @@ def snapshot(monkeypatch):
     rows = [row()]
     monkeypatch.setattr(data, 'get_latest_holdings', lambda: rows)
     monkeypatch.setattr(income, 'get_latest_holdings', lambda: rows)
+    monkeypatch.setattr(income, 'get_available_dates', lambda: [])  # option legs come from the file
     monkeypatch.setattr(data, 'get_previous_holdings', lambda: [])
     monkeypatch.setattr(data, 'get_as_of_date', lambda: '2026-10-09')
     monkeypatch.setattr(data, '_compute_streaks', lambda: {})

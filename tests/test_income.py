@@ -319,3 +319,14 @@ def test_positions_collapse_cash_and_tbills():
     positions, others, _ = income.build_positions(eq, [], nav=None)
     assert [p['ticker'] for p in positions] == ['AAA']
     assert {o['sleeve'] for o in others} == {'treasury', 'cash'}
+
+
+def test_every_contract_counts_when_a_fund_labels_them_all_other():
+    """REX and Global X publish each option under the ticker OTHER; one row per ticker kept 1 of FEPI's calls."""
+    funds = {f['fund']: f for f in income.get_income_overview()['funds']}
+    from effectiveness import _is_live, get_fund_options, get_holdings_for_date
+    from api.data import get_available_dates
+    rows = get_holdings_for_date(get_available_dates()[0])
+    for fund in ('FEPI', 'AIPI', 'QYLD', 'ULTY'):
+        assert funds[fund]['counts']['optionLegs'] == len([o for o in get_fund_options(rows, fund) if _is_live(o)])
+    assert funds['QYLD']['tiles']['callCoveragePct'] is None  # index calls: not measurable stock by stock

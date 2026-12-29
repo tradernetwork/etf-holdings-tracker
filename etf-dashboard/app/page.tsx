@@ -413,6 +413,12 @@ export default async function LandingPage() {
 
         <div className="max-w-2xl mx-auto space-y-4">
           <ChangelogEntry
+            date="December 29, 2026"
+            tag="bugfix"
+            title="We were grading index funds on options we couldn't price"
+            desc="QYLD, XYLD, RYLD and DJIA all had the exact same score, 52.8, a C. That should have been a clue. Their files don't give a price for the index they write calls on, so we had no way to judge the strikes, and we printed a grade anyway. Funds like that now say N/A. While I was in there: FEPI writes calls on 15 stocks and the income page said 1, because REX labels every contract OTHER and we kept one row per label. It now counts all of them, skips contracts that already expired, and stops telling you an index-call fund covers 0% of its stocks."
+          />
+          <ChangelogEntry
             date="December 28, 2026"
             tag="feature"
             title="Four State Street funds, because somebody else's list had them and ours didn't"

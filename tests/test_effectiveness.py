@@ -224,3 +224,13 @@ def test_kqqq_not_labelled_weekly():
         assert res['peerGroup'] == e._cadence_label(res['writeCadenceDays'])
     else:
         assert res['peerGroup'] == 'biweekly'  # profile fallback
+
+
+def test_no_grade_when_the_strikes_cannot_be_judged():
+    """Index writers have no underlying price in the file; every Global X fund scored exactly 52.8."""
+    from effectiveness import compute_grade
+    metrics = {'strikeSelection': {'score': None, 'writtenCount': 1}, 'dteManagement': {'score': 88.5},
+               'spreadEfficiency': {'score': 22.8}, 'hedgeRatio': {'score': 51.6}}
+    assert compute_grade(metrics, 'QYLD')[:2] == ('N/A', None)
+    metrics['strikeSelection']['score'] = 70
+    assert compute_grade(metrics, 'QYLD')[0] != 'N/A'
