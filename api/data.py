@@ -2122,6 +2122,7 @@ def _signals_from(changes: list[dict], streaks: dict[tuple[str, str], int] | Non
         entry['sector'] = c['sector'] or entry['sector']
         entry['fundDetails'].append({
             'fund': c['fund'],
+            'provider': FUND_PROVIDERS.get(c['fund'], c['fund']),
             'weightDelta': c['activeWeightDelta'],
             'rawWeightDelta': c['weightDelta'],
             'activeWeightDelta': c['activeWeightDelta'],

@@ -766,3 +766,11 @@ def test_holdings_endpoint_fund_param_and_header():
     body = r.json()
     assert body["fund"] == "ARKK" and all(h["fund"] == "ARKK" for h in body["holdings"])
     assert c.get("/api/v1/holdings?fund=bad!!").status_code == 422   # all /holdings validation is 422
+
+
+def test_signals_name_the_company_behind_each_fund():
+    """A reader that leaves funds out (no shares traded) must still be able to count the companies left."""
+    from api import data as _data
+    for side in ('buying', 'selling'):
+        for s in _data.get_signals()[side]:
+            assert {f["provider"] for f in s["fundDetails"]} == set(s["providers"])
