@@ -2,10 +2,9 @@
   "fund": "ULTY",
   "groupBy": "sector",
   "blurb": "ULTY actively rotates a high-IV large-cap basket by IV/momentum \u2014 this tracks its sector tilt and which names rotate in and out over time.",
-  "asOf": "2026-12-24",
+  "asOf": "2026-12-28",
   "holdings": 29,
   "dates": [
-    "2026-10-10",
     "2026-10-16",
     "2026-10-23",
     "2026-10-30",
@@ -16,7 +15,8 @@
     "2026-12-04",
     "2026-12-11",
     "2026-12-18",
-    "2026-12-24"
+    "2026-12-24",
+    "2026-12-28"
   ],
   "themes": [
     "Technology",
@@ -30,20 +30,6 @@
     "Crypto"
   ],
   "timeline": [
-    {
-      "date": "2026-10-10",
-      "weights": {
-        "Uncategorized": 14.491744273514826,
-        "Financials": 3.7853020693238593,
-        "Technology": 44.85231567041931,
-        "Materials": 8.544036091452263,
-        "Industrials": 10.138885457231414,
-        "Consumer": 4.129791931512231,
-        "Communications": 7.548886196115643,
-        "Healthcare": 3.208672541823558,
-        "Crypto": 3.0244193844120764
-      }
-    },
     {
       "date": "2026-10-16",
       "weights": {
@@ -197,18 +183,32 @@
         "Communications": 4.125159557061461,
         "Crypto": 1.8864990103708508
       }
+    },
+    {
+      "date": "2026-12-28",
+      "weights": {
+        "Technology": 38.77225551150935,
+        "Financials": 3.7589878258315257,
+        "Materials": 5.761928418122265,
+        "Industrials": 8.263160847329871,
+        "Uncategorized": 24.39541314230813,
+        "Consumer": 8.430895759052435,
+        "Communications": 4.101550009452738,
+        "Healthcare": 3.192288638360256,
+        "Crypto": 1.8273940180682247
+      }
     }
   ],
   "currentThemes": {
-    "Technology": 38.7,
-    "Uncategorized": 24.6,
+    "Technology": 38.8,
+    "Uncategorized": 24.4,
     "Consumer": 8.4,
-    "Industrials": 8.2,
-    "Materials": 5.9,
+    "Industrials": 8.3,
+    "Materials": 5.8,
     "Communications": 4.1,
-    "Financials": 3.9,
+    "Financials": 3.8,
     "Healthcare": 3.2,
-    "Crypto": 1.9
+    "Crypto": 1.8
   },
   "churnSincePrior": {
     "added": [],

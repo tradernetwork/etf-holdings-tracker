@@ -1,161 +1,161 @@
 symbol,leverage,underlying,group,issuer,avg_shares_20d,avg_dollar_vol_20d,last,bucket
-AAOZ,-2.0,AAOI,single-stock,Tradr,438689.8,15967124.8,43.27,AAOI
+AAOZ,-2.0,AAOI,single-stock,Tradr,312415.0,11159107.4,42.58,AAOI
 AAPD,-1.0,AAPL,single-stock,Direxion,12970925.2,130090721.5,10.07,AAPL
-AIBD,-2.0,AI & Big Data index,sector,Direxion,11700.1,682718.3,51.97,AI & Big Data index
-AIQD,-3.0,AI index,sector,MicroSectors,2957.2,172915.8,40.77,AI index
+AIBD,-2.0,AI & Big Data index,sector,Direxion,7390.0,415487.9,50.38,AI & Big Data index
+AIQD,-3.0,AI index,sector,MicroSectors,2820.0,162570.4,41.97,AI index
 AMDD,-1.0,AMD,single-stock,Direxion,777890.6,20429837.9,23.75,AMD
 AMZD,-1.0,AMZN,single-stock,Direxion,12203602.2,102096463.5,7.87,AMZN
 AMZO,-2.0,AMZN,single-stock,Tradr,113915.0,1549948.0,13.05,AMZN
-APLZ,-2.0,APLD,single-stock,Tradr,67795.6,2282882.5,46.35,APLD
-AVS,-1.0,AVGO,single-stock,Direxion,11265675.0,95735834.0,8.03,AVGO
+APLZ,-2.0,APLD,single-stock,Tradr,62180.0,2000343.4,35.25,APLD
+AVS,-1.0,AVGO,single-stock,Direxion,6685070.0,51900630.6,6.61,AVGO
 AXTQ,-2.0,AXTI,single-stock,Tradr,418240.0,16640858.0,53.01,AXTI
-BERZ,-3.0,FANG+ & Innovation,sector,MicroSectors,43569.2,1045074.4,20.13,FANG+
+BERZ,-3.0,FANG+ & Innovation,sector,MicroSectors,41645.0,955350.7,19.43,FANG+
 BEZ,-2.0,BE,single-stock,Tradr,8862888.5,32619094.8,3.06,BE
-BIS,-2.0,IBB,sector,ProShares,10755.0,114891.0,11.63,IBB
-BITI,-1.0,BTC,crypto,ProShares,751879.8,41609190.3,58.83,BTC
-BMNZ,-2.0,BMNR,single-stock,Defiance,2030316.9,25234301.9,10.66,BMNR
-BNKD,-3.0,Big US Banks,sector,MicroSectors,890.8,38228.5,43.27,Big US Banks
+BIS,-2.0,IBB,sector,ProShares,18280.0,177520.0,9.63,IBB
+BITI,-1.0,BTC,crypto,ProShares,706575.0,39825824.6,54.42,BTC
+BMNZ,-2.0,BMNR,single-stock,Defiance,1806990.0,22356465.4,9.29,BMNR
+BNKD,-3.0,Big US Banks,sector,MicroSectors,900.0,38704.8,42.12,Big US Banks
 BRZD,-3.0,Brazil,country,MicroSectors,7535.0,273434.0,52.34,Brazil
-BTCZ,-2.0,BTC,crypto,T-REX,11532766.9,76926577.0,8.05,BTC
+BTCZ,-2.0,BTC,crypto,T-REX,9043415.0,63957419.7,7.24,BTC
 BZQ,-2.0,EWZ,country,ProShares,7998.9,178069.0,22.58,Brazil
-CARD,-3.0,Auto industry,sector,MicroSectors,9673.0,24443.7,2.32,Auto industry
+CARD,-3.0,Auto industry,sector,MicroSectors,8310.0,20988.7,2.3,Auto industry
 CBRZ,-2.0,CBRS,single-stock,Tradr,1447198.9,12889064.6,6.79,CBRS
 COHQ,-2.0,COHR,single-stock,Tradr,74250.0,2585029.0,31.54,COHR
-CONI,-2.0,COIN,single-stock,GraniteShares,84757.4,5233380.0,62.0,COIN
+CONI,-2.0,COIN,single-stock,GraniteShares,78780.0,4845470.4,58.0,COIN
 CORD,-2.0,CRWV,single-stock,T-REX,24178595.0,121441600.0,5.63,CRWV
-CRCD,-2.0,CRCL,single-stock,T-REX,2717645.0,7367400.0,4.6,CRCL
+CRCD,-2.0,CRCL,single-stock,T-REX,1134800.0,5754436.8,2.76,CRCL
 CSCS,-1.0,CSCO,single-stock,Direxion,20078.2,237373.6,11.21,CSCO
 DAMD,-2.0,AMD,single-stock,Defiance,9075385.0,87645451.0,9.39,AMD
-DGZ,-1.0,Gold,commodity,DB,2491.3,16064.1,6.09,Gold
-DOG,-1.0,DIA,index,ProShares,11256335.0,248325438.0,23.19,DIA
+DGZ,-1.0,Gold,commodity,DB,940.0,5710.3,6.08,Gold
+DOG,-1.0,DIA,index,ProShares,7537325.0,172363058.9,22.38,DIA
 DRIP,-2.0,XOP,sector,Direxion,611433.6,26369905.4,42.49,Oil & gas E&P
-DRV,-3.0,Real estate (XLRE),sector,Direxion,84689.9,1586557.4,17.96,Real estate
-DSPC,-1.0,SPCX (SpaceX),single-stock,Leverage Shares,23319.6,319490.3,12.72,SPCX (SpaceX)
-DUG,-2.0,Energy (XLE),sector,ProShares,265460.0,7376916.0,31.03,Energy
+DRV,-3.0,Real estate (XLRE),sector,Direxion,94560.0,1743231.1,16.84,Real estate
+DSPC,-1.0,SPCX (SpaceX),single-stock,Leverage Shares,23705.0,319454.6,12.3,SPCX (SpaceX)
+DUG,-2.0,Energy (XLE),sector,ProShares,143340.0,4476261.7,28.66,Energy
 DULL,-3.0,Gold,commodity,MicroSectors,8247.8,749710.9,92.1,Gold
 DUST,-2.0,GDX,sector,Direxion,800542.0,34622738.6,44.51,Gold miners
-DXD,-2.0,DIA,index,ProShares,225913.0,8543051.4,37.75,DIA
+DXD,-2.0,DIA,index,ProShares,180815.0,6860576.4,36.32,DIA
 DZZ,-2.0,Gold,commodity,DB,6040.0,10164.0,1.65,Gold
 EDZ,-3.0,EEM,country,Direxion,174857.1,3400097.7,20.13,EEM
 EEV,-2.0,EEM,country,ProShares,11295.0,144734.0,14.38,EEM
 EFU,-2.0,EFA,country,ProShares,28948.4,226886.2,7.95,EFA
-EFZ,-1.0,EFA,country,ProShares,14944.8,360897.4,24.14,EFA
-EPV,-2.0,Europe (VGK),country,ProShares,10842.5,214478.3,19.66,Europe (VGK)
+EFZ,-1.0,EFA,country,ProShares,19320.0,466482.3,23.69,EFA
+EPV,-2.0,Europe (VGK),country,ProShares,9230.0,182542.1,18.86,Europe (VGK)
 ERY,-2.0,Energy (XLE),sector,Direxion,19807094.5,188441814.8,9.14,Energy
-ETHD,-2.0,ETH,crypto,ProShares,396779.7,23885557.4,58.61,ETH
-EUM,-1.0,EEM,country,ProShares,99172.2,1762440.3,18.07,EEM
-EUO,-2.0,EUR/USD,currency,ProShares,31288.5,1100170.6,35.71,EUR/USD
-EWV,-2.0,EWJ,country,ProShares,12853.8,241184.7,18.29,Japan
-FAZ,-3.0,Financials (XLF),sector,Direxion,1349185.4,48022021.7,35.1,Financials
-FLYD,-3.0,Travel,sector,MicroSectors,531.5,23714.6,43.9,Travel
-FNGD,-3.0,FANG+,sector,MicroSectors,285233.5,9476880.7,26.58,FANG+
-FXP,-2.0,China 50 (FXI),country,ProShares,4526.6,116795.2,25.21,China
-GDXD,-3.0,GDX,sector,MicroSectors,1068457.4,25014237.6,24.07,Gold miners
-GGLS,-1.0,GOOGL,single-stock,Direxion,40090.5,2780499.1,67.03,GOOGL
-GLL,-2.0,Gold,commodity,ProShares,2298791.9,72093186.1,32.67,Gold
-HIBS,-3.0,S&P 500 High Beta,index,Direxion,231383.4,4828345.2,17.68,S&P 500 High Beta
-IONZ,-2.0,IONQ,single-stock,Defiance,1013777.8,16521205.6,12.73,IONQ
-IREZ,-2.0,IREN,single-stock,Tradr,791039.4,21366244.6,27.52,IREN
-JDST,-2.0,GDXJ,sector,Direxion,367715.4,11474060.9,31.23,Gold miners (junior)
-JETD,-3.0,Airlines (JETS),sector,MicroSectors,40429.2,116871.4,2.9,Airlines (JETS)
-JPND,-3.0,Japan,country,MicroSectors,345.5,19770.1,53.07,Japan
-KOLD,-2.0,Natural gas,commodity,ProShares,2964870.3,79404874.0,26.74,Natural gas
-LABD,-3.0,XBI,sector,Direxion,23449744.5,139631409.4,6.27,XBI
-LITZ,-2.0,LITE,single-stock,Tradr,531935.8,5073563.1,3.51,LITE
-LOFD,-2.0,SPCX (SpaceX),single-stock,Direxion,210104.9,1231515.7,4.98,SPCX (SpaceX)
-LQDD,-3.0,LQD,bond,MicroSectors,159.9,8245.8,51.8,LQD
-METD,-1.0,META,single-stock,Direxion,306677.8,4219522.7,12.34,META
-METQ,-2.0,META,single-stock,Tradr,85866.2,1186931.8,11.18,META
-MSFD,-1.0,MSFT,single-stock,Direxion,1809582.4,20026721.4,11.05,MSFT
-MSTZ,-2.0,MSTR,single-stock,T-REX,23783935.7,218336102.3,10.73,MSTR
-MUD,-1.0,MU,single-stock,Direxion,8799877.8,94779048.0,10.16,MU
-MUZ,-2.0,MU,single-stock,Defiance,18810418.2,139919409.9,6.26,MU
-MYY,-1.0,MDY,index,ProShares,46723.9,749270.6,16.3,Mid cap 400
-MZZ,-2.0,MDY,index,ProShares,2341.1,61824.0,26.94,Mid cap 400
-NBIZ,-2.0,NBIS,single-stock,Tradr,1472833.2,65024835.6,37.18,NBIS
-NFXS,-1.0,NFLX,single-stock,Direxion,19533.8,487038.8,23.14,NFLX
-NRGD,-3.0,Big US Oil,sector,MicroSectors,17105.0,257198.1,13.52,Energy
-NVD,-2.0,NVDA,single-stock,GraniteShares,46996841.6,246016100.2,5.16,NVDA
-NVDD,-1.0,NVDA,single-stock,Direxion,250055.8,10022731.7,40.66,NVDA
-NVDQ,-2.0,NVDA,single-stock,T-REX,4282358.5,49430313.3,11.44,NVDA
-NVDS,-1.5,NVDA,single-stock,Tradr,491852.8,12980534.0,26.56,NVDA
-OILD,-3.0,XOP,sector,MicroSectors,27456.9,884583.8,29.59,Oil & gas E&P
-ORCS,-1.0,ORCL,single-stock,Direxion,69003.7,2442968.1,31.91,ORCL
-ORCZ,-2.0,ORCL,single-stock,Tradr,421439.8,8457773.2,16.4,ORCL
-PALD,-1.0,PANW,single-stock,Direxion,1134970.2,8416336.4,6.86,PANW
-PLTD,-1.0,PLTR,single-stock,Direxion,31482829.1,148638148.8,4.12,PLTR
-PLTZ,-2.0,PLTR,single-stock,Defiance,2591831.3,17123996.5,5.17,PLTR
-PSQ,-1.0,QQQ,index,ProShares,11826946.2,330038097.0,27.14,QQQ
-PST,-2.0,IEF,bond,ProShares,3218.9,77540.1,24.4,7-10yr Treasury
-QBTZ,-2.0,QBTS,single-stock,Defiance,160256.0,4246612.2,21.31,QBTS
-QCMD,-1.0,QCOM,single-stock,Direxion,9763.2,162605.9,16.86,QCOM
-QID,-2.0,QQQ,index,ProShares,4180622.5,271174612.7,61.0,QQQ
-QQDN,-2.0,QQQ Mega,index,ProShares,2775.7,69052.9,23.7,QQQ
-QQQD,-1.0,Magnificent 7,index,Direxion,90783.9,1171251.1,12.58,Magnificent 7
-RAMZ,-2.0,DRAM,sector,T-REX,390287.8,6788882.4,16.36,DRAM
-REK,-1.0,Real estate (IYR),sector,ProShares,12201.9,192291.4,15.54,Real estate
-REW,-2.0,Technology (IYW),sector,ProShares,25687.1,715266.9,26.16,Technology
-RGTZ,-2.0,RGTI,single-stock,Defiance,792942.0,10536816.7,10.05,RGTI
-RWM,-1.0,IWM,index,ProShares,2583145.7,77191691.7,30.16,IWM
-RXD,-2.0,Health care (IYH),sector,ProShares,27647.7,354875.7,13.09,Health care
-SARK,-1.0,ARKK,sector,Tradr,99773.9,2814747.5,26.67,ARKK
-SBB,-1.0,IJR,index,ProShares,3418.3,83257.0,24.59,Small cap 600
-SBIT,-2.0,BTC,crypto,ProShares,1428181.8,108474078.4,84.55,BTC
-SCC,-2.0,Consumer discretionary,sector,ProShares,7142.3,100906.4,13.85,Consumer discretionary
-SCO,-2.0,Crude oil,commodity,ProShares,2535979.8,52962006.6,19.62,Crude oil
-SDD,-2.0,IJR,index,ProShares,3730.8,35451.0,9.82,Small cap 600
-SDOW,-3.0,DIA,index,ProShares,3060036.5,83506328.5,27.27,DIA
-SDP,-2.0,Utilities,sector,ProShares,8500.0,197258.7,23.33,Utilities
-SDS,-2.0,SPY,index,ProShares,3523537.6,214414027.1,58.87,SPY
-SEF,-1.0,Financials,sector,ProShares,23411.5,722280.3,30.68,Financials
-SETH,-1.0,ETH,crypto,ProShares,20806.2,1037938.4,51.83,ETH
-SH,-1.0,SPY,index,ProShares,8092731.7,278842162.1,33.99,SPY
-SIJ,-2.0,Industrials,sector,ProShares,5519.9,104056.2,18.79,Industrials
-SKDD,-2.0,SK Hynix,single-stock,GraniteShares,2886283.1,22354891.6,7.36,SK Hynix
-SKF,-2.0,Financials (IYF),sector,ProShares,36110.3,889638.0,24.44,Financials
-SKHQ,-2.0,SK Hynix,single-stock,Leverage Shares,12945.3,150097.8,10.85,SK Hynix
-SKHZ,-1.0,SK Hynix,single-stock,Leverage Shares,522997.0,5922209.4,11.12,SK Hynix
-SKRE,-2.0,KRE,sector,Tuttle,471143.7,3842738.1,9.16,KRE
-SMCZ,-2.0,SMCI,single-stock,Defiance,336593.0,2685419.1,6.45,SMCI
-SMDD,-3.0,MDY,index,ProShares,17430.3,324177.1,18.52,Mid cap 400
-SMHD,-3.0,Semiconductors,sector,MicroSectors,1040.1,49820.6,42.28,Semiconductors
-SMN,-2.0,Materials,sector,ProShares,8443.2,183674.1,21.13,Materials
-SMST,-2.0,MSTR,single-stock,Defiance,491213.5,21309381.0,50.86,MSTR
-SNDQ,-2.0,SNDK,single-stock,Tradr,11455851.3,329114519.9,26.42,SNDK
-SNK,-2.0,SPCX (SpaceX),single-stock,GraniteShares,1119547.7,15091549.8,11.21,SPCX (SpaceX)
-SOXS,-3.0,SOXX,sector,Direxion,115124879.0,5334285265.4,38.17,Semiconductors
-SPCG,-2.0,SPCX (SpaceX),single-stock,Tradr,739295.8,10563261.6,11.91,SPCX (SpaceX)
-SPCQ,-2.0,SPCX (SpaceX),single-stock,Defiance,1160353.1,11298608.9,7.84,SPCX (SpaceX)
-SPDN,-1.0,SPY,index,Direxion,116286804.8,1052228104.4,8.9,SPY
-SPXS,-3.0,SPY,index,Direxion,10745388.0,307232153.4,27.22,SPY
-SPXU,-3.0,SPY,index,ProShares,7073905.7,284051852.3,38.24,SPY
-SQQQ,-3.0,QQQ,index,ProShares,59298821.4,2697456373.2,41.01,QQQ
-SRS,-2.0,Real estate (IYR),sector,ProShares,8235.9,331908.6,39.16,Real estate
-SRTY,-3.0,IWM,index,ProShares,1113089.0,31845708.4,29.32,IWM
-SSG,-2.0,Semiconductors,sector,ProShares,356257.5,11498845.4,28.74,Semiconductors
-SSPC,-2.0,SPCX (SpaceX),single-stock,Leverage Shares,8587198.1,70906277.9,6.83,SPCX (SpaceX)
-SVIX,-1.0,VIX futures,volatility,Volatility Shares,7662307.5,138828864.1,19.83,VIX futures
-SZK,-2.0,Consumer staples,sector,ProShares,23174.0,410711.0,18.46,Consumer staples
-TBF,-1.0,TLT,bond,ProShares,190266.9,4869417.0,25.98,20+yr Treasury
-TBT,-2.0,TLT,bond,ProShares,172431.1,6623791.1,39.55,20+yr Treasury
-TBX,-1.0,IEF,bond,ProShares,26792.2,784715.4,29.41,7-10yr Treasury
-TECS,-3.0,Technology (XLK),sector,Direxion,572567.6,45180041.3,68.81,Technology
-TMV,-3.0,TLT,bond,Direxion,845917.9,36708461.6,44.81,20+yr Treasury
-TPEI,-3.0,Taiwan,country,MicroSectors,625.4,28563.3,39.18,Taiwan
-TSDD,-2.0,TSLA,single-stock,GraniteShares,6626780.0,38249591.6,5.36,TSLA
-TSLQ,-2.0,TSLA,single-stock,Tradr,6173811.1,84041655.2,11.11,TSLA
-TSLS,-1.0,TSLA,single-stock,Direxion,152244.7,7685936.1,49.06,TSLA
-TSLZ,-2.0,TSLA,single-stock,T-REX,2484964.8,21533962.4,8.06,TSLA
-TSMZ,-1.0,TSM,single-stock,Direxion,200298.1,1768463.7,8.73,TSM
-TTT,-3.0,TLT,bond,ProShares,4831.5,365656.6,78.58,20+yr Treasury
-TTXD,-1.0,Tech Top 5,index,Direxion,6090.4,94439.9,14.58,Tech Top 5
-TWM,-2.0,IWM,index,ProShares,491609.6,12589586.6,26.01,IWM
-TYO,-3.0,IEF,bond,Direxion,8004.7,118105.5,14.8,7-10yr Treasury
-TZA,-3.0,IWM,index,Direxion,3088102.9,156613000.8,51.99,IWM
-WEBS,-3.0,Internet (FDN),sector,Direxion,36918.1,638390.8,14.0,Internet (FDN)
-WTID,-3.0,Energy,sector,MicroSectors,99637.4,296540.2,2.7,Energy
-XLCD,-3.0,Communication services,sector,MicroSectors,1278.8,57327.7,39.92,Communication services
-YANG,-3.0,China (FXI),country,Direxion,888675.1,36050556.1,38.83,China
-YCS,-2.0,JPY/USD,currency,ProShares,7170.7,411211.3,57.88,JPY/USD
-YXI,-1.0,China 50 (FXI),country,ProShares,2839.0,69986.2,24.35,China
-ZSL,-2.0,Silver,commodity,ProShares,1339462.1,64083473.2,51.64,Silver
+ETHD,-2.0,ETH,crypto,ProShares,382175.0,23011667.9,49.98,ETH
+EUM,-1.0,EEM,country,ProShares,105655.0,1877122.0,17.77,EEM
+EUO,-2.0,EUR/USD,currency,ProShares,31420.0,1108139.2,35.97,EUR/USD
+EWV,-2.0,EWJ,country,ProShares,11120.0,205677.1,18.02,Japan
+FAZ,-3.0,Financials (XLF),sector,Direxion,1212150.0,43533471.8,33.61,Financials
+FLYD,-3.0,Travel,sector,MicroSectors,590.0,26243.8,43.76,Travel
+FNGD,-3.0,FANG+,sector,MicroSectors,241400.0,7744019.7,25.68,FANG+
+FXP,-2.0,China 50 (FXI),country,ProShares,3845.0,99173.6,24.54,China
+GDXD,-3.0,GDX,sector,MicroSectors,995660.0,22502067.2,23.45,Gold miners
+GGLS,-1.0,GOOGL,single-stock,Direxion,34520.0,2376297.8,66.83,GOOGL
+GLL,-2.0,Gold,commodity,ProShares,1747525.0,53721434.9,32.75,Gold
+HIBS,-3.0,S&P 500 High Beta,index,Direxion,218980.0,4342991.1,16.95,S&P 500 High Beta
+IONZ,-2.0,IONQ,single-stock,Defiance,1046225.0,16306718.8,15.27,IONQ
+IREZ,-2.0,IREN,single-stock,Tradr,807875.0,20381954.2,20.54,IREN
+JDST,-2.0,GDXJ,sector,Direxion,335110.0,10031459.1,31.0,Gold miners (junior)
+JETD,-3.0,Airlines (JETS),sector,MicroSectors,34325.0,97879.8,2.7,Airlines (JETS)
+JPND,-3.0,Japan,country,MicroSectors,320.0,18131.1,53.08,Japan
+KOLD,-2.0,Natural gas,commodity,ProShares,2685260.0,72113393.1,30.32,Natural gas
+LABD,-3.0,XBI,sector,Direxion,21370610.0,126665417.5,6.34,XBI
+LITZ,-2.0,LITE,single-stock,Tradr,646630.0,4538243.3,3.45,LITE
+LOFD,-2.0,SPCX (SpaceX),single-stock,Direxion,215425.0,1198432.5,4.71,SPCX (SpaceX)
+LQDD,-3.0,LQD,bond,MicroSectors,160.0,8260.9,52.09,LQD
+METD,-1.0,META,single-stock,Direxion,290010.0,3902077.3,12.4,META
+METQ,-2.0,META,single-stock,Tradr,95020.0,1251346.1,11.3,META
+MSFD,-1.0,MSFT,single-stock,Direxion,1592105.0,17893435.3,10.9,MSFT
+MSTZ,-2.0,MSTR,single-stock,T-REX,21549245.0,204954935.0,9.04,MSTR
+MUD,-1.0,MU,single-stock,Direxion,8781710.0,92665943.1,10.51,MU
+MUZ,-2.0,MU,single-stock,Defiance,19031760.0,132025200.6,6.72,MU
+MYY,-1.0,MDY,index,ProShares,42010.0,673356.1,16.02,Mid cap 400
+MZZ,-2.0,MDY,index,ProShares,1885.0,49643.9,26.08,Mid cap 400
+NBIZ,-2.0,NBIS,single-stock,Tradr,1370955.0,56924195.3,36.52,NBIS
+NFXS,-1.0,NFLX,single-stock,Direxion,16965.0,420322.3,22.77,NFLX
+NRGD,-3.0,Big US Oil,sector,MicroSectors,16010.0,239523.3,12.98,Energy
+NVD,-2.0,NVDA,single-stock,GraniteShares,44387390.0,235440619.9,4.66,NVDA
+NVDD,-1.0,NVDA,single-stock,Direxion,200600.0,8230635.3,38.71,NVDA
+NVDQ,-2.0,NVDA,single-stock,T-REX,3431230.0,40871832.2,10.34,NVDA
+NVDS,-1.5,NVDA,single-stock,Tradr,422010.0,11304529.6,22.33,NVDA
+OILD,-3.0,XOP,sector,MicroSectors,28025.0,893379.7,28.57,Oil & gas E&P
+ORCS,-1.0,ORCL,single-stock,Direxion,73140.0,2544142.4,31.81,ORCL
+ORCZ,-2.0,ORCL,single-stock,Tradr,405570.0,7994646.0,16.3,ORCL
+PALD,-1.0,PANW,single-stock,Direxion,1209655.0,8864334.1,6.76,PANW
+PLTD,-1.0,PLTR,single-stock,Direxion,28238305.0,129609653.0,4.08,PLTR
+PLTZ,-2.0,PLTR,single-stock,Defiance,2661075.0,16419489.0,5.06,PLTR
+PSQ,-1.0,QQQ,index,ProShares,11209170.0,309537422.0,26.38,QQQ
+PST,-2.0,IEF,bond,ProShares,3920.0,94602.8,24.23,7-10yr Treasury
+QBTZ,-2.0,QBTS,single-stock,Defiance,159815.0,3885454.4,24.15,QBTS
+QCMD,-1.0,QCOM,single-stock,Direxion,8255.0,138054.5,16.34,QCOM
+QID,-2.0,QQQ,index,ProShares,3860230.0,246834543.3,58.4,QQQ
+QQDN,-2.0,QQQ Mega,index,ProShares,2250.0,56352.8,22.86,QQQ
+QQQD,-1.0,Magnificent 7,index,Direxion,86140.0,1109887.0,12.51,Magnificent 7
+RAMZ,-2.0,DRAM,sector,T-REX,355900.0,5786761.7,16.6,DRAM
+REK,-1.0,Real estate (IYR),sector,ProShares,11365.0,178115.6,15.06,Real estate
+REW,-2.0,Technology (IYW),sector,ProShares,24035.0,658267.3,24.97,Technology
+RGTZ,-2.0,RGTI,single-stock,Defiance,847795.0,10643792.8,12.15,RGTI
+RWM,-1.0,IWM,index,ProShares,2347865.0,70164499.7,29.68,IWM
+RXD,-2.0,Health care (IYH),sector,ProShares,24670.0,318232.5,12.57,Health care
+SARK,-1.0,ARKK,sector,Tradr,90890.0,2516124.2,26.44,ARKK
+SBB,-1.0,IJR,index,ProShares,3685.0,89732.2,24.17,Small cap 600
+SBIT,-2.0,BTC,crypto,ProShares,1351390.0,106392656.7,75.96,BTC
+SCC,-2.0,Consumer discretionary,sector,ProShares,6670.0,94222.2,13.58,Consumer discretionary
+SCO,-2.0,Crude oil,commodity,ProShares,2359550.0,49239035.0,20.88,Crude oil
+SDD,-2.0,IJR,index,ProShares,2900.0,27671.8,9.55,Small cap 600
+SDOW,-3.0,DIA,index,ProShares,2717475.0,74210875.5,25.85,DIA
+SDP,-2.0,Utilities,sector,ProShares,8430.0,195371.0,22.61,Utilities
+SDS,-2.0,SPY,index,ProShares,3134515.0,189960417.8,56.48,SPY
+SEF,-1.0,Financials,sector,ProShares,20935.0,648041.4,29.91,Financials
+SETH,-1.0,ETH,crypto,ProShares,18965.0,958049.9,48.95,ETH
+SH,-1.0,SPY,index,ProShares,7381990.0,253652846.1,33.21,SPY
+SIJ,-2.0,Industrials,sector,ProShares,4380.0,81339.7,17.75,Industrials
+SKDD,-2.0,SK Hynix,single-stock,GraniteShares,2870955.0,21191961.2,7.72,SK Hynix
+SKF,-2.0,Financials (IYF),sector,ProShares,35825.0,883983.9,23.46,Financials
+SKHQ,-2.0,SK Hynix,single-stock,Leverage Shares,10700.0,112393.5,11.38,SK Hynix
+SKHZ,-1.0,SK Hynix,single-stock,Leverage Shares,461240.0,5042684.7,11.39,SK Hynix
+SKRE,-2.0,KRE,sector,Tuttle,478510.0,3987225.4,8.87,KRE
+SMCZ,-2.0,SMCI,single-stock,Defiance,383405.0,2827501.6,5.89,SMCI
+SMDD,-3.0,MDY,index,ProShares,19505.0,361128.5,17.68,Mid cap 400
+SMHD,-3.0,Semiconductors,sector,MicroSectors,970.0,44882.7,39.93,Semiconductors
+SMN,-2.0,Materials,sector,ProShares,8330.0,181321.5,19.59,Materials
+SMST,-2.0,MSTR,single-stock,Defiance,423705.0,19226244.0,42.62,MSTR
+SNDQ,-2.0,SNDK,single-stock,Tradr,10711130.0,283764940.0,25.5,SNDK
+SNK,-2.0,SPCX (SpaceX),single-stock,GraniteShares,988795.0,12356828.7,10.57,SPCX (SpaceX)
+SOXS,-3.0,SOXX,sector,Direxion,109885590.0,4736629119.3,36.15,Semiconductors
+SPCG,-2.0,SPCX (SpaceX),single-stock,Tradr,647820.0,8630668.2,10.26,SPCX (SpaceX)
+SPCQ,-2.0,SPCX (SpaceX),single-stock,Defiance,922775.0,8339866.1,7.38,SPCX (SpaceX)
+SPDN,-1.0,SPY,index,Direxion,93706795.0,847475214.3,8.79,SPY
+SPXS,-3.0,SPY,index,Direxion,9025255.0,255737270.8,26.1,SPY
+SPXU,-3.0,SPY,index,ProShares,5936235.0,236130723.7,36.05,SPY
+SQQQ,-3.0,QQQ,index,ProShares,53930480.0,2390390709.2,38.46,QQQ
+SRS,-2.0,Real estate (IYR),sector,ProShares,8470.0,337681.9,37.04,Real estate
+SRTY,-3.0,IWM,index,ProShares,902910.0,25818349.1,28.43,IWM
+SSG,-2.0,Semiconductors,sector,ProShares,314970.0,9887951.8,26.62,Semiconductors
+SSPC,-2.0,SPCX (SpaceX),single-stock,Leverage Shares,7703560.0,59386751.2,6.45,SPCX (SpaceX)
+SVIX,-1.0,VIX futures,volatility,Volatility Shares,6059660.0,113520093.2,21.36,VIX futures
+SZK,-2.0,Consumer staples,sector,ProShares,19630.0,350860.8,17.8,Consumer staples
+TBF,-1.0,TLT,bond,ProShares,183555.0,4701766.5,25.72,20+yr Treasury
+TBT,-2.0,TLT,bond,ProShares,169930.0,6589968.9,39.53,20+yr Treasury
+TBX,-1.0,IEF,bond,ProShares,26695.0,781862.9,29.12,7-10yr Treasury
+TECS,-3.0,Technology (XLK),sector,Direxion,513190.0,39569853.4,65.45,Technology
+TMV,-3.0,TLT,bond,Direxion,806585.0,35278374.2,45.31,20+yr Treasury
+TPEI,-3.0,Taiwan,country,MicroSectors,530.0,22907.9,43.79,Taiwan
+TSDD,-2.0,TSLA,single-stock,GraniteShares,5711745.0,32718361.1,5.53,TSLA
+TSLQ,-2.0,TSLA,single-stock,Tradr,5659545.0,75371216.6,11.47,TSLA
+TSLS,-1.0,TSLA,single-stock,Direxion,130350.0,6578509.6,49.79,TSLA
+TSLZ,-2.0,TSLA,single-stock,T-REX,2356160.0,20287608.3,8.28,TSLA
+TSMZ,-1.0,TSM,single-stock,Direxion,182600.0,1605566.1,8.67,TSM
+TTT,-3.0,TLT,bond,ProShares,4775.0,361530.8,75.33,20+yr Treasury
+TTXD,-1.0,Tech Top 5,index,Direxion,4280.0,64046.0,14.0,Tech Top 5
+TWM,-2.0,IWM,index,ProShares,431155.0,11044513.3,25.36,IWM
+TYO,-3.0,IEF,bond,Direxion,7335.0,108567.2,14.88,7-10yr Treasury
+TZA,-3.0,IWM,index,Direxion,2771960.0,140773935.5,51.1,IWM
+WEBS,-3.0,Internet (FDN),sector,Direxion,34575.0,560260.2,13.57,Internet (FDN)
+WTID,-3.0,Energy,sector,MicroSectors,77520.0,232215.1,2.64,Energy
+XLCD,-3.0,Communication services,sector,MicroSectors,1160.0,50416.2,38.65,Communication services
+YANG,-3.0,China (FXI),country,Direxion,882435.0,35497474.0,37.94,China
+YCS,-2.0,JPY/USD,currency,ProShares,7420.0,427682.0,58.7,JPY/USD
+YXI,-1.0,China 50 (FXI),country,ProShares,3335.0,81346.9,24.08,China
+ZSL,-2.0,Silver,commodity,ProShares,1119220.0,51966851.4,50.21,Silver

@@ -1,22 +1,22 @@
 symbol,leverage,bucket,group,fund_name,avg_shares_20d,avg_dollar_vol_20d,last
 AALG,2.0,AAL,single-stock,Leverage Shares 2X Long AAL Daily ETF,39719.4,327132.3,7.68
 AAOG,2.0,AAOI,single-stock,Leverage Shares 2X Long AAOI Daily ETF,6542375.0,3637557.0,0.23
-AAOX,2.0,AAOI,single-stock,Tradr 2X Long AAOI Daily ETF,1376134.9,18389297.3,9.23
-AAPB,2.0,AAPL,single-stock,GraniteShares 2x Long AAPL Daily ETF,14912.4,660527.9,44.39
-AAPE,2.0,AAPL,single-stock,Leverage Shares 2X Long AAPL Daily ETF,10793.8,181866.4,16.49
-AAPU,2.0,AAPL,single-stock,Direxion Daily AAPL Bull 2X Shares,564030.0,26518390.0,47.68
-AAPX,2.0,AAPL,single-stock,T-Rex 2X Long Apple Daily Target ETF,29861.3,1236025.4,40.61
-ACHX,2.0,ACHR,single-stock,Corgi ACHR 2x Daily ETF,725.0,10285.0,8.62
-ACLZ,2.0,ACLS,single-stock,Corgi ACLS 2x Daily ETF,228.7,1553.9,5.46
-ACMM,2.0,ACMR,single-stock,Corgi ACMR 2x Daily ETF,3982.2,10952.8,2.0
-ADBG,2.0,ADBE,single-stock,Leverage Shares 2X Long ADBE Daily ETF,1637250.8,4508937.2,2.56
+AAOX,2.0,AAOI,single-stock,Tradr 2X Long AAOI Daily ETF,1327082.8,16656273.9,9.29
+AAPB,2.0,AAPL,single-stock,GraniteShares 2x Long AAPL Daily ETF,15705.0,690733.1,44.93
+AAPE,2.0,AAPL,single-stock,Leverage Shares 2X Long AAPL Daily ETF,9860.0,163961.5,16.71
+AAPU,2.0,AAPL,single-stock,Direxion Daily AAPL Bull 2X Shares,344460.0,13977267.4,38.63
+AAPX,2.0,AAPL,single-stock,T-Rex 2X Long Apple Daily Target ETF,29365.0,1210022.8,40.93
+ACHX,2.0,ACHR,single-stock,Corgi ACHR 2x Daily ETF,2140.0,14450.6,6.22
+ACLZ,2.0,ACLS,single-stock,Corgi ACLS 2x Daily ETF,230.0,1553.7,5.44
+ACMM,2.0,ACMR,single-stock,Corgi ACMR 2x Daily ETF,3650.0,9953.6,2.04
+ADBG,2.0,ADBE,single-stock,Leverage Shares 2X Long ADBE Daily ETF,1572505.0,4217228.7,2.59
 ADBU,2.0,ADBE,single-stock,Direxion Daily Adbe Bull 2X ETF,8485.0,179728.0,17.29
-ADIU,2.0,ADI,single-stock,Leverage Shares 2X Long ADI Daily ETF,10111.6,76179.9,8.19
+ADIU,2.0,ADI,single-stock,Leverage Shares 2X Long ADI Daily ETF,3405.0,27583.5,8.42
 AEHG,2.0,AEHR,single-stock,Leverage Shares 2X Long AEHR Da,178768.1,2400226.7,13.87
-AGQ,2.0,Silver,commodity,ProShares Ultra Silver,4999576.4,163299892.6,29.04
+AGQ,2.0,Silver,commodity,ProShares Ultra Silver,4700880.0,154437730.5,29.75
 AIBU,2.0,AI & Big Data index,sector,Direxion Daily AI And Big Data Bull 2X Shares,6950.1,304299.6,42.89
 AKAL,2.0,AKAM,single-stock,T-REX 2X Long AKAM Daily Target ETF,13831.2,221682.6,19.41
-ALA,2.0,ALAB,single-stock,Corgi ALAB 2x Daily ETF,31427.5,114029.1,3.33
+ALA,2.0,ALAB,single-stock,Corgi ALAB 2x Daily ETF,29430.0,107945.3,3.38
 AMA,2.0,AMAT,single-stock,Defiance Daily Target 2X Long AMAT ETF,110058.5,924504.6,7.1
 AMAA,2.0,AMZN,single-stock,Corgi AMZN 2x Daily ETF,1265.0,37326.0,29.18
 AMAU,2.0,AMAT,single-stock,Leverage Shares 2X Long AMAT Daily ETF,136111.2,676451.3,4.34
@@ -24,553 +24,553 @@ AMDC,2.0,AMD,single-stock,Corgi AMD 2x Daily ETF,17561.0,214684.9,13.07
 AMDG,2.0,AMD,single-stock,Leverage Shares 2X Long AMD Daily ETF,52264.2,2923942.0,59.47
 AMDL,2.0,AMD,single-stock,GraniteShares 2x Long AMD Daily ETF,3422664.0,112644565.8,35.33
 AMKL,2.0,AMKR,single-stock,Defiance Daily Target 2X Long AMKR ETF,140693.5,308137.3,1.68
-AMKX,2.0,AMKR,single-stock,Corgi AMKR 2x Daily ETF,320.4,1178.5,3.28
-AMUU,2.0,AMD,single-stock,Direxion Daily AMD Bull 2X Shares,115942.2,13461608.5,126.71
-AMZG,2.0,AMZN,single-stock,Leverage Shares 2X Long AMZN Daily ETF,30393.9,450926.2,16.24
-AMZU,2.0,AMZN,single-stock,Direxion Daily AMZN Bull 2X Shares,997010.1,34445261.8,38.19
-AMZZ,2.0,AMZN,single-stock,GraniteShares 2x Long AMZN Daily ETF,78889.8,2543824.2,36.24
+AMKX,2.0,AMKR,single-stock,Corgi AMKR 2x Daily ETF,415.0,1443.9,3.03
+AMUU,2.0,AMD,single-stock,Direxion Daily AMD Bull 2X Shares,101260.0,12290762.4,133.41
+AMZG,2.0,AMZN,single-stock,Leverage Shares 2X Long AMZN Daily ETF,28855.0,436455.2,16.48
+AMZU,2.0,AMZN,single-stock,Direxion Daily AMZN Bull 2X Shares,913525.0,32126569.8,38.59
+AMZZ,2.0,AMZN,single-stock,GraniteShares 2x Long AMZN Daily ETF,69155.0,2283804.5,36.68
 ANEL,2.0,ANET,single-stock,Defiance Daily Target 2X Long ANET ETF,35360.8,805350.9,28.43
 APHG,2.0,APH,single-stock,Leverage Shares 2X Long APH Daily ETF,3390.0,44194.0,11.74
-APHU,2.0,APH,single-stock,T-Rex 2x Long Aph Daily Target ETF,2173.4,44038.8,19.41
-APLX,2.0,APLD,single-stock,Tradr 2X Long APLD Daily ETF,460476.2,7348133.3,10.2
+APHU,2.0,APH,single-stock,T-Rex 2x Long Aph Daily Target ETF,1960.0,39509.1,15.3
+APLX,2.0,APLD,single-stock,Tradr 2X Long APLD Daily ETF,421335.8,6569952.1,13.01
 APMI,2.0,AMAT,single-stock,Corgi AMAT 2x Daily ETF,2015.2,11463.2,5.28
 APPC,2.0,APP,single-stock,Corgi APP 2x Daily ETF,8805.0,108682.0,13.29
-APPX,2.0,APP,single-stock,Tradr 2X Long APP Daily ETF,534491.1,10850116.6,26.12
+APPX,2.0,APP,single-stock,Tradr 2X Long APP Daily ETF,502495.0,10608700.7,26.15
 ARCX,2.0,ACHR,single-stock,Tradr 2X Long ACHR Daily ETF,57580.0,359700.0,3.59
-ARMA,2.0,ARM,single-stock,Corgi ARM 2x Daily ETF,2392.7,9851.9,4.73
-ARMG,2.0,ARM,single-stock,Leverage Shares 2X Long ARM Daily ETF,917540.0,8093161.0,6.86
-ASMG,2.0,ASML,single-stock,Leverage Shares 2X Long ASML Daily ETF,29755.0,962444.0,26.26
-ASMU,2.0,ASML,single-stock,Direxion Daily ASML Bull 2X ETF,43485.0,942567.0,17.25
+ARMA,2.0,ARM,single-stock,Corgi ARM 2x Daily ETF,2200.0,9189.5,4.68
+ARMG,2.0,ARM,single-stock,Leverage Shares 2X Long ARM Daily ETF,955690.0,5782760.3,6.7
+ASMG,2.0,ASML,single-stock,Leverage Shares 2X Long ASML Daily ETF,40680.0,1015292.6,26.73
+ASMU,2.0,ASML,single-stock,Direxion Daily ASML Bull 2X ETF,46135.0,759169.4,17.54
 ASMZ,2.0,ASML,single-stock,Corgi ASML 2x Daily ETF,920.0,12999.0,11.39
-ASSX,2.0,ASST,single-stock,T-Rex 2X Long Asst Daily Target ETF,584003.4,1586395.4,2.33
+ASSX,2.0,ASST,single-stock,T-Rex 2X Long Asst Daily Target ETF,675970.0,1669576.2,2.97
 ASTG,2.0,ASTS,single-stock,Leverage Shares 2X Long ASTS Daily ETF,135660.0,294510.0,1.0
 ASTT,2.0,ASTS,single-stock,Corgi ASTS 2x Daily ETF,7836.5,21594.4,3.14
-ASTX,2.0,ASTS,single-stock,Tradr 2X Long ASTS Daily ETF,605418.9,11295958.0,21.46
-ASTY,2.0,ASTS,single-stock,Defiance Daily Target 2X Long A,283806.2,250161.7,0.91
-AVAZ,2.0,AVAX,crypto,2x Avalanche ETF,8757.0,43045.9,3.82
+ASTX,2.0,ASTS,single-stock,Tradr 2X Long ASTS Daily ETF,547771.2,10445868.4,16.4
+ASTY,2.0,ASTS,single-stock,Defiance Daily Target 2X Long A,528897.7,550612.1,0.83
+AVAZ,2.0,AVAX,crypto,2x Avalanche ETF,8785.0,41277.5,3.68
 AVGC,2.0,AVGO,single-stock,Corgi AVGO 2x Daily ETF,5270.4,92409.8,22.19
-AVGG,2.0,AVGO,single-stock,Leverage Shares 2X Long AVGO Daily ETF,219238.9,3982304.5,23.59
-AVGU,2.0,AVGO,single-stock,GraniteShares 2x Long AVGO Daily ETF,151925.0,3771777.0,25.39
-AVGX,2.0,AVGO,single-stock,Defiance Daily Target 2X Long AVGO ETF,494661.7,15716385.8,40.66
-AVL,2.0,AVGO,single-stock,Direxion Daily AVGO Bull 2X Shares,1082044.9,32692726.3,38.62
+AVGG,2.0,AVGO,single-stock,Leverage Shares 2X Long AVGO Daily ETF,214695.0,4124175.9,25.52
+AVGU,2.0,AVGO,single-stock,GraniteShares 2x Long AVGO Daily ETF,146385.0,3609500.6,32.34
+AVGX,2.0,AVGO,single-stock,Defiance Daily Target 2X Long AVGO ETF,481665.0,15947352.8,43.8
+AVL,2.0,AVGO,single-stock,Direxion Daily AVGO Bull 2X Shares,1061150.0,33780904.9,41.61
 AVXX,2.0,AVAV,single-stock,Defiance Daily Target 2X Long AVAV ETF,54740.0,757629.0,8.63
-AXTC,2.0,AXTI,single-stock,Corgi AXTI 2x Daily ETF,21497.6,59163.8,2.36
-AXTL,2.0,AXTI,single-stock,Leverage Shares 2X Long AXTI Daily ETF,3196590.0,3820803.0,0.48
-AXTU,2.0,AXTI,single-stock,T-REX 2X Long AXTI Daily Target ETF,158015.0,1849385.0,6.6
-AXTX,2.0,AXTI,single-stock,Tradr 2X Long AXTI Daily ETF,8033398.0,36262918.9,3.85
-BABC,2.0,BABA,single-stock,Corgi BABA 2x Daily ETF,265.0,5331.0,12.85
-BABU,2.0,BABA,single-stock,Direxion Daily BABA Bull 2X ETF,70115.9,368864.0,5.07
+AXTC,2.0,AXTI,single-stock,Corgi AXTI 2x Daily ETF,18725.0,52346.8,2.25
+AXTL,2.0,AXTI,single-stock,Leverage Shares 2X Long AXTI Daily ETF,20750.7,365987.0,14.42
+AXTU,2.0,AXTI,single-stock,T-REX 2X Long AXTI Daily Target ETF,181950.0,1131835.7,4.86
+AXTX,2.0,AXTI,single-stock,Tradr 2X Long AXTI Daily ETF,6986885.0,31992960.4,3.7
+BABC,2.0,BABA,single-stock,Corgi BABA 2x Daily ETF,155.0,2013.3,12.42
+BABU,2.0,BABA,single-stock,Direxion Daily BABA Bull 2X ETF,64065.0,332965.2,4.89
 BABX,2.0,BABA,single-stock,GraniteShares 2x Long BABA Daily ETF,725965.7,7171120.8,9.5
-BAIG,2.0,BBAI,single-stock,Leverage Shares 2X Long BBAI Daily ETF,47790.0,381490.0,4.26
-BBUL,2.0,BB,single-stock,GraniteShares 2x Long BB Daily ETF,27331.0,511607.6,24.86
+BAIG,2.0,BBAI,single-stock,Leverage Shares 2X Long BBAI Daily ETF,23520.0,99018.3,3.52
+BBUL,2.0,BB,single-stock,GraniteShares 2x Long BB Daily ETF,29645.0,571372.7,24.74
 BEC,2.0,BE,single-stock,Corgi BE 2x Daily ETF,27260.8,187681.0,6.79
 BEG,2.0,BE,single-stock,Leverage Shares 2X Long BE Daily ETF,572310.9,10534940.6,19.11
-BEX,2.0,BE,single-stock,Tradr 2X Long BE Daily ETF,3748635.1,50298082.7,14.01
+BEX,2.0,BE,single-stock,Tradr 2X Long BE Daily ETF,3396925.0,48794218.5,15.17
 BIB,2.0,IBB,sector,ProShares Ultra Nasdaq Biotechnology,16460.0,958167.0,53.1
-BIDG,2.0,BIDU,single-stock,Leverage Shares 2X Long BIDU Daily ETF,109682.1,332954.2,2.99
+BIDG,2.0,BIDU,single-stock,Leverage Shares 2X Long BIDU Daily ETF,120075.0,360110.5,2.77
 BITU,2.0,BTC,crypto,Proshares Ultra Bitcoin ETF,3797350.0,41208111.0,8.03
-BITX,2.0,BTC,crypto,2x Bitcoin Strategy ETF,19395097.4,123056024.2,5.45
+BITX,2.0,BTC,crypto,2x Bitcoin Strategy ETF,21323785.0,130517870.9,5.99
 BMNG,2.0,BMNR,single-stock,Leverage Shares 2X Long BMNR Daily ETF,566417.0,2918444.2,4.86
 BMNU,2.0,BMNR,single-stock,T-REX 2X Long BMNR Daily Target ETF,5562115.0,55871897.0,5.93
-BNKU,3.0,Big US Banks,sector,MicroSectors™ U.S. Big Banks 3x Leveraged ETNs,15179.0,350634.6,23.35
-BNMC,2.0,BMNR,single-stock,Corgi BMNR 2x Daily ETF,280.0,8336.0,19.56
-BOEG,2.0,BA,single-stock,Leverage Shares 2X Long BA Daily ETF,66650.4,443226.4,6.59
-BOEU,2.0,BA,single-stock,Direxion Daily BA Bull 2X Shares,105660.0,2045715.0,16.86
+BNKU,3.0,Big US Banks,sector,MicroSectors™ U.S. Big Banks 3x Leveraged ETNs,16035.0,369003.6,24.19
+BNMC,2.0,BMNR,single-stock,Corgi BMNR 2x Daily ETF,1080.0,13004.6,13.14
+BOEG,2.0,BA,single-stock,Leverage Shares 2X Long BA Daily ETF,48350.0,314939.4,6.62
+BOEU,2.0,BA,single-stock,Direxion Daily BA Bull 2X Shares,58425.0,958471.0,16.71
 BOIL,2.0,Natural gas,commodity,ProShares Ultra Bloomberg Natural Gas,6192601.8,113012140.6,18.02
 BRKL,2.0,BRKB,single-stock,Corgi BRKB 2x Daily ETF,405.2,12166.4,31.15
 BRKU,2.0,BRKB,single-stock,Direxion Daily BRKB Bull 2X Shares,55749.7,1600666.6,29.29
 BRZL,3.0,Brazil,country,MicroSectors 3× Long Brazil Etns,10612.8,129659.0,11.61
-BRZU,2.0,Brazil,country,Direxion Daily MSCI Brazil Bull 2X Shares,46446.0,3001026.2,62.0
+BRZU,2.0,Brazil,country,Direxion Daily MSCI Brazil Bull 2X Shares,30940.0,1951038.9,62.59
 BRZX,2.0,Brazil,country,Corgi Brazil 2x Daily ETF,369.8,6000.2,16.18
-BTCL,2.0,BTC,crypto,T-Rex 2X Long Bitcoin Daily Target ETF,291878.0,1846862.7,5.51
+BTCL,2.0,BTC,crypto,T-Rex 2X Long Bitcoin Daily Target ETF,317220.0,1956169.3,5.86
 BTCU,2.0,BTC,crypto,Direxion Daily Bitcoin Bull 2X ETF,152191.9,1311155.5,7.58
-BTDL,2.0,BTDR,single-stock,GraniteShares 2x Long BTDR Daily ETF,354797.5,260520.4,0.51
+BTDL,2.0,BTDR,single-stock,GraniteShares 2x Long BTDR Daily ETF,346145.0,253549.4,0.76
 BULG,2.0,BULL,single-stock,Leverage Shares 2X Long BULL Daily ETF,10515.0,93398.7,8.2
 BULZ,3.0,FANG+,sector,MicroSectors Solactive FANG Innovation 3X Leveraged ETNs,1069275.0,27009071.0,19.84
 CAMC,2.0,CAMT,single-stock,Corgi CAMT 2x Daily ETF,333.9,1941.7,4.9
 CARU,3.0,Auto industry,sector,Max Auto Industry 3X Leveraged ETN,1250.0,24136.0,16.99
-CARX,2.0,CART,single-stock,Corgi CART 2x Daily ETF,210.3,7026.3,32.67
+CARX,2.0,CART,single-stock,Corgi CART 2x Daily ETF,215.0,7152.3,32.71
 CATG,2.0,CAT,single-stock,Leverage Shares 2X Long CAT Daily ETF,201610.0,1135917.0,4.26
 CBRG,2.0,CBRS,single-stock,Leverage Shares 2X Long CBRS Daily ETF,260922.2,8289228.4,37.15
-CBRX,2.0,CBRS,single-stock,Tradr 2X Long CBRS Daily,178940.6,6623374.5,44.67
-CCPX,2.0,China,country,Corgi China 2x Daily ETF,105.3,1836.1,17.54
+CBRX,2.0,CBRS,single-stock,Tradr 2X Long CBRS Daily,160882.5,6368384.6,42.07
+CCPX,2.0,China,country,Corgi China 2x Daily ETF,110.0,1927.0,18.09
 CCUP,2.0,CRCL,single-stock,T-REX 2X Long CRCL Daily Target ETF,82175.2,465572.9,5.53
 CDNG,2.0,CDNS,single-stock,Leverage Shares 2X Long CDNS Daily ETF,3507.9,25156.9,6.41
-CEGX,2.0,CEG,single-stock,Tradr 2X Long CEG Daily ETF,49384.8,502529.7,12.5
-CHAU,2.0,China A-shares,country,Direxion Daily CSI 300 China A Share Bull 2X Shares,54430.0,908450.0,15.65
+CEGX,2.0,CEG,single-stock,Tradr 2X Long CEG Daily ETF,45400.0,473039.7,12.19
+CHAU,2.0,China A-shares,country,Direxion Daily CSI 300 China A Share Bull 2X Shares,36665.0,595269.1,15.46
 CHNU,2.0,LINK,crypto,2x Chainlink ETF,7112.6,74871.5,9.64
-CIEG,2.0,CIEN,single-stock,Leverage Shares 2X Long CIEN Daily ETF,2709000.0,6150162.0,1.86
+CIEG,2.0,CIEN,single-stock,Leverage Shares 2X Long CIEN Daily ETF,81082.0,1550689.4,16.84
 CIEX,2.0,CIEN,single-stock,Tradr 2X Long CIEN Daily ETF,5522.4,152849.3,27.88
 CIFC,2.0,CIFR,single-stock,Corgi CIFR 2x Daily ETF,19850.0,17316.0,0.77
 CIFG,2.0,CIFR,single-stock,Leverage Shares 2X Long CIFR Daily ETF,30322.2,675028.8,19.55
-CIFU,2.0,CIFR,single-stock,T-REX 2X LONG CIFR DAILY TARGET ETF,3313851.0,3699983.9,0.96
+CIFU,2.0,CIFR,single-stock,T-REX 2X LONG CIFR DAILY TARGET ETF,3428505.0,3888584.2,1.12
 CIR,2.0,CRCL,single-stock,Corgi CRCL 2x Daily ETF,1062.8,8474.9,7.89
 CLSX,2.0,CLSK,single-stock,Tradr 2X Long CLSK Daily ETF,709275.0,2144636.0,2.05
 COHC,2.0,COHR,single-stock,Corgi COHR 2x Daily ETF,14105.3,116566.6,7.32
-COHH,2.0,COHR,single-stock,Leverage Shares 2X Long COHR Daily ETF,3767100.0,9907256.0,2.52
-COHX,2.0,COHR,single-stock,Tradr 2X Long COHR Daily ETF,538060.8,26361873.7,46.9
-COIG,2.0,COIN,single-stock,Leverage Shares 2X Long COIN Daily ETF,375525.5,512458.9,1.22
+COHH,2.0,COHR,single-stock,Leverage Shares 2X Long COHR Daily ETF,190084.5,6049949.2,29.7
+COHX,2.0,COHR,single-stock,Tradr 2X Long COHR Daily ETF,485225.0,25156232.1,48.46
+COIG,2.0,COIN,single-stock,Leverage Shares 2X Long COIN Daily ETF,373360.0,499222.0,1.29
 COIX,2.0,COIN,single-stock,Corgi COIN 2x Daily ETF,417.8,3986.0,8.24
-CONL,2.0,COIN,single-stock,GraniteShares 2x Long COIN Daily ETF,26399042.8,36901671.9,1.25
+CONL,2.0,COIN,single-stock,GraniteShares 2x Long COIN Daily ETF,27858575.0,38398306.8,1.33
 CONX,2.0,COIN,single-stock,Direxion Daily COIN Bull 2X ETF,323537.6,554963.7,1.52
 COPZ,2.0,Copper miners,sector,Defiance Daily Target 2X Long Copper Miners ETF,6593.8,47805.1,7.25
-COTG,2.0,COST,single-stock,Leverage Shares 2X Long Cost Daily ETF,44148.5,720749.6,15.74
+COTG,2.0,COST,single-stock,Leverage Shares 2X Long Cost Daily ETF,43935.0,709727.2,15.87
 COZX,2.0,CORZ,single-stock,Tradr 2X Long CORZ Daily ETF,21693.3,471660.1,19.52
 CPXR,2.0,Copper,commodity,USCF Daily Target 2X Copper Index ETF,8593.8,182240.7,20.74
-CRCG,2.0,CRCL,single-stock,Leverage Shares 2X Long CRCL Daily ETF,1927950.0,14943366.0,4.28
-CRD,2.0,CRDO,single-stock,Corgi CRDO 2x Daily ETF,76341.7,189629.9,2.0
-CRDU,2.0,CRDO,single-stock,Tradr 2X Long CRDO Daily ETF,902333.1,13843385.3,11.11
+CRCG,2.0,CRCL,single-stock,Leverage Shares 2X Long CRCL Daily ETF,3571325.0,11187329.1,3.14
+CRD,2.0,CRDO,single-stock,Corgi CRDO 2x Daily ETF,79995.0,193786.9,2.01
+CRDU,2.0,CRDO,single-stock,Tradr 2X Long CRDO Daily ETF,854700.1,12820688.7,11.15
 CRDX,2.0,ADA,crypto,2x Cardano ETF,8351.8,29175.5,2.63
-CRMG,2.0,CRM,single-stock,Leverage Shares 2X Long CRM Daily ETF,1072594.4,4717324.4,3.28
-CRMX,2.0,CRML,single-stock,Tradr 2X Long CRML Daily ETF,68395.0,763041.0,3.49
+CRMG,2.0,CRM,single-stock,Leverage Shares 2X Long CRM Daily ETF,1079940.0,4584724.1,3.35
+CRMX,2.0,CRML,single-stock,Tradr 2X Long CRML Daily ETF,778970.0,1715426.3,2.81
 CRUC,2.0,CRUS,single-stock,Corgi CRUS 2x Daily ETF,145.4,1569.2,10.86
 CRWC,2.0,CRWD,single-stock,Corgi ETF Trust I - Corgi CRWD 2x Daily ETF,13939.0,460777.9,34.44
-CRWG,2.0,CRWV,single-stock,Leverage Shares 2X Long CRWV Daily ETF,13651372.7,50831775.6,4.32
-CRWL,2.0,CRWD,single-stock,GraniteShares 2x Long CRWD Daily ETF,146988.3,11417487.1,81.66
-CRWU,2.0,CRWV,single-stock,T-REX 2X Long CRWV Daily Target ETF,689111.0,5056299.5,8.43
-CRWX,2.0,CRWV,single-stock,Corgi CRWV 2x Daily ETF,209870.0,1258144.0,4.16
-CSCL,2.0,CSCO,single-stock,Direxion Daily CSCO Bull 2X Shares,23869.0,1332169.4,66.6
+CRWG,2.0,CRWV,single-stock,Leverage Shares 2X Long CRWV Daily ETF,12181570.0,48236373.8,5.24
+CRWL,2.0,CRWD,single-stock,GraniteShares 2x Long CRWD Daily ETF,130475.0,10685160.1,85.93
+CRWU,2.0,CRWV,single-stock,T-REX 2X Long CRWV Daily Target ETF,674555.0,5231615.2,10.22
+CRWX,2.0,CRWV,single-stock,Corgi CRWV 2x Daily ETF,129030.0,570934.7,5.69
+CSCL,2.0,CSCO,single-stock,Direxion Daily CSCO Bull 2X Shares,27455.0,1605144.6,69.35
 CSEX,2.0,CLS,single-stock,Tradr 2X Long CLS Daily ETF,46646.9,1187174.4,27.73
-CURE,3.0,Health care,sector,Direxion Daily Healthcare Bull 3X Shares,51775.0,8030917.1,147.98
-CWEB,2.0,China internet,country,Direxion Daily CSI China Internet Bull 2X Shares,866685.9,12006475.1,14.61
+CURE,3.0,Health care,sector,Direxion Daily Healthcare Bull 3X Shares,42855.0,6555633.3,154.61
+CWEB,2.0,China internet,country,Direxion Daily CSI China Internet Bull 2X Shares,591085.0,8390654.5,14.32
 CWVX,2.0,CRWV,single-stock,Tradr 2X Long CRWV Daily ETF,575237.3,15249632.1,29.28
 CXRN,2.0,Corn,commodity,Teucrium 2x Daily Corn ETF,5822.6,87006.0,14.39
 DDM,2.0,DIA,index,ProShares Ultra Dow30,157373.6,9129535.7,57.59
-DFEN,3.0,Defense,sector,Direxion Daily Aerospace & Defense Bull 3X Shares,151406.6,7592812.4,54.8
-DIG,2.0,Energy,sector,ProShares Ultra Energy,16948.0,1046800.7,63.32
+DFEN,3.0,Defense,sector,Direxion Daily Aerospace & Defense Bull 3X Shares,138545.0,7256972.5,57.29
+DIG,2.0,Energy,sector,ProShares Ultra Energy,17695.0,1097302.6,64.43
 DJTU,2.0,DJT,single-stock,T-Rex 2X Long DJT Daily Target ETF,116845.0,279745.0,1.7
 DLLL,2.0,DELL,single-stock,GraniteShares 2x Long DELL Daily ETF,3513448.4,32436026.0,10.33
-DPST,3.0,KRE,sector,Direxion Daily Regional Banks Bull 3X Shares,404773.2,33264852.4,70.19
+DPST,3.0,KRE,sector,Direxion Daily Regional Banks Bull 3X Shares,408365.0,32804853.5,73.8
 DRAL,2.0,DRAM,sector,Defiance Daily Target 2X Long DRAM ETF,386875.0,2077891.0,3.99
-DRN,3.0,Real estate,sector,Direxion Daily Real Estate Bull 3X Shares,1410980.0,14014376.0,9.29
-DUOG,2.0,DUOL,single-stock,Leverage Shares 2X Long DUOL Daily ETF,1870.0,109968.7,70.14
+DRN,3.0,Real estate,sector,Direxion Daily Real Estate Bull 3X Shares,1238600.0,12313108.6,11.01
+DUOG,2.0,DUOL,single-stock,Leverage Shares 2X Long DUOL Daily ETF,1605.0,97929.8,65.94
 DUSL,3.0,Industrials,sector,Direxion Daily Industrials Bull 3X Shares,7885.5,541384.0,69.14
-ECHX,2.0,ECHO,single-stock,Leverage Shares 2X Long ECHO Daily ETF,51245.0,451101.0,7.74
+ECHX,2.0,ECHO,single-stock,Leverage Shares 2X Long ECHO Daily ETF,19410.0,157004.8,8.73
 EDC,3.0,EEM,country,Direxion Daily MSCI Emerging Markets Bull 3X Shares,82750.0,4455605.0,44.58
 EET,2.0,EEM,country,ProShares Ultra MSCI Emerging Markets,7159.0,186930.7,25.57
 EFO,2.0,EFA,country,ProShares Ultra MSCI EAFE,5975.0,416124.0,63.85
 ELIL,2.0,LLY,single-stock,Direxion Daily LLY Bull 2X Shares,70190.0,2740816.0,36.57
 EMXX,2.0,EEM,country,Corgi Emerging Markets 2x Daily ETF,310.4,5458.5,18.02
-ENTL,2.0,ENTG,single-stock,Leverage Shares 2X Long ENTG Daily ETF,4459.7,27250.0,6.7
-EO,2.0,EOSE,single-stock,Corgi EOSE 2x Daily ETF,7454.4,5850.3,0.62
+ENTL,2.0,ENTG,single-stock,Leverage Shares 2X Long ENTG Daily ETF,2055.0,13926.6,5.94
+EO,2.0,EOSE,single-stock,Corgi EOSE 2x Daily ETF,13290.0,9773.3,0.95
 EOSU,2.0,EOSE,single-stock,T-Rex 2X Long Eose Daily Target ETF,598351.9,416982.8,0.52
-EQQQ,2.0,QQQ,index,ProShares Ultra QQQ Equal Weight,1878.7,65772.5,35.35
+EQQQ,2.0,QQQ,index,ProShares Ultra QQQ Equal Weight,3245.0,116069.3,36.46
 ERX,2.0,Energy,sector,Direxion Daily Energy Bull 2X Shares,146390.0,14044492.7,97.56
-ETHT,2.0,ETH,crypto,Proshares Ultra Ether ETF,2362315.5,13417676.9,5.39
-ETHU,2.0,ETH,crypto,2x Ether ETF,8290123.8,74044962.3,8.53
-ETNG,2.0,ETN,single-stock,Leverage Shares 2X Long ETN Daily ETF,10504.6,77020.4,7.14
-ETU,2.0,ETH,crypto,T-Rex 2X Long Ether Daily Target ETF,99633.6,237829.4,2.26
-EURL,3.0,Europe (VGK),country,Direxion Daily FTSE Europe Bull 3X Shares,11810.7,442923.3,37.56
-EVMU,2.0,ETH,crypto,Direxion Daily Ether Bull 2X ETF,4334.0,46583.5,9.49
-EZJ,2.0,Japan,country,ProShares Ultra MSCI Japan,1650.1,90229.2,56.59
-FAS,3.0,Financials,sector,Direxion Daily Financial Bull 3X Shares,292774.5,43779586.5,149.28
-FBL,2.0,META,single-stock,GraniteShares 2x Long META Daily ETF,268390.3,6663219.3,30.44
-FBX,2.0,META,single-stock,Corgi META 2x Daily ETF,486.6,16291.0,37.69
-FGRU,2.0,FIGR,single-stock,T-Rex 2X Long FIGR Daily Target ETF,98273.1,510449.0,4.38
-FIGG,2.0,FIG,single-stock,Leverage Shares 2x Long FIG Daily ETF,49384.0,369438.8,5.96
-FIXX,2.0,FIX,single-stock,Leverage Shares 2X Long FIX Daily ETF,5012.9,27372.7,5.77
-FLEL,2.0,FLEX,single-stock,Leverage Shares 2X Long FLEX Daily ETF,4708.2,21110.9,5.43
-FLYT,2.0,FLY,single-stock,Tradr 2X Long FLY Daily ETF,8186.6,318304.1,36.88
-FLYU,3.0,Travel,sector,MicroSectors Travel 3X Leveraged ETNs,837.3,29175.7,35.27
-FNG,2.0,FN,single-stock,Leverage Shares 2X Long FN Daily ETF,53763.2,138252.7,2.62
-FNGG,2.0,FANG+,sector,Direxion Daily NYSE FANG+ Bull 2X Shares,5286.1,951095.3,179.86
-FNGO,2.0,FANG+,sector,MicroSectors FANG+ Index 2X Leveraged ETN,3232.8,378072.4,128.94
-FNGU,3.0,FANG+,sector,MicroSectors FANG+ 3X Leveraged,2926667.5,60032483.4,23.82
-FOMG,2.0,FORM,single-stock,Leverage Shares 2X Long FORM Daily ETF,1392.3,28380.7,17.28
-FPSX,2.0,FPS,single-stock,Leverage Shares 2X Long FPS Daily ETF,14110.5,278458.5,21.33
-FUTG,2.0,FUTU,single-stock,Leverage Shares 2X Long Futu Daily ETF,331547.3,799620.4,2.42
-GDXU,3.0,Gold miners,sector,MicroSectors Gold Miners 3X Leveraged ETNs,2792609.8,161825966.5,52.42
-GEVC,2.0,GEV,single-stock,Corgi GEV 2x Daily ETF,2070.4,21058.5,11.8
-GEVG,2.0,GEV,single-stock,Leverage Shares 2X Long GEV Daily ETF,39958.7,492134.2,13.34
-GEVX,2.0,GEV,single-stock,Tradr 2X Long GEV Daily ETF,139219.6,1388668.5,10.7
-GFSG,2.0,GFS,single-stock,Leverage Shares 2X Long GFS Daily ETF,173552.0,356544.1,1.99
-GGLL,2.0,GOOGL,single-stock,Direxion Daily GOOGL Bull 2X Shares,1550911.2,97582808.3,65.64
-GLLD,3.0,Gold,commodity,MicroSectors Gold 3X Leveraged ETN,907871.0,4701695.1,4.66
-GLWG,2.0,GLW,single-stock,Leverage Shares 2X Long GLW Daily ETF,593823.3,3276490.4,5.32
-GLX,2.0,GLXY,single-stock,Corgi GLXY 2x Daily ETF,34614.7,66011.2,1.54
-GLXU,2.0,GLXY,single-stock,T-REX 2X Long GLXY Daily Target,666701.8,522895.1,0.58
-GMEC,2.0,GME,single-stock,Corgi GME 2x Daily ETF,246.0,5674.5,17.71
-GMEU,2.0,GME,single-stock,T-Rex 2X Long GME Daily Target ETF,911458.4,6742693.5,5.47
-GOGL,2.0,GOOGL,single-stock,Corgi GOOGL 2x Daily ETF,23015.8,337876.0,15.56
-GOOL,2.0,GOOGL,single-stock,Leverage Shares 2X Long GOOGL Daily ETF,220993.2,1744177.6,8.21
-GOOX,2.0,GOOGL,single-stock,T-Rex 2X Long Alphabet Daily Target ETF,81576.5,3591802.8,46.31
-GOU,2.0,GOOGL,single-stock,GraniteShares 2x Long GOOGL Daily ETF,113348.3,1795847.3,16.54
-GRAG,2.0,GRAB,single-stock,Leverage Shares 2X Long GRAB Daily ETF,16932.0,55288.7,3.1
-GUSH,2.0,Oil & gas E&P,sector,Direxion Daily S&P Oil & Gas Exp. & Prod. Bull 2X Shares,370563.3,12210553.6,32.82
-HIBL,3.0,S&P 500 High Beta,index,Direxion Daily S&P 500 High Beta Bull 3X Shares,113370.4,6207456.2,55.67
-HIMC,2.0,HIMS,single-stock,Corgi HIMS 2x Daily ETF,2872.6,8198.5,2.68
-HIMZ,2.0,HIMS,single-stock,Defiance Daily Target 2X Long HIMS ETF,471528.2,2205389.5,4.21
-HODU,2.0,HOOD,single-stock,Direxion Daily HOOD Bull 2X ETF,173318.5,792719.3,5.05
-HOOC,2.0,HOOD,single-stock,Corgi Hood 2x Daily ETF,1005.5,7185.2,7.97
-HOOG,2.0,HOOD,single-stock,Leverage Shares 2X Long HOOD Daily ETF,348436.5,3851977.3,12.17
-HOOX,2.0,HOOD,single-stock,Defiance Daily Target 2X Long HOOD ETF,22337.0,281710.5,13.52
-HPEL,2.0,HPE,single-stock,Leverage Shares 2X Long HPE Daily ETF,139557.5,1138803.1,10.27
-HUTG,2.0,HUT,single-stock,Leverage Shares 2X Long HUT Daily ETF,372362.6,1455975.1,3.44
-HYGU,3.0,High yield,bond,Microsectors 3x Long High Yield Corporate Bond (HYG) ETNs,351.4,7712.9,22.05
-HYNX,2.0,SK Hynix,single-stock,T-REX 2X Long SKHY Daily Target ETF,341783.4,3630040.0,10.08
-IBX,2.0,IBM,single-stock,Tradr 2X Long IBM Daily ETF,86542.3,1938082.9,24.06
-INDL,2.0,India,country,Direxion Daily MSCI India Bull 2x Shares,15550.4,775228.2,48.6
-INFH,2.0,INFQ,single-stock,Tidal Trust II - Defiance Daily Target 2X Long INFQ ETF,191589.0,528933.4,2.78
-INT,2.0,INTC,single-stock,Corgi Intc 2x Daily ETF,224579.2,905523.7,3.9
-INTW,2.0,INTC,single-stock,GraniteShares 2x Long INTC Daily ETF,11962198.4,60457962.7,4.86
-IONC,2.0,IONQ,single-stock,Corgi IONQ 2x Daily ETF,8200.0,47863.6,5.84
-IONL,2.0,IONQ,single-stock,GraniteShares 2x Long IONQ Daily ETF,3000133.0,16983383.9,6.12
-IONX,2.0,IONQ,single-stock,Defiance Daily Target 2X Long IONQ ETF,3312507.0,33746443.7,10.64
-IOSX,2.0,AAPL,single-stock,Corgi AAPL 2x Daily ETF,435.4,14924.2,34.02
-IRE,2.0,IREN,single-stock,Defiance Daily Target 2X Long IREN ETF,19320047.6,12673933.5,0.51
-IREC,2.0,IREN,single-stock,Corgi IREN 2x Daily ETF,53000.2,75405.5,1.13
-IREG,2.0,IREN,single-stock,Leverage Shares 2X Long IREN Daily ETF,413076.3,3214461.8,6.38
-IREX,2.0,IREN,single-stock,Tradr 2X Long IREN Daily ETF,834308.8,9619930.0,8.85
-ISUL,2.0,ISRG,single-stock,GraniteShares 2x Long ISRG Daily ETF,9756.9,161168.2,17.55
-JBLG,2.0,JBL,single-stock,Leverage Shares 2X Long JBL Daily ETF,14604.9,124728.6,9.15
-JETU,3.0,Airlines (JETS),sector,MAX Airlines 3X Leveraged ETN,2248.7,51936.0,22.1
-JNUG,2.0,Gold miners (junior),sector,Direxion Daily Junior Gold Miners Index Bull 2X Shares,293826.0,27447258.6,89.57
-JOBC,2.0,JOBY,single-stock,Corgi JOBY 2x Daily ETF,786.0,3503.0,4.01
-JOBX,2.0,JOBY,single-stock,Tradr 2X Long JOBY Daily ETF,18400.1,260295.9,12.82
-JPNU,3.0,Japan,country,MicroSectors 3× Long Japan Etns,418.3,7428.3,18.73
-KATT,2.0,PURR,single-stock,T-REX 2X Long PURR Daily Target ETF,11189.5,83420.5,7.93
+ETHT,2.0,ETH,crypto,Proshares Ultra Ether ETF,2438860.0,13516116.5,5.75
+ETHU,2.0,ETH,crypto,2x Ether ETF,8836125.0,77595055.9,9.14
+ETNG,2.0,ETN,single-stock,Leverage Shares 2X Long ETN Daily ETF,10045.0,74299.0,7.5
+ETU,2.0,ETH,crypto,T-Rex 2X Long Ether Daily Target ETF,102845.0,238589.5,2.28
+EURL,3.0,Europe (VGK),country,Direxion Daily FTSE Europe Bull 3X Shares,13110.0,493767.0,39.19
+EVMU,2.0,ETH,crypto,Direxion Daily Ether Bull 2X ETF,4705.0,50071.3,10.58
+EZJ,2.0,Japan,country,ProShares Ultra MSCI Japan,1660.0,91621.8,56.24
+FAS,3.0,Financials,sector,Direxion Daily Financial Bull 3X Shares,263655.0,38964829.9,155.94
+FBL,2.0,META,single-stock,GraniteShares 2x Long META Daily ETF,244370.0,6314769.8,30.11
+FBX,2.0,META,single-stock,Corgi META 2x Daily ETF,585.0,20320.9,38.3
+FGRU,2.0,FIGR,single-stock,T-Rex 2X Long FIGR Daily Target ETF,96415.0,501184.6,5.0
+FIGG,2.0,FIG,single-stock,Leverage Shares 2x Long FIG Daily ETF,58770.0,405506.4,5.89
+FIXX,2.0,FIX,single-stock,Leverage Shares 2X Long FIX Daily ETF,4270.0,23821.1,5.4
+FLEL,2.0,FLEX,single-stock,Leverage Shares 2X Long FLEX Daily ETF,3590.0,17188.3,5.5
+FLYT,2.0,FLY,single-stock,Tradr 2X Long FLY Daily ETF,7690.9,304605.9,32.39
+FLYU,3.0,Travel,sector,MicroSectors Travel 3X Leveraged ETNs,775.0,26787.2,35.29
+FNG,2.0,FN,single-stock,Leverage Shares 2X Long FN Daily ETF,40840.0,113161.2,2.6
+FNGG,2.0,FANG+,sector,Direxion Daily NYSE FANG+ Bull 2X Shares,4705.0,838249.6,184.46
+FNGO,2.0,FANG+,sector,MicroSectors FANG+ Index 2X Leveraged ETN,3195.0,385689.1,132.33
+FNGU,3.0,FANG+,sector,MicroSectors FANG+ 3X Leveraged,2665005.0,57025869.2,24.56
+FOMG,2.0,FORM,single-stock,Leverage Shares 2X Long FORM Daily ETF,1338.0,27378.2,16.64
+FPSX,2.0,FPS,single-stock,Leverage Shares 2X Long FPS Daily ETF,12862.2,263730.9,21.49
+FUTG,2.0,FUTU,single-stock,Leverage Shares 2X Long Futu Daily ETF,299205.0,721983.4,2.3
+GDXU,3.0,Gold miners,sector,MicroSectors Gold Miners 3X Leveraged ETNs,2599060.0,152464593.0,53.35
+GEVC,2.0,GEV,single-stock,Corgi GEV 2x Daily ETF,1845.0,19020.4,11.62
+GEVG,2.0,GEV,single-stock,Leverage Shares 2X Long GEV Daily ETF,35640.0,449646.4,13.95
+GEVX,2.0,GEV,single-stock,Tradr 2X Long GEV Daily ETF,124640.0,1271112.5,11.16
+GFSG,2.0,GFS,single-stock,Leverage Shares 2X Long GFS Daily ETF,205655.0,423357.7,2.12
+GGLL,2.0,GOOGL,single-stock,Direxion Daily GOOGL Bull 2X Shares,1492590.0,94924906.2,65.84
+GLLD,3.0,Gold,commodity,MicroSectors Gold 3X Leveraged ETN,881895.0,4570869.1,4.63
+GLWG,2.0,GLW,single-stock,Leverage Shares 2X Long GLW Daily ETF,470385.0,2660787.7,5.3
+GLX,2.0,GLXY,single-stock,Corgi GLXY 2x Daily ETF,34540.0,65585.1,1.9
+GLXU,2.0,GLXY,single-stock,T-REX 2X Long GLXY Daily Target,673860.0,516613.5,0.71
+GMEC,2.0,GME,single-stock,Corgi GME 2x Daily ETF,250.0,5551.2,19.59
+GMEU,2.0,GME,single-stock,T-Rex 2X Long GME Daily Target ETF,940545.0,6519396.5,5.95
+GOGL,2.0,GOOGL,single-stock,Corgi GOOGL 2x Daily ETF,19525.0,291512.1,15.62
+GOOL,2.0,GOOGL,single-stock,Leverage Shares 2X Long GOOGL Daily ETF,206125.0,1642066.1,8.24
+GOOX,2.0,GOOGL,single-stock,T-Rex 2X Long Alphabet Daily Target ETF,64645.0,2862500.1,44.61
+GOU,2.0,GOOGL,single-stock,GraniteShares 2x Long GOOGL Daily ETF,103040.0,1650257.1,16.59
+GRAG,2.0,GRAB,single-stock,Leverage Shares 2X Long GRAB Daily ETF,15855.0,51429.6,3.04
+GUSH,2.0,Oil & gas E&P,sector,Direxion Daily S&P Oil & Gas Exp. & Prod. Bull 2X Shares,347525.0,11371858.4,33.08
+HIBL,3.0,S&P 500 High Beta,index,Direxion Daily S&P 500 High Beta Bull 3X Shares,95720.0,5379736.1,57.93
+HIMC,2.0,HIMS,single-stock,Corgi HIMS 2x Daily ETF,2835.0,7933.7,2.3
+HIMZ,2.0,HIMS,single-stock,Defiance Daily Target 2X Long HIMS ETF,481580.0,2190023.8,3.94
+HODU,2.0,HOOD,single-stock,Direxion Daily HOOD Bull 2X ETF,172915.0,815585.3,4.91
+HOOC,2.0,HOOD,single-stock,Corgi Hood 2x Daily ETF,905.0,6636.1,7.68
+HOOG,2.0,HOOD,single-stock,Leverage Shares 2X Long HOOD Daily ETF,330705.0,3778745.3,11.82
+HOOX,2.0,HOOD,single-stock,Defiance Daily Target 2X Long HOOD ETF,23940.0,314699.5,13.32
+HPEL,2.0,HPE,single-stock,Leverage Shares 2X Long HPE Daily ETF,55325.0,534035.8,10.99
+HUTG,2.0,HUT,single-stock,Leverage Shares 2X Long HUT Daily ETF,337155.0,1367358.4,3.66
+HYGU,3.0,High yield,bond,Microsectors 3x Long High Yield Corporate Bond (HYG) ETNs,350.0,7684.5,22.23
+HYNX,2.0,SK Hynix,single-stock,T-REX 2X Long SKHY Daily Target ETF,273445.0,3040977.9,8.71
+IBX,2.0,IBM,single-stock,Tradr 2X Long IBM Daily ETF,81665.0,1907561.5,24.36
+INDL,2.0,India,country,Direxion Daily MSCI India Bull 2x Shares,13205.0,656088.9,47.56
+INFH,2.0,INFQ,single-stock,Tidal Trust II - Defiance Daily Target 2X Long INFQ ETF,182790.0,526359.9,2.58
+INT,2.0,INTC,single-stock,Corgi Intc 2x Daily ETF,200430.0,813248.4,4.19
+INTW,2.0,INTC,single-stock,GraniteShares 2x Long INTC Daily ETF,11559690.0,58877803.0,5.18
+IONC,2.0,IONQ,single-stock,Corgi IONQ 2x Daily ETF,8365.0,49468.6,4.66
+IONL,2.0,IONQ,single-stock,GraniteShares 2x Long IONQ Daily ETF,2818635.0,16917358.8,4.98
+IONX,2.0,IONQ,single-stock,Defiance Daily Target 2X Long IONQ ETF,3298165.0,34523170.4,8.62
+IOSX,2.0,AAPL,single-stock,Corgi AAPL 2x Daily ETF,890.0,30467.4,34.29
+IRE,2.0,IREN,single-stock,Defiance Daily Target 2X Long IREN ETF,618926.2,12101110.1,18.57
+IREC,2.0,IREN,single-stock,Corgi IREN 2x Daily ETF,66770.0,94429.4,1.43
+IREG,2.0,IREN,single-stock,Leverage Shares 2X Long IREN Daily ETF,431394.0,3338792.0,8.23
+IREX,2.0,IREN,single-stock,Tradr 2X Long IREN Daily ETF,867297.1,9914999.5,11.38
+ISUL,2.0,ISRG,single-stock,GraniteShares 2x Long ISRG Daily ETF,9395.0,154970.7,17.93
+JBLG,2.0,JBL,single-stock,Leverage Shares 2X Long JBL Daily ETF,15105.0,130014.1,9.05
+JETU,3.0,Airlines (JETS),sector,MAX Airlines 3X Leveraged ETN,1870.0,43971.8,23.74
+JNUG,2.0,Gold miners (junior),sector,Direxion Daily Junior Gold Miners Index Bull 2X Shares,251470.0,24089214.6,90.15
+JOBC,2.0,JOBY,single-stock,Corgi JOBY 2x Daily ETF,665.0,2815.5,3.67
+JOBX,2.0,JOBY,single-stock,Tradr 2X Long JOBY Daily ETF,16945.8,232507.1,12.29
+JPNU,3.0,Japan,country,MicroSectors 3× Long Japan Etns,360.0,6423.1,18.66
+KATT,2.0,PURR,single-stock,T-REX 2X Long PURR Daily Target ETF,10895.0,82929.6,8.18
 KEEX,2.0,KEEL,single-stock,Defiance Daily Target 2x Long KEEL ETF,0.0,0.0,0.99
-KEYG,2.0,KEYS,single-stock,Leverage Shares 2X Long KEYS Daily ETF,2077.7,18050.0,9.02
-KEYX,2.0,KEYS,single-stock,Corgi KEYS 2x Daily ETF,225.4,3371.8,17.87
-KLAG,2.0,KLAC,single-stock,Leverage Shares 2X Long KLAC Daily ETF,29056.4,367308.6,11.44
-KORU,3.0,South Korea,country,Direxion Daily South Korea Bull 3X Shares,48952062.4,331191856.7,6.28
-KRWX,2.0,South Korea,country,Corgi South Korea 2x Daily ETF,2151.2,17434.1,7.6
-KTUP,2.0,KTOS,single-stock,T-REX 2X Long KTOS Daily Target ETF,315849.2,618989.3,2.28
-LABU,3.0,XBI,sector,Direxion Daily S&P Biotech Bull 3X Shares,284873.2,69282855.0,227.89
-LABX,2.0,ALAB,single-stock,Tradr 2X Long ALAB Daily ETF,292282.5,8576532.6,27.61
-LASC,2.0,LASR,single-stock,Corgi LASR 2x Daily ETF,3455.8,19827.0,6.38
-LEUX,2.0,LEU,single-stock,Tradr 2X Long LEU Daily ETF,13909.0,270507.6,17.95
-LINT,2.0,INTC,single-stock,Direxion Daily INTC Bull 2X ETF,107346.7,2808888.5,24.81
-LITC,2.0,LITE,single-stock,Corgi LITE 2x Daily ETF,3774.6,29215.1,8.68
-LITG,2.0,LITE,single-stock,Leverage Shares 2X Long LITE Da,40425.4,187310.9,5.3
-LITU,2.0,LITE,single-stock,T-Rex 2X Long Lite Daily Target ETF,86777.1,462422.8,5.94
-LITX,2.0,LITE,single-stock,Tradr 2X Long Lite Daily ETF,3339815.0,28354713.3,8.27
-LLYX,2.0,LLY,single-stock,Defiance Daily Target 2X Long LLY ETF,118037.6,3919097.7,30.26
-LMTL,2.0,LMT,single-stock,Direxion Daily LMT Bull 2X ETF,13744.0,548471.9,40.75
-LNOK,2.0,NOK,single-stock,Defiance Daily Target 2x Long NOK ETF,34087.8,228690.0,5.12
-LOFF,2.0,SPCX (SpaceX),single-stock,Direxion Daily SpaceX Bull 2X ETF,2149263.0,27652561.8,14.85
-LQDU,3.0,LQD,bond,Microsectors 3x Long Investment Grade Corporate Bond (LQD) ETNs,115.3,2644.2,22.73
-LRCC,2.0,LRCX,single-stock,Corgi LRCX 2x Daily ETF,10165.1,54992.5,4.66
-LRCU,2.0,LRCX,single-stock,Tradr 2X Long LRCX Daily ETF,115190.3,1300013.3,6.98
-LRNX,2.0,LRN,single-stock,Corgi LRN 2x Daily ETF,115.3,2382.7,21.58
-LTL,2.0,Communication services,sector,ProShares Ultra Communication Services,3415.8,80435.7,25.5
-LULG,2.0,LULU,single-stock,Leverage Shares 2X Long LULU Daily ETF,179783.3,647562.2,3.14
-LUNL,2.0,LUNR,single-stock,Defiance Daily Target 2X Long LUNR ETF,1356858.9,1687629.1,1.15
-LWLX,2.0,LWLG,single-stock,Tradr 2X Long LWLG Daily ETF,479.6,5226.5,11.08
-MAGX,2.0,Magnificent 7,index,Roundhill Daily 2X Long Magnificent Seven ETF,40591.4,1995202.0,51.63
-MCHG,2.0,MCHP,single-stock,Leverage Shares 2X Long MCHP Daily ETF,6173.5,25911.0,4.97
+KEYG,2.0,KEYS,single-stock,Leverage Shares 2X Long KEYS Daily ETF,3260.0,28636.1,8.84
+KEYX,2.0,KEYS,single-stock,Corgi KEYS 2x Daily ETF,225.0,3430.2,15.62
+KLAG,2.0,KLAC,single-stock,Leverage Shares 2X Long KLAC Daily ETF,27490.0,350475.3,12.03
+KORU,3.0,South Korea,country,Direxion Daily South Korea Bull 3X Shares,47088710.0,327321690.5,6.34
+KRWX,2.0,South Korea,country,Corgi South Korea 2x Daily ETF,1810.0,15081.8,7.74
+KTUP,2.0,KTOS,single-stock,T-REX 2X Long KTOS Daily Target ETF,284685.0,582165.4,2.07
+LABU,3.0,XBI,sector,Direxion Daily S&P Biotech Bull 3X Shares,250670.0,60968867.2,225.09
+LABX,2.0,ALAB,single-stock,Tradr 2X Long ALAB Daily ETF,240498.2,7196216.2,23.85
+LASC,2.0,LASR,single-stock,Corgi LASR 2x Daily ETF,3080.0,18661.3,5.58
+LEUX,2.0,LEU,single-stock,Tradr 2X Long LEU Daily ETF,14010.0,268599.3,18.28
+LINT,2.0,INTC,single-stock,Direxion Daily INTC Bull 2X ETF,97280.0,2573046.8,26.58
+LITC,2.0,LITE,single-stock,Corgi LITE 2x Daily ETF,3205.0,26286.8,8.83
+LITG,2.0,LITE,single-stock,Leverage Shares 2X Long LITE Da,31350.0,159497.4,5.42
+LITU,2.0,LITE,single-stock,T-Rex 2X Long Lite Daily Target ETF,74585.0,424335.0,6.01
+LITX,2.0,LITE,single-stock,Tradr 2X Long Lite Daily ETF,2967510.0,26466400.6,8.39
+LLYX,2.0,LLY,single-stock,Defiance Daily Target 2X Long LLY ETF,118245.0,3874037.5,31.2
+LMTL,2.0,LMT,single-stock,Direxion Daily LMT Bull 2X ETF,13540.0,543582.6,41.9
+LNOK,2.0,NOK,single-stock,Defiance Daily Target 2x Long NOK ETF,33770.0,219665.5,5.25
+LOFF,2.0,SPCX (SpaceX),single-stock,Direxion Daily SpaceX Bull 2X ETF,1893410.0,26009373.8,15.66
+LQDU,3.0,LQD,bond,Microsectors 3x Long Investment Grade Corporate Bond (LQD) ETNs,120.0,2742.7,22.6
+LRCC,2.0,LRCX,single-stock,Corgi LRCX 2x Daily ETF,11990.0,62932.2,5.01
+LRCU,2.0,LRCX,single-stock,Tradr 2X Long LRCX Daily ETF,130465.0,1303600.3,7.5
+LRNX,2.0,LRN,single-stock,Corgi LRN 2x Daily ETF,105.0,2181.9,20.45
+LTL,2.0,Communication services,sector,ProShares Ultra Communication Services,4375.0,107010.5,25.78
+LULG,2.0,LULU,single-stock,Leverage Shares 2X Long LULU Daily ETF,187865.0,669337.1,3.68
+LUNL,2.0,LUNR,single-stock,Defiance Daily Target 2X Long LUNR ETF,1210445.0,1533999.7,1.0
+LWLX,2.0,LWLG,single-stock,Tradr 2X Long LWLG Daily ETF,293.8,3479.4,10.11
+MAGX,2.0,Magnificent 7,index,Roundhill Daily 2X Long Magnificent Seven ETF,38680.0,1912984.2,52.06
+MCHG,2.0,MCHP,single-stock,Leverage Shares 2X Long MCHP Daily ETF,5995.0,25651.2,5.31
 MCHU,2.0,MCHP,single-stock,Tradr 2X Long MCHP Daily ETF,0.0,0.0,8.36
-MEGX,2.0,US growth,index,Corgi U.S. Mega-Cap Growth 2x D,125.6,2263.4,19.35
-METG,2.0,META,single-stock,Leverage Shares 2X Long META Daily ETF,25686.5,400537.7,19.1
-METU,2.0,META,single-stock,Direxion Daily META Bull 2X ETF,2496191.9,59957077.7,29.27
-MEXX,3.0,Mexico,country,Direxion Daily MSCI Mexico Bull 3X Shares,8095.9,177577.0,22.44
-MHX,2.0,MARA,single-stock,Corgi MARA 2x Daily ETF,766.0,2607.2,2.09
-MIC,2.0,MU,single-stock,Corgi MU 2x Daily ETF,58149.7,341210.3,6.37
-MIDU,3.0,Mid cap 400,index,Direxion Daily Mid Cap Bull 3X Shares,45936.4,2565189.7,54.86
-MNSX,2.0,MNST,single-stock,Corgi MNST 2x Daily ETF,170.4,3330.4,19.76
-MPG,2.0,MP,single-stock,Leverage Shares 2X Long MP Daily ETF,36796.6,798606.0,23.85
-MPWC,2.0,MPWR,single-stock,Corgi MPWR 2x Daily ETF,396.1,7788.6,23.66
-MPWX,2.0,MPWR,single-stock,Tradr 2X Long MPWR Daily ETF,11189.5,138633.5,13.08
-MQQQ,2.0,Innovation 100,index,Tradr 2X Long Innovation 100 Monthly ETF,56290.2,10243438.5,191.89
-MRAL,2.0,MARA,single-stock,GraniteShares 2x Long MARA Daily ETF,305096.7,1673076.5,4.03
+MEGX,2.0,US growth,index,Corgi U.S. Mega-Cap Growth 2x D,340.0,6433.0,19.43
+METG,2.0,META,single-stock,Leverage Shares 2X Long META Daily ETF,23830.0,382267.4,18.92
+METU,2.0,META,single-stock,Direxion Daily META Bull 2X ETF,2313695.0,57798314.4,28.97
+MEXX,3.0,Mexico,country,Direxion Daily MSCI Mexico Bull 3X Shares,7400.0,160349.1,23.01
+MHX,2.0,MARA,single-stock,Corgi MARA 2x Daily ETF,740.0,2439.2,2.44
+MIC,2.0,MU,single-stock,Corgi MU 2x Daily ETF,51265.0,314026.2,5.9
+MIDU,3.0,Mid cap 400,index,Direxion Daily Mid Cap Bull 3X Shares,45655.0,2545922.3,56.83
+MNSX,2.0,MNST,single-stock,Corgi MNST 2x Daily ETF,170.0,3354.1,20.37
+MPG,2.0,MP,single-stock,Leverage Shares 2X Long MP Daily ETF,64686.5,1478277.2,25.27
+MPWC,2.0,MPWR,single-stock,Corgi MPWR 2x Daily ETF,325.0,6776.5,21.15
+MPWX,2.0,MPWR,single-stock,Tradr 2X Long MPWR Daily ETF,9670.0,125128.2,13.53
+MQQQ,2.0,Innovation 100,index,Tradr 2X Long Innovation 100 Monthly ETF,48395.0,8868226.0,198.1
+MRAL,2.0,MARA,single-stock,GraniteShares 2x Long MARA Daily ETF,305795.0,1608233.1,4.95
 MRAX,2.0,MRAM,single-stock,Tradr 2X Long MRAM Daily ETF,0.0,0.0,9.72
-MRNX,2.0,MRNA,single-stock,Defiance Daily Target 2X Long MRNA ETF,80332.0,13960459.7,178.91
-MRVU,2.0,MRVL,single-stock,Direxion Daily MRVL Bull 2X ETF,243517.0,9203619.0,39.78
-MRVX,2.0,MRVL,single-stock,Corgi MRVL 2x Daily ETF,27204.4,217013.6,8.51
-MSFC,2.0,MSFT,single-stock,Corgi MSFT 2x Daily ETF,1136.6,41539.7,38.0
-MSFL,2.0,MSFT,single-stock,GraniteShares 2x Long MSFT Daily ETF,96648.7,1971470.3,19.97
-MSFU,2.0,MSFT,single-stock,Direxion Daily MSFT Bull 2X Shares,1724731.1,50306835.9,28.09
-MSFX,2.0,MSFT,single-stock,T-Rex 2X Long Microsoft Daily Target ETF,22422.3,444122.7,19.63
-MSIX,2.0,MSI,single-stock,Corgi MSI 2x Daily ETF,685.5,31007.6,47.98
-MSOX,2.0,Cannabis (MSOS),sector,AdvisorShares MSOS Daily Leveraged ETF,2490395.5,2236054.4,0.5
-MSTC,2.0,MSTR,single-stock,Corgi MSTR 2x Daily ETF,2826.4,24868.6,7.34
-MSTP,2.0,MSTR,single-stock,GraniteShares 2x Long MSTR Daily ETF,324542.9,1305360.7,3.29
-MSTU,2.0,MSTR,single-stock,T-Rex 2X Long MSTR Daily Target ETF,19915496.6,117220765.6,4.61
-MSTX,2.0,MSTR,single-stock,Defiance Daily Target 2X Long MSTR ETF,22604230.9,62861521.6,2.09
-MTSG,2.0,MTSI,single-stock,Leverage Shares 2X Long MTSI Daily ETF,10997.1,34907.3,3.89
-MUG,2.0,MU,single-stock,Leverage Shares 2X Long MU Daily ETF,245927.7,1710050.9,7.3
-MULL,2.0,MU,single-stock,GraniteShares 2x Long MU Daily ETF,11319420.4,106646675.0,10.02
-MUU,2.0,MU,single-stock,Direxion Daily MU Bull 2X Shares,50308480.5,670642312.2,13.93
-MVLL,2.0,MRVL,single-stock,GraniteShares 2x Long MRVL Daily ETF,6170681.3,55982917.7,9.63
-MVV,2.0,Mid cap 400,index,ProShares Ultra MidCap400,9677.6,750288.6,76.07
-MXLL,2.0,MXL,single-stock,Leverage Shares 2X Long MXL Daily ETF,58424.9,231365.5,3.77
-NAIL,3.0,Homebuilders,sector,Direxion Daily Homebuilders & Supplies Bull 3X Shares,1068923.0,31056347.6,22.69
-NBIC,2.0,NBIS,single-stock,Corgi NBIS 2x Daily ETF,43932.1,99322.7,1.98
-NBIG,2.0,NBIS,single-stock,Leverage Shares 2X Long NBIS Daily ETF,10826438.9,21594142.8,1.77
-NBIL,2.0,NBIS,single-stock,GraniteShares 2x Long NBIS Daily ETF,18126846.2,52014180.7,2.56
-NEBX,2.0,NBIS,single-stock,Tradr 2X Long NBIS Daily ETF,2632463.9,31194940.9,10.45
-NETG,2.0,NET,single-stock,Leverage Shares 2X Long NET Daily ETF,131701.4,2775586.0,24.65
-NFLU,2.0,NFLX,single-stock,T-REX 2X Long NFLX Daily Target ETF,77259.8,819554.9,11.42
-NFX,2.0,NFLX,single-stock,Corgi NFLX 2x Daily ETF,500.6,7091.8,15.52
-NFXL,2.0,NFLX,single-stock,Direxion Daily NFLX Bull 2X Shares,1626790.4,16116276.6,10.9
-NIOG,2.0,NIO,single-stock,Leverage Shares 2X Long NIO Daily ETF,153170.5,433635.4,3.11
-NOWL,2.0,NOW,single-stock,GraniteShares 2x Long NOW Daily ETF,7843967.1,17807960.7,1.88
-NOWX,2.0,NOW,single-stock,Corgi NOW 2x Daily ETF,2737.3,28992.9,9.15
-NRGU,3.0,Energy,sector,Microsectors U.S. Big Oil 3x Leveraged ETNs,19885.8,845078.8,44.12
-NTAL,2.0,NTAP,single-stock,GraniteShares 2x Long NTAP Daily ETF,3286.3,79446.3,30.63
-NUGT,2.0,Gold miners,sector,Direxion Daily Gold Miners Index Bull 2X Shares,691095.9,76169531.5,104.65
-NVC,2.0,NVDA,single-stock,Corgi NVDA 2x Daily ETF,15543.9,152014.3,9.38
-NVDG,2.0,NVDA,single-stock,Leverage Shares 2X Long NVDA Daily ETF,2068670.4,13257117.1,5.98
-NVDL,2.0,NVDA,single-stock,GraniteShares 2x Long NVDA Daily ETF,58623927.2,676822706.4,10.64
-NVDU,2.0,NVDA,single-stock,Direxion Daily Nvda Bull 2X Shares,1405689.4,65540495.1,42.42
-NVDX,2.0,NVDA,single-stock,T-Rex 2X Long NVIDIA Daily Target ETF,20225863.4,130923491.4,5.97
-NVOC,2.0,NVO,single-stock,Corgi NVO 2x Daily ETF,395.5,6240.4,13.73
-NVOX,2.0,NVO,single-stock,Defiance Daily Target 2X Long NVO ETF,158195.1,1583915.7,9.33
-NVTC,2.0,NVTS,single-stock,Corgi NVTS 2x Daily ETF,7522.2,24585.1,3.07
-NVTX,2.0,NVTS,single-stock,Tradr 2X Long NVTS Daily ETF,60315.2,1118172.5,15.95
-NXPG,2.0,NXPI,single-stock,Leverage Shares 2X Long NXPI Daily ETF,4403.5,38604.1,8.61
-OCNL,2.0,DOCN,single-stock,T-REX 2X Long DOCN Daily Target ETF,9630.9,67568.1,6.89
-OILU,3.0,Oil & gas E&P,sector,MicroSectorsTM Oil & Gas Exploration & Production 3X Leveraged ETNs,33898.7,1361604.2,40.67
-OKLC,2.0,OKLO,single-stock,Corgi OKLO 2x Daily ETF,9855.5,23939.0,2.4
-OKLL,2.0,OKLO,single-stock,Defiance Daily Target 2X Long OKLO ETF,2903453.5,6625699.0,2.15
-OKTG,2.0,OKTA,single-stock,Leverage Shares 2X Long OKTA Daily ETF,42558.8,2170015.8,55.35
-ONDC,2.0,ONDS,single-stock,Corgi ONDS 2x Daily ETF,1894.7,10812.6,5.47
-ONDG,2.0,ONDS,single-stock,Leverage Shares 2X Long ONDS Daily ETF,31357.0,381800.7,13.74
-ONDL,2.0,ONDS,single-stock,Defiance Daily Target 2X Long ONDS ETF,1394211.8,1923554.0,1.58
-ONDU,2.0,ONDS,single-stock,Tradr 2X Long ONDS Daily ETF,7225.9,113733.0,17.23
-ONG,2.0,ON,single-stock,Leverage Shares 2X Long ON Daily ETF,60939.2,180529.9,3.04
-ONTX,2.0,ONTO,single-stock,Corgi ONTO 2x Daily ETF,6474.6,32961.5,4.22
-ONX,2.0,ON,single-stock,Tradr 2X Long ON Daily ETF,1761.2,50513.6,29.04
-OPEX,2.0,OPEN,single-stock,Tradr 2X Long OPEN Daily ETF,26126.6,202747.3,7.82
-ORAC,2.0,ORCL,single-stock,Corgi ORCL 2x Daily ETF,10880.5,108401.4,13.2
-ORCU,2.0,ORCL,single-stock,Direxion Daily ORCL Bull 2X ETF,6306253.6,21691513.8,4.12
-ORCX,2.0,ORCL,single-stock,Defiance Daily Target 2X Long ORCL ETF,2817770.6,27020286.0,11.53
-OSCX,2.0,OSCR,single-stock,Defiance Daily Target 2x Long OSCR ETF,6867.1,137182.8,21.84
-OSSL,2.0,OSS,single-stock,Defiance Daily Target 2X Long OSS ETF,10924.5,11011.4,1.11
-OUSL,2.0,OUST,single-stock,Defiance Daily Target 2X Long Oust ETF,90292.3,522446.2,5.77
-PALU,2.0,PANW,single-stock,Direxion Daily PANW Bull 2X Shares,123737.4,8629840.0,81.88
-PANG,2.0,PANW,single-stock,Leverage Shares 2X Long PANW Daily ETF,46844.0,2051430.8,51.79
-PATX,2.0,PATH,single-stock,Tradr 2X Long PATH Daily ETF,6991.4,159336.4,16.62
-PDDL,2.0,PDD,single-stock,GraniteShares 2x Long PDD Daily ETF,18527.3,235343.5,13.0
-PENU,2.0,PENG,single-stock,T-REX 2X Long PENG Daily Target ETF,32365.5,231144.4,6.6
-PILL,3.0,Pharma,sector,Direxion Daily Pharmaceutical & Medical Bull 3X Shares ETF,72501.4,1237543.4,17.37
-PLTG,2.0,PLTR,single-stock,Leverage Shares 2X Long PLTR Daily ETF,36545.8,633216.6,21.2
-PLTL,2.0,PLTR,single-stock,Corgi PLTR 2x Daily ETF,499.6,28838.5,73.16
-PLTU,2.0,PLTR,single-stock,Direxion Daily PLTR Bull 2X Shares,346612.5,16901170.5,60.66
-PLU,2.0,PL,single-stock,Defiance Daily Target 2X Long PL ETF,298670.5,600182.4,1.94
-PLUL,2.0,PLUG,single-stock,Leverage Shares 2X Long PLUG Daily ETF,53417.1,94010.1,1.67
-POEL,2.0,POET,single-stock,Defiance Daily Target 2X Long POET ETF,491478.4,776325.3,1.36
-PTIR,2.0,PLTR,single-stock,GraniteShares 2x Long PLTR Daily ETF,1771281.0,33060137.2,22.8
-PUL,2.0,P,single-stock,GraniteShares 2x Long P Daily ETF,3260.0,111611.9,53.97
-PUR,2.0,PURR,single-stock,Defiance Daily Target 2X Long PURR ETF,86480.9,842225.5,10.5
-PYPG,2.0,PYPL,single-stock,Leverage Shares 2X Long PYPL Daily ETF,24005.4,186791.2,7.3
-PYPU,2.0,PYPL,single-stock,Direxion Daily PYPL Bull 2X Shares,1721.5,57791.0,27.93
-QBTX,2.0,QBTS,single-stock,Tradr 2X Long QBTS Daily ETF,326791.7,7095761.0,21.14
-QCML,2.0,QCOM,single-stock,GraniteShares 2x Long QCOM Daily ETF,135385.6,1805550.1,12.72
-QCMU,2.0,QCOM,single-stock,Direxion Daily QCOM Bull 2X Shares,49455.8,816942.3,15.74
-QLD,2.0,QQQ,index,ProShares Ultra QQQ,6906119.2,495151889.9,75.09
-QNTU,2.0,QNT,single-stock,Tradr 2x Long QNT Daily ETF,19680.8,1337092.6,95.93
-QPUX,2.0,Quantum computing,sector,Defiance 2X Daily Long Pure Quantum ETF,574884.0,3063187.8,6.28
-QQQP,2.0,Innovation 100,index,Tradr 2X Long Innovation 100 Quarterly ETF,2760.2,478118.7,181.44
-QQQU,2.0,Magnificent 7,index,Direxion Daily Magnificent 7 Bull 2X Shares,35660.5,1559542.7,42.98
-QQUP,2.0,QQQ,index,ProShares Ultra QQQ Mega,6279.3,294786.6,48.95
-QQXL,2.0,QQQ,index,ProShares Ultra QQQ TOP 30,1756.8,74103.1,43.89
-QSU,2.0,QS,single-stock,Defiance Daily Target 2X Long QS ETF,95149.5,120053.8,0.99
-QUA,2.0,QBTS,single-stock,Corgi QBTS 2x Daily ETF,13527.9,37946.1,3.83
-QUBX,2.0,QUBT,single-stock,Tradr 2X Long QUBT Daily ETF,50710.9,519052.9,10.11
-RAM,2.0,DRAM,sector,Roundhill T-REX 2x Long DRAM Daily Target ETF,18360981.2,90044574.5,4.62
-RAML,2.0,DRAM,sector,Leverage Shares 2X Long Memory Daily ETF,50503.8,259481.6,4.81
-RBLU,2.0,RBLX,single-stock,T-Rex 2X Long RBLX Daily Target ETF,168742.9,1410635.7,11.17
+MRNX,2.0,MRNA,single-stock,Defiance Daily Target 2X Long MRNA ETF,82325.0,14482220.6,161.73
+MRVU,2.0,MRVL,single-stock,Direxion Daily MRVL Bull 2X ETF,224575.0,8850814.0,40.81
+MRVX,2.0,MRVL,single-stock,Corgi MRVL 2x Daily ETF,25300.0,210849.8,8.68
+MSFC,2.0,MSFT,single-stock,Corgi MSFT 2x Daily ETF,1135.0,40864.2,38.69
+MSFL,2.0,MSFT,single-stock,GraniteShares 2x Long MSFT Daily ETF,97865.0,1971352.1,20.51
+MSFU,2.0,MSFT,single-stock,Direxion Daily MSFT Bull 2X Shares,1697460.0,48385703.4,28.83
+MSFX,2.0,MSFT,single-stock,T-Rex 2X Long Microsoft Daily Target ETF,23010.0,438837.8,17.05
+MSIX,2.0,MSI,single-stock,Corgi MSI 2x Daily ETF,680.0,30902.9,49.39
+MSOX,2.0,Cannabis (MSOS),sector,AdvisorShares MSOS Daily Leveraged ETF,2608925.0,2089376.4,0.46
+MSTC,2.0,MSTR,single-stock,Corgi MSTR 2x Daily ETF,2845.0,24406.7,8.72
+MSTP,2.0,MSTR,single-stock,GraniteShares 2x Long MSTR Daily ETF,384870.0,1491767.6,3.76
+MSTU,2.0,MSTR,single-stock,T-Rex 2X Long MSTR Daily Target ETF,22486320.0,125398707.4,5.25
+MSTX,2.0,MSTR,single-stock,Defiance Daily Target 2X Long MSTR ETF,24815900.0,64963981.8,2.38
+MTSG,2.0,MTSI,single-stock,Leverage Shares 2X Long MTSI Daily ETF,15880.0,51272.5,3.19
+MUG,2.0,MU,single-stock,Leverage Shares 2X Long MU Daily ETF,213090.0,1582046.9,6.84
+MULL,2.0,MU,single-stock,GraniteShares 2x Long MU Daily ETF,10384675.0,102253602.7,9.31
+MUU,2.0,MU,single-stock,Direxion Daily MU Bull 2X Shares,45999135.0,639205825.5,12.95
+MVLL,2.0,MRVL,single-stock,GraniteShares 2x Long MRVL Daily ETF,5678020.0,53467106.4,9.81
+MVV,2.0,Mid cap 400,index,ProShares Ultra MidCap400,9060.0,701973.0,77.79
+MXLL,2.0,MXL,single-stock,Leverage Shares 2X Long MXL Daily ETF,50845.0,209151.4,3.5
+NAIL,3.0,Homebuilders,sector,Direxion Daily Homebuilders & Supplies Bull 3X Shares,1010640.0,27348255.3,23.32
+NBIC,2.0,NBIS,single-stock,Corgi NBIS 2x Daily ETF,36175.0,84156.2,2.02
+NBIG,2.0,NBIS,single-stock,Leverage Shares 2X Long NBIS Daily ETF,9489855.0,19365871.7,1.79
+NBIL,2.0,NBIS,single-stock,GraniteShares 2x Long NBIS Daily ETF,15295430.0,45051464.8,2.58
+NEBX,2.0,NBIS,single-stock,Tradr 2X Long NBIS Daily ETF,2202550.0,26861580.4,10.58
+NETG,2.0,NET,single-stock,Leverage Shares 2X Long NET Daily ETF,131630.0,2851231.8,25.56
+NFLU,2.0,NFLX,single-stock,T-REX 2X Long NFLX Daily Target ETF,78900.0,852778.0,11.84
+NFX,2.0,NFLX,single-stock,Corgi NFLX 2x Daily ETF,370.0,5355.0,16.1
+NFXL,2.0,NFLX,single-stock,Direxion Daily NFLX Bull 2X Shares,1454880.0,14625866.4,11.3
+NIOG,2.0,NIO,single-stock,Leverage Shares 2X Long NIO Daily ETF,153600.0,430009.7,2.68
+NOWL,2.0,NOW,single-stock,GraniteShares 2x Long NOW Daily ETF,7238335.0,15663073.1,1.95
+NOWX,2.0,NOW,single-stock,Corgi NOW 2x Daily ETF,3030.0,31529.4,9.45
+NRGU,3.0,Energy,sector,Microsectors U.S. Big Oil 3x Leveraged ETNs,19685.0,839942.5,45.49
+NTAL,2.0,NTAP,single-stock,GraniteShares 2x Long NTAP Daily ETF,3805.0,96081.1,30.98
+NUGT,2.0,Gold miners,sector,Direxion Daily Gold Miners Index Bull 2X Shares,624560.0,69672191.0,106.25
+NVC,2.0,NVDA,single-stock,Corgi NVDA 2x Daily ETF,15970.0,153248.7,10.28
+NVDG,2.0,NVDA,single-stock,Leverage Shares 2X Long NVDA Daily ETF,2172645.0,13651913.9,6.57
+NVDL,2.0,NVDA,single-stock,GraniteShares 2x Long NVDA Daily ETF,55122650.0,614636606.7,11.67
+NVDU,2.0,NVDA,single-stock,Direxion Daily Nvda Bull 2X Shares,1299555.0,58398802.4,46.52
+NVDX,2.0,NVDA,single-stock,T-Rex 2X Long NVIDIA Daily Target ETF,18750800.0,116709519.7,6.35
+NVOC,2.0,NVO,single-stock,Corgi NVO 2x Daily ETF,345.0,5410.0,15.4
+NVOX,2.0,NVO,single-stock,Defiance Daily Target 2X Long NVO ETF,153240.0,1518689.0,10.12
+NVTC,2.0,NVTS,single-stock,Corgi NVTS 2x Daily ETF,6865.0,22632.8,3.02
+NVTX,2.0,NVTS,single-stock,Tradr 2X Long NVTS Daily ETF,54782.5,1030495.5,15.46
+NXPG,2.0,NXPI,single-stock,Leverage Shares 2X Long NXPI Daily ETF,3995.0,35604.6,9.23
+OCNL,2.0,DOCN,single-stock,T-REX 2X Long DOCN Daily Target ETF,9705.0,70213.8,7.14
+OILU,3.0,Oil & gas E&P,sector,MicroSectorsTM Oil & Gas Exploration & Production 3X Leveraged ETNs,37235.0,1498304.9,42.02
+OKLC,2.0,OKLO,single-stock,Corgi OKLO 2x Daily ETF,11020.0,26850.3,2.42
+OKLL,2.0,OKLO,single-stock,Defiance Daily Target 2X Long OKLO ETF,2811885.0,6425126.6,2.18
+OKTG,2.0,OKTA,single-stock,Leverage Shares 2X Long OKTA Daily ETF,43245.0,2232388.6,58.49
+ONDC,2.0,ONDS,single-stock,Corgi ONDS 2x Daily ETF,2680.0,15100.5,5.66
+ONDG,2.0,ONDS,single-stock,Leverage Shares 2X Long ONDS Daily ETF,36147.5,471036.4,14.61
+ONDL,2.0,ONDS,single-stock,Defiance Daily Target 2X Long ONDS ETF,1504975.0,2234285.9,1.65
+ONDU,2.0,ONDS,single-stock,Tradr 2X Long ONDS Daily ETF,7467.5,124065.3,18.58
+ONG,2.0,ON,single-stock,Leverage Shares 2X Long ON Daily ETF,51940.0,158505.8,3.12
+ONTX,2.0,ONTO,single-stock,Corgi ONTO 2x Daily ETF,6185.0,31171.4,4.54
+ONX,2.0,ON,single-stock,Tradr 2X Long ON Daily ETF,1330.0,38873.6,30.58
+OPEX,2.0,OPEN,single-stock,Tradr 2X Long OPEN Daily ETF,30976.0,237200.3,8.01
+ORAC,2.0,ORCL,single-stock,Corgi ORCL 2x Daily ETF,10355.0,103460.7,12.39
+ORCU,2.0,ORCL,single-stock,Direxion Daily ORCL Bull 2X ETF,6164015.0,21384261.6,4.14
+ORCX,2.0,ORCL,single-stock,Defiance Daily Target 2X Long ORCL ETF,2747850.0,26573685.7,11.57
+OSCX,2.0,OSCR,single-stock,Defiance Daily Target 2x Long OSCR ETF,6780.0,133929.0,19.91
+OSSL,2.0,OSS,single-stock,Defiance Daily Target 2X Long OSS ETF,2308.7,2855.5,1.18
+OUSL,2.0,OUST,single-stock,Defiance Daily Target 2X Long Oust ETF,85385.0,502381.2,5.33
+PALU,2.0,PANW,single-stock,Direxion Daily PANW Bull 2X Shares,129120.0,9450104.0,84.31
+PANG,2.0,PANW,single-stock,Leverage Shares 2X Long PANW Daily ETF,48285.0,2214332.6,53.55
+PATX,2.0,PATH,single-stock,Tradr 2X Long PATH Daily ETF,6708.8,148672.2,17.23
+PDDL,2.0,PDD,single-stock,GraniteShares 2x Long PDD Daily ETF,15635.0,198487.6,12.99
+PENU,2.0,PENG,single-stock,T-REX 2X Long PENG Daily Target ETF,37790.0,267106.7,6.56
+PILL,3.0,Pharma,sector,Direxion Daily Pharmaceutical & Medical Bull 3X Shares ETF,64785.0,1115843.6,16.74
+PLTG,2.0,PLTR,single-stock,Leverage Shares 2X Long PLTR Daily ETF,32715.0,601658.3,21.58
+PLTL,2.0,PLTR,single-stock,Corgi PLTR 2x Daily ETF,425.0,25538.2,72.62
+PLTU,2.0,PLTR,single-stock,Direxion Daily PLTR Bull 2X Shares,325400.0,17167334.8,61.91
+PLU,2.0,PL,single-stock,Defiance Daily Target 2X Long PL ETF,325380.0,650090.5,1.63
+PLUL,2.0,PLUG,single-stock,Leverage Shares 2X Long PLUG Daily ETF,48495.0,85621.4,1.57
+POEL,2.0,POET,single-stock,Defiance Daily Target 2X Long POET ETF,425160.0,687585.4,1.24
+PTIR,2.0,PLTR,single-stock,GraniteShares 2x Long PLTR Daily ETF,1725115.0,33585962.4,23.18
+PUL,2.0,P,single-stock,GraniteShares 2x Long P Daily ETF,2010.0,81090.1,54.23
+PUR,2.0,PURR,single-stock,Defiance Daily Target 2X Long PURR ETF,80400.0,791941.5,10.35
+PYPG,2.0,PYPL,single-stock,Leverage Shares 2X Long PYPL Daily ETF,19385.0,149396.6,7.66
+PYPU,2.0,PYPL,single-stock,Direxion Daily PYPL Bull 2X Shares,1885.0,62272.5,29.47
+QBTX,2.0,QBTS,single-stock,Tradr 2X Long QBTS Daily ETF,284782.5,6636964.8,18.24
+QCML,2.0,QCOM,single-stock,GraniteShares 2x Long QCOM Daily ETF,115480.0,1510052.2,13.03
+QCMU,2.0,QCOM,single-stock,Direxion Daily QCOM Bull 2X Shares,44310.0,711946.4,16.19
+QLD,2.0,QQQ,index,ProShares Ultra QQQ,6140280.0,448346603.6,77.29
+QNTU,2.0,QNT,single-stock,Tradr 2x Long QNT Daily ETF,18787.1,1402806.5,86.33
+QPUX,2.0,Quantum computing,sector,Defiance 2X Daily Long Pure Quantum ETF,588605.0,3294846.7,5.48
+QQQP,2.0,Innovation 100,index,Tradr 2X Long Innovation 100 Quarterly ETF,2415.0,427257.3,190.94
+QQQU,2.0,Magnificent 7,index,Direxion Daily Magnificent 7 Bull 2X Shares,35175.0,1511100.1,43.32
+QQUP,2.0,QQQ,index,ProShares Ultra QQQ Mega,5915.0,276433.1,50.7
+QQXL,2.0,QQQ,index,ProShares Ultra QQQ TOP 30,1760.0,75899.9,45.14
+QSU,2.0,QS,single-stock,Defiance Daily Target 2X Long QS ETF,99845.0,122925.0,1.0
+QUA,2.0,QBTS,single-stock,Corgi QBTS 2x Daily ETF,13825.0,38916.6,2.58
+QUBX,2.0,QUBT,single-stock,Tradr 2X Long QUBT Daily ETF,50780.0,528946.8,8.44
+RAM,2.0,DRAM,sector,Roundhill T-REX 2x Long DRAM Daily Target ETF,16971550.0,85796443.7,4.57
+RAML,2.0,DRAM,sector,Leverage Shares 2X Long Memory Daily ETF,41785.0,225570.6,4.75
+RBLU,2.0,RBLX,single-stock,T-Rex 2X Long RBLX Daily Target ETF,142940.0,1288507.6,12.01
 RCAX,2.0,RCAT,single-stock,Defiance Daily Target 2X Long RCAT ETF,91936.8,40516.5,0.44
-RDDC,2.0,RDDT,single-stock,Corgi RDDT 2x Daily ETF,1759.0,7302.1,5.15
-RDTL,2.0,RDDT,single-stock,GraniteShares 2x Long RDDT Daily ETF,468513.8,1900717.5,5.14
-RDWU,2.0,RDW,single-stock,T-REX 2X LONG RDW DAILY TARGET ETF,524245.5,908234.9,1.52
-RETL,3.0,Retail,sector,Direxion Daily Retail Bull 3X Shares,463057.5,3630426.1,7.28
-RGTC,2.0,RGTI,single-stock,Corgi ETF Trust I - Corgi RGTI 2x Daily ETF,415.6,3563.4,10.84
-RGTU,2.0,RGTI,single-stock,Tradr 2X Long RGTI Daily ETF,18161.1,555304.4,32.07
-RGTX,2.0,RGTI,single-stock,Defiance Daily Target 2X Long RGTI ETF,2995644.6,9802752.7,3.35
-RIOX,2.0,RIOT,single-stock,Defiance Daily Target 2X Long RIOT ETF,144605.6,2051200.6,12.64
-RIVC,2.0,RIVN,single-stock,Corgi ETF Trust I - RIVN 2x Daily ETF,2400.2,24452.7,12.38
-RKLX,2.0,RKLB,single-stock,Defiance Daily Target 2X Long RKLB ETF,3637446.1,31740037.9,8.43
-RKX,2.0,RKLB,single-stock,Corgi RKLB 2x Daily ETF,7650.8,44443.7,6.35
-RMBC,2.0,RMBS,single-stock,Corgi RMBS 2x Daily ETF,717.2,6198.0,9.62
-RMBX,2.0,RMBS,single-stock,Tradr 2X Long RMBS Daily ETF,2877.2,79340.9,34.57
-ROBN,2.0,HOOD,single-stock,T-REX 2X Long HOOD Daily Target ETF,952754.7,10686453.3,12.22
-ROM,2.0,Technology,sector,ProShares Ultra Technology,197513.6,6710637.4,35.26
-RTXG,2.0,RTX,single-stock,Leverage Shares 2X Long RTX Daily ETF,4419.4,104959.6,24.75
-RVNL,2.0,RIVN,single-stock,GraniteShares 2x Long RIVN Daily ETF,68627.0,858818.8,14.58
-RXL,2.0,Health care,sector,ProShares Ultra Health Care,11016.2,743195.5,65.38
-SAA,2.0,Small cap 600,index,ProShares Ultra SmallCap600,2200.2,66987.7,29.61
-SHPU,2.0,SHOP,single-stock,Direxion Daily SHOP Bull 2X ETF,69822.9,1174568.9,20.9
-SIMX,2.0,SIMO,single-stock,Corgi SIMO 2x Daily ETF,22481.9,80631.9,3.25
-SITX,2.0,SITM,single-stock,Tradr 2X Long SITM Daily ETF,29203.2,200413.5,8.29
-SK,2.0,SK Hynix,single-stock,Corgi SK hynix 2x Daily ETF,434597.5,4575997.3,9.91
-SKHL,2.0,SK Hynix,single-stock,Direxion Daily SK Hynix Bull 2X ETF,1930757.0,7590047.3,3.51
-SKHX,2.0,SK Hynix,single-stock,Leverage Shares 2X Long SK Hynix Daily ETF,2545229.8,15899625.7,5.91
-SKUU,2.0,SK Hynix,single-stock,Graniteshares 2x Long SK Hynix Daily ETF,2134762.6,23087733.8,10.24
-SKYU,2.0,Cloud computing,sector,ProShares Ultra Cloud Computing,5022.1,208031.3,47.14
-SLON,2.0,SOL,crypto,ProShares Ultra Solana ETF,91288.1,944690.0,9.31
-SMCC,2.0,SMCI,single-stock,Corgi SMCI 2x Daily ETF,3824.1,42944.1,13.43
-SMCL,2.0,SMCI,single-stock,GraniteShares 2x Long SMCI Daily ETF,973340.7,5357917.4,6.02
-SMCX,2.0,SMCI,single-stock,Defiance Daily Target 2X Long SMCI ETF,6269408.3,23774101.8,4.2
-SMHU,3.0,Semiconductors,sector,MicroSectors™ 3× Long Semiconductor ETNs,168259.5,1403749.0,8.36
-SMRX,2.0,SMR,single-stock,Corgi SMR 2x Daily ETF,4466.7,7876.9,1.68
-SMTG,2.0,SMTC,single-stock,Leverage Shares 2X Long SMTC Daily ETF,82490.1,213570.0,3.44
-SMU,2.0,SMR,single-stock,Tradr 2X Long SMR Daily ETF,45039.2,531667.7,8.67
-SMUP,2.0,SMR,single-stock,T-REX 2X Long SMR Daily Target ETF,238423.6,91405.5,0.29
-SNAG,2.0,SNAP,single-stock,Leverage Shares 2X Long SNAP Daily ETF,24411.8,116674.4,5.34
-SNDC,2.0,SNDK,single-stock,Corgi SNDK 2x Daily ETF,2008448.8,2150371.5,0.91
-SNDG,2.0,SNDK,single-stock,Leverage Shares 2X Long SNDK Daily ETF,2058882.6,25821060.2,10.84
-SNDU,2.0,SNDK,single-stock,T-REX 2X Long SNDK Daily Target ETF,30467066.4,94936358.9,2.67
-SNOU,2.0,SNOW,single-stock,T-Rex 2X Long SNOW Daily Target ETF,47320.1,2120378.6,44.86
-SNXX,2.0,SNDK,single-stock,Tradr 2X Long Sndk Daily ETF,25822305.9,427234156.8,14.4
-SOFA,2.0,SOFI,single-stock,Direxion Daily SOFI Bull 2X ETF,67152.4,432147.1,6.36
-SOFC,2.0,SOFI,single-stock,Corgi SOFI 2x Daily ETF,2667.8,27301.5,10.14
-SOFX,2.0,SOFI,single-stock,Defiance Daily Target 2X Long SOFI ETF,1182130.2,4991824.5,4.11
-SOLT,2.0,SOL,crypto,2x Solana ETF,728830.6,13784003.6,16.73
-SOUX,2.0,SOUN,single-stock,Defiance Daily Target 2X Long SOUN ETF,160729.0,222897.9,1.2
-SOXL,3.0,Semiconductors,sector,Direxion Daily Semiconductor Bull 3X Shares,290617127.4,10742668568.1,37.65
-SPAL,2.0,SPCX (SpaceX),single-stock,GraniteShares 2x Long SpaceX Daily ETF,1043976.0,13767920.4,15.19
-SPAX,2.0,SPCX (SpaceX),single-stock,T-REX 2X Long SPCX Daily Target ETF,3035526.5,23903420.4,8.93
-SPCF,2.0,SPCX (SpaceX),single-stock,Proshares Ultra Spacex,1487990.6,18901406.2,14.52
-SPCH,2.0,SPCX (SpaceX),single-stock,Leverage Shares 2X Long SPCX Daily ETF,16872323.8,128203232.8,8.74
-SPCL,2.0,Space,sector,Tidal Trust II - Defiance Daily 2X Space ETF,30194.3,271994.9,9.33
-SPCM,2.0,SPCX (SpaceX),single-stock,Tradr 2X Long SpaceX Daily ETF,536921.1,6753364.0,15.43
-SPCU,2.0,SPCX (SpaceX),single-stock,Defiance Daily Target 2X Long SPCX ETF,2521338.1,24938078.7,11.52
-SPOG,2.0,SPOT,single-stock,Leverage Shares 2X Long SPOT Daily ETF,13919.8,138062.0,9.95
-SPUU,2.0,SPY,index,Direxion Daily S&P 500 Bull 2X Shares,54857.4,10778935.3,198.43
-SPXL,3.0,SPY,index,Direxion Daily S&P500 Bull 3X Shares,2806248.8,613593060.2,221.18
-SPYQ,2.0,SPY,index,Tradr 2X Long SPY Quarterly ETF,985.0,166665.4,174.72
-SPYU,4.0,SPY,index,MAX S&P 500 4X Leveraged ETN,1400653.6,33192407.0,24.6
-SSO,2.0,SPY,index,ProShares Ultra S&P500,3923943.4,237645767.3,61.98
-STLL,2.0,STRL,single-stock,Leverage Shares 2X Long STRL Da,81458.2,280570.5,3.23
-STLU,2.0,XLM,crypto,2x Stellar ETF,14050.1,79124.5,4.64
-STMX,2.0,STM,single-stock,Leverage Shares 2X Long STM Daily ETF,5552.6,50287.2,9.09
-STXL,2.0,STX,single-stock,Defiance Daily Target 2X Long Stx ETF,150699.8,1605412.3,11.16
-STXU,2.0,STX,single-stock,Leverage Shares 2X Long STX Daily ETF,241456.3,958088.7,4.26
-STXX,2.0,STX,single-stock,Tradr 2X Long STX Daily ETF,67191.4,924025.1,14.39
-SUIL,2.0,SUI,crypto,2x Sui ETF,25045.8,74676.8,2.36
-TAJX,2.0,India,country,Corgi India 2x Daily ETF,255.3,7154.2,27.69
-TARK,2.0,ARKK / Innovation,sector,Tradr 2X Long Innovation ETF,12405.9,400019.3,35.71
-TAWN,3.0,Taiwan,country,MicroSectors 3× Long Taiwan Etns,3235.8,27069.7,8.16
-TBXU,2.0,XBI,sector,Direxion Daily Biotech Top 5 Bull 2X ETF,3294.0,155200.5,42.34
-TDCL,2.0,TDC,single-stock,GraniteShares 2x Long TDC Daily ETF,500.0,10683.0,17.17
-TECL,3.0,Technology,sector,Direxion Daily Technology Bull 3X Shares,1360498.0,133290651.3,93.11
-TELG,2.0,TEL,single-stock,Leverage Shares 2X Long TEL Daily ETF,116.2,1474.9,12.98
-TEMC,2.0,TEM,single-stock,Corgi TEM 2x Daily ETF,320.4,5261.4,21.87
-TEMT,2.0,TEM,single-stock,Tradr 2X Long TEM Daily ETF,94880.8,1698630.5,21.5
-TERC,2.0,TER,single-stock,Corgi TER 2x Daily ETF,645.5,4080.9,6.91
-TERG,2.0,TER,single-stock,Leverage Shares 2X Long TER Daily ETF,30177.1,348711.9,10.77
-TESC,2.0,TSLA,single-stock,Corgi TSLA 2x Daily ETF,186.1,3905.8,21.98
-TEXU,2.0,Energy,sector,Direxion Daily Energy Top 5 Bull 2X ETF,1246.0,39406.7,26.05
-TMF,3.0,20+yr Treasury,bond,Direxion Daily 20+ Year Treasury Bull 3X Shares,4848038.5,141396791.0,28.2
-TNA,3.0,IWM,index,Direxion Daily Small Cap Bull 3X Shares,3700269.5,185100195.4,48.03
-TPLX,2.0,TPL,single-stock,Corgi TPL 2x Daily ETF,1010.4,11650.5,11.87
-TPOR,3.0,Transportation,sector,Direxion Daily Transportation Bull 3X Shares,9318.5,279162.8,28.18
-TQQQ,3.0,QQQ,index,ProShares UltraPro QQQ,98910567.0,4780306981.8,51.74
-TSEG,2.0,TSEM,single-stock,Leverage Shares 2X Long TSEM Daily ETF,71282.4,138217.2,1.81
-TSL,1.25,TSLA,single-stock,GraniteShares 1.25x Long Tsla Daily ETF,265164.5,3858743.7,14.69
-TSLG,2.0,TSLA,single-stock,Leverage Shares 2X Long TSLA Daily ETF,18558873.1,92522260.2,4.93
-TSLL,2.0,TSLA,single-stock,Direxion Daily TSLA Bull 2X Shares,42890613.0,407791692.5,9.87
-TSLR,2.0,TSLA,single-stock,Graniteshares 2x Long TSLA Daily ETF,684399.2,11230882.9,17.16
-TSLT,2.0,TSLA,single-stock,T-Rex 2X Long Tesla Daily Target ETF,1355591.2,17983954.2,13.76
-TSMG,2.0,TSM,single-stock,Leverage Shares 2X Long TSM Daily ETF,44861.1,1025562.7,22.23
-TSMU,2.0,TSM,single-stock,GraniteShares 2x Long TSM Daily ETF,63044.6,2571512.6,39.39
-TSMX,2.0,TSM,single-stock,Direxion Daily TSM Bull 2X Shares,642445.5,27354482.8,37.67
-TTDU,2.0,TTD,single-stock,T-REX 2X Long TTD Daily Target ETF,32179.5,419511.5,14.32
-TTMX,2.0,TTMI,single-stock,Tradr 2X Long TTMI Daily ETF,126757.6,700064.4,26.19
-TTXU,2.0,Tech Top 5,index,Direxion Daily Technology Top 5 Bull 2X ETF,12949.9,273027.1,19.74
-TWSC,2.0,TSM,single-stock,Corgi TSM 2x Daily ETF,1110.2,14780.8,13.08
-TXNU,2.0,TXN,single-stock,Direxion Daily Txn Bull 2X ETF,10587.9,413017.7,42.23
-TXXD,2.0,DOGE,crypto,21Shares 2x Long Dogecoin ETF,7829.1,89942.6,10.04
-TXXH,2.0,HYPE,crypto,21Shares 2x Long HYPE ETF,10132.8,301017.5,30.61
-TXXS,2.0,SUI,crypto,21Shares 2x Long Sui ETF,5349.9,60425.0,9.22
-TYD,3.0,7-10yr Treasury,bond,Direxion Daily 7-10 Year Treasury Bull 3X Shares,25682.3,549086.4,21.15
-UBR,2.0,Brazil,country,ProShares Ultra MSCI Brazil Capped,6040.7,122048.4,20.73
-UBRL,2.0,UBER,single-stock,GraniteShares 2x Long UBER Daily ETF,84850.9,850224.4,9.79
-UBT,2.0,20+yr Treasury,bond,ProShares Ultra 20+ Year Treasury,43835.5,1275410.0,28.47
-UCC,2.0,Consumer discretionary,sector,ProShares Ultra Consumer Discretionary,4138.9,191790.1,46.17
-UCO,2.0,Crude oil,commodity,ProShares Ultra Bloomberg Crude Oil,474710.6,22526325.8,49.86
-UCOP,2.0,Copper,commodity,ProShares Ultra Copper K-1 Free ETF,698.1,19046.5,26.58
-UCTX,2.0,UCTT,single-stock,Corgi UCTT 2x Daily ETF,43540.1,53951.8,1.18
-UDOW,3.0,DIA,index,ProShares UltraPro Dow30,1889750.7,107319924.7,56.46
-UGE,2.0,Consumer staples,sector,ProShares Ultra Consumer Staples,81489.9,1726736.6,20.56
-UGL,2.0,Gold,commodity,ProShares Ultra Gold,3262598.1,114495241.4,33.12
-UGLD,2.0,Gold,commodity,Direxion Daily Gold Bull 2X ETF,119603.4,1804633.8,14.18
-UJB,2.0,High yield,bond,ProShares Ultra High Yield,3435.4,254871.7,74.23
-ULE,2.0,EUR/USD,currency,ProShares Ultra Euro,3525.3,39146.3,10.82
-UMAL,2.0,UMAC,single-stock,Defiance Daily Target 2X Long UMAC ETF,160651.4,275439.8,1.81
+RDDC,2.0,RDDT,single-stock,Corgi RDDT 2x Daily ETF,1820.0,7866.1,5.03
+RDTL,2.0,RDDT,single-stock,GraniteShares 2x Long RDDT Daily ETF,463985.0,2010194.6,5.04
+RDWU,2.0,RDW,single-stock,T-REX 2X LONG RDW DAILY TARGET ETF,563690.0,968564.0,1.42
+RETL,3.0,Retail,sector,Direxion Daily Retail Bull 3X Shares,448875.0,3441446.7,7.43
+RGTC,2.0,RGTI,single-stock,Corgi ETF Trust I - Corgi RGTI 2x Daily ETF,465.0,3963.6,6.77
+RGTU,2.0,RGTI,single-stock,Tradr 2X Long RGTI Daily ETF,17405.1,561220.8,25.06
+RGTX,2.0,RGTI,single-stock,Defiance Daily Target 2X Long RGTI ETF,3071880.0,10303199.8,2.63
+RIOX,2.0,RIOT,single-stock,Defiance Daily Target 2X Long RIOT ETF,126075.0,1822903.7,14.02
+RIVC,2.0,RIVN,single-stock,Corgi ETF Trust I - RIVN 2x Daily ETF,2440.0,25048.4,11.04
+RKLX,2.0,RKLB,single-stock,Defiance Daily Target 2X Long RKLB ETF,3503825.0,31497363.9,7.67
+RKX,2.0,RKLB,single-stock,Corgi RKLB 2x Daily ETF,7240.0,43352.5,5.23
+RMBC,2.0,RMBS,single-stock,Corgi RMBS 2x Daily ETF,730.0,6487.4,9.27
+RMBX,2.0,RMBS,single-stock,Tradr 2X Long RMBS Daily ETF,2512.5,74918.2,35.09
+ROBN,2.0,HOOD,single-stock,T-REX 2X Long HOOD Daily Target ETF,987900.0,11341382.7,11.85
+ROM,2.0,Technology,sector,ProShares Ultra Technology,177110.0,6106384.5,36.54
+RTXG,2.0,RTX,single-stock,Leverage Shares 2X Long RTX Daily ETF,4595.0,110392.4,25.6
+RVNL,2.0,RIVN,single-stock,GraniteShares 2x Long RIVN Daily ETF,64965.0,822280.2,13.44
+RXL,2.0,Health care,sector,ProShares Ultra Health Care,5920.0,392470.2,66.59
+SAA,2.0,Small cap 600,index,ProShares Ultra SmallCap600,2185.0,66059.9,30.06
+SHPU,2.0,SHOP,single-stock,Direxion Daily SHOP Bull 2X ETF,80830.0,1472861.7,20.77
+SIMX,2.0,SIMO,single-stock,Corgi SIMO 2x Daily ETF,19430.0,72673.5,3.34
+SITX,2.0,SITM,single-stock,Tradr 2X Long SITM Daily ETF,24975.0,179492.9,7.81
+SK,2.0,SK Hynix,single-stock,Corgi SK hynix 2x Daily ETF,377700.0,4129566.7,9.38
+SKHL,2.0,SK Hynix,single-stock,Direxion Daily SK Hynix Bull 2X ETF,1653510.0,6657254.7,3.32
+SKHX,2.0,SK Hynix,single-stock,Leverage Shares 2X Long SK Hynix Daily ETF,2151945.0,14025775.0,5.58
+SKUU,2.0,SK Hynix,single-stock,Graniteshares 2x Long SK Hynix Daily ETF,1785090.0,20163405.3,9.68
+SKYU,2.0,Cloud computing,sector,ProShares Ultra Cloud Computing,4725.0,198454.5,48.3
+SLON,2.0,SOL,crypto,ProShares Ultra Solana ETF,95655.0,952226.2,9.28
+SMCC,2.0,SMCI,single-stock,Corgi SMCI 2x Daily ETF,2595.0,29333.7,13.5
+SMCL,2.0,SMCI,single-stock,GraniteShares 2x Long SMCI Daily ETF,944735.0,5364319.6,6.44
+SMCX,2.0,SMCI,single-stock,Defiance Daily Target 2X Long SMCI ETF,5574350.0,21788095.5,4.48
+SMHU,3.0,Semiconductors,sector,MicroSectors™ 3× Long Semiconductor ETNs,155500.0,1310271.2,8.84
+SMRX,2.0,SMR,single-stock,Corgi SMR 2x Daily ETF,4470.0,7506.4,1.75
+SMTG,2.0,SMTC,single-stock,Leverage Shares 2X Long SMTC Daily ETF,46470.0,141433.8,2.95
+SMU,2.0,SMR,single-stock,Tradr 2X Long SMR Daily ETF,51651.7,582217.7,10.51
+SMUP,2.0,SMR,single-stock,T-REX 2X Long SMR Daily Target ETF,271820.0,96149.5,0.27
+SNAG,2.0,SNAP,single-stock,Leverage Shares 2X Long SNAP Daily ETF,22530.0,110215.5,4.99
+SNDC,2.0,SNDK,single-stock,Corgi SNDK 2x Daily ETF,1976480.0,2136736.8,0.93
+SNDG,2.0,SNDK,single-stock,Leverage Shares 2X Long SNDK Daily ETF,2030218.5,25757191.5,11.23
+SNDU,2.0,SNDK,single-stock,T-REX 2X Long SNDK Daily Target ETF,29733070.0,94296216.3,2.78
+SNOU,2.0,SNOW,single-stock,T-Rex 2X Long SNOW Daily Target ETF,51840.0,2207333.6,25.49
+SNXX,2.0,SNDK,single-stock,Tradr 2X Long Sndk Daily ETF,23437765.1,398983460.0,14.98
+SOFA,2.0,SOFI,single-stock,Direxion Daily SOFI Bull 2X ETF,59070.0,379513.8,6.53
+SOFC,2.0,SOFI,single-stock,Corgi SOFI 2x Daily ETF,2120.0,21567.8,10.22
+SOFX,2.0,SOFI,single-stock,Defiance Daily Target 2X Long SOFI ETF,1100990.0,4639382.3,4.25
+SOLT,2.0,SOL,crypto,2x Solana ETF,785295.0,14299060.1,16.76
+SOUX,2.0,SOUN,single-stock,Defiance Daily Target 2X Long SOUN ETF,172375.0,234344.9,1.16
+SOXL,3.0,Semiconductors,sector,Direxion Daily Semiconductor Bull 3X Shares,253311410.0,9662155936.9,39.64
+SPAL,2.0,SPCX (SpaceX),single-stock,GraniteShares 2x Long SpaceX Daily ETF,917805.0,12815335.2,16.02
+SPAX,2.0,SPCX (SpaceX),single-stock,T-REX 2X Long SPCX Daily Target ETF,3020010.0,25317665.9,9.41
+SPCF,2.0,SPCX (SpaceX),single-stock,Proshares Ultra Spacex,1319670.0,17836011.2,15.22
+SPCH,2.0,SPCX (SpaceX),single-stock,Leverage Shares 2X Long SPCX Daily ETF,15897110.0,128316365.1,9.21
+SPCL,2.0,Space,sector,Tidal Trust II - Defiance Daily 2X Space ETF,24135.0,228555.3,9.23
+SPCM,2.0,SPCX (SpaceX),single-stock,Tradr 2X Long SpaceX Daily ETF,335340.0,4539191.4,16.26
+SPCU,2.0,SPCX (SpaceX),single-stock,Defiance Daily Target 2X Long SPCX ETF,2076440.0,21781807.4,12.13
+SPOG,2.0,SPOT,single-stock,Leverage Shares 2X Long SPOT Daily ETF,12415.0,123220.6,9.94
+SPUU,2.0,SPY,index,Direxion Daily S&P 500 Bull 2X Shares,54000.0,10647803.5,204.21
+SPXL,3.0,SPY,index,Direxion Daily S&P500 Bull 3X Shares,2504015.0,546091476.8,230.83
+SPYQ,2.0,SPY,index,Tradr 2X Long SPY Quarterly ETF,515.0,86677.5,167.16
+SPYU,4.0,SPY,index,MAX S&P 500 4X Leveraged ETN,1225580.0,29221385.2,26.0
+SSO,2.0,SPY,index,ProShares Ultra S&P500,3501215.0,212770046.9,63.55
+STLL,2.0,STRL,single-stock,Leverage Shares 2X Long STRL Da,73815.0,261505.6,3.1
+STLU,2.0,XLM,crypto,2x Stellar ETF,18335.0,98009.3,4.49
+STMX,2.0,STM,single-stock,Leverage Shares 2X Long STM Daily ETF,5895.0,53599.3,9.2
+STXL,2.0,STX,single-stock,Defiance Daily Target 2X Long Stx ETF,134160.0,1496463.6,11.86
+STXU,2.0,STX,single-stock,Leverage Shares 2X Long STX Daily ETF,222780.0,920879.1,4.57
+STXX,2.0,STX,single-stock,Tradr 2X Long STX Daily ETF,62800.0,892544.8,15.47
+SUIL,2.0,SUI,crypto,2x Sui ETF,21975.0,61230.6,2.25
+TAJX,2.0,India,country,Corgi India 2x Daily ETF,260.0,7260.9,26.68
+TARK,2.0,ARKK / Innovation,sector,Tradr 2X Long Innovation ETF,9560.0,324888.4,36.47
+TAWN,3.0,Taiwan,country,MicroSectors 3× Long Taiwan Etns,3700.0,30388.2,8.16
+TBXU,2.0,XBI,sector,Direxion Daily Biotech Top 5 Bull 2X ETF,2585.0,117702.1,43.62
+TDCL,2.0,TDC,single-stock,GraniteShares 2x Long TDC Daily ETF,375.0,7590.9,17.73
+TECL,3.0,Technology,sector,Direxion Daily Technology Bull 3X Shares,1308910.0,126795991.7,98.17
+TELG,2.0,TEL,single-stock,Leverage Shares 2X Long TEL Daily ETF,115.0,1469.5,13.71
+TEMC,2.0,TEM,single-stock,Corgi TEM 2x Daily ETF,285.0,4880.4,18.58
+TEMT,2.0,TEM,single-stock,Tradr 2X Long TEM Daily ETF,89100.0,1659611.6,20.24
+TERC,2.0,TER,single-stock,Corgi TER 2x Daily ETF,605.0,3868.5,5.98
+TERG,2.0,TER,single-stock,Leverage Shares 2X Long TER Daily ETF,21350.0,252216.7,10.94
+TESC,2.0,TSLA,single-stock,Corgi TSLA 2x Daily ETF,170.0,3547.5,21.24
+TEXU,2.0,Energy,sector,Direxion Daily Energy Top 5 Bull 2X ETF,920.0,26592.5,27.5
+TMF,3.0,20+yr Treasury,bond,Direxion Daily 20+ Year Treasury Bull 3X Shares,4439115.0,128357540.8,27.92
+TNA,3.0,IWM,index,Direxion Daily Small Cap Bull 3X Shares,3087070.0,153983212.0,48.88
+TPLX,2.0,TPL,single-stock,Corgi TPL 2x Daily ETF,905.0,10583.0,12.37
+TPOR,3.0,Transportation,sector,Direxion Daily Transportation Bull 3X Shares,10415.0,309104.0,30.46
+TQQQ,3.0,QQQ,index,ProShares UltraPro QQQ,87596895.0,4325138792.0,54.01
+TSEG,2.0,TSEM,single-stock,Leverage Shares 2X Long TSEM Daily ETF,62455.0,123730.9,1.73
+TSL,1.25,TSLA,single-stock,GraniteShares 1.25x Long Tsla Daily ETF,221565.0,3229376.1,14.4
+TSLG,2.0,TSLA,single-stock,Leverage Shares 2X Long TSLA Daily ETF,17277520.0,86140282.1,4.78
+TSLL,2.0,TSLA,single-stock,Direxion Daily TSLA Bull 2X Shares,40625550.0,384575134.4,9.55
+TSLR,2.0,TSLA,single-stock,Graniteshares 2x Long TSLA Daily ETF,662525.0,10841353.6,16.61
+TSLT,2.0,TSLA,single-stock,T-Rex 2X Long Tesla Daily Target ETF,1294455.0,17110030.0,13.31
+TSMG,2.0,TSM,single-stock,Leverage Shares 2X Long TSM Daily ETF,42895.0,978279.6,22.6
+TSMU,2.0,TSM,single-stock,GraniteShares 2x Long TSM Daily ETF,61680.0,2510792.0,40.05
+TSMX,2.0,TSM,single-stock,Direxion Daily TSM Bull 2X Shares,608300.0,25114127.8,38.08
+TTDU,2.0,TTD,single-stock,T-REX 2X Long TTD Daily Target ETF,26915.0,358161.3,13.74
+TTMX,2.0,TTMI,single-stock,Tradr 2X Long TTMI Daily ETF,62510.0,630988.1,25.73
+TTXU,2.0,Tech Top 5,index,Direxion Daily Technology Top 5 Bull 2X ETF,11070.0,226063.5,20.39
+TWSC,2.0,TSM,single-stock,Corgi TSM 2x Daily ETF,975.0,12955.1,13.46
+TXNU,2.0,TXN,single-stock,Direxion Daily Txn Bull 2X ETF,11460.0,467926.5,43.94
+TXXD,2.0,DOGE,crypto,21Shares 2x Long Dogecoin ETF,8695.0,96179.3,9.66
+TXXH,2.0,HYPE,crypto,21Shares 2x Long HYPE ETF,11385.0,322348.1,21.47
+TXXS,2.0,SUI,crypto,21Shares 2x Long Sui ETF,6110.0,62950.3,8.39
+TYD,3.0,7-10yr Treasury,bond,Direxion Daily 7-10 Year Treasury Bull 3X Shares,24060.0,512012.3,21.06
+UBR,2.0,Brazil,country,ProShares Ultra MSCI Brazil Capped,5290.0,104302.8,20.48
+UBRL,2.0,UBER,single-stock,GraniteShares 2x Long UBER Daily ETF,87040.0,856780.7,9.72
+UBT,2.0,20+yr Treasury,bond,ProShares Ultra 20+ Year Treasury,42285.0,1223572.5,28.04
+UCC,2.0,Consumer discretionary,sector,ProShares Ultra Consumer Discretionary,5090.0,235791.1,46.46
+UCO,2.0,Crude oil,commodity,ProShares Ultra Bloomberg Crude Oil,457930.0,21676564.7,46.7
+UCOP,2.0,Copper,commodity,ProShares Ultra Copper K-1 Free ETF,720.0,19583.2,26.02
+UCTX,2.0,UCTT,single-stock,Corgi UCTT 2x Daily ETF,37965.0,47067.4,1.2
+UDOW,3.0,DIA,index,ProShares UltraPro Dow30,1637675.0,92442403.3,58.48
+UGE,2.0,Consumer staples,sector,ProShares Ultra Consumer Staples,85295.0,1792101.9,21.07
+UGL,2.0,Gold,commodity,ProShares Ultra Gold,2699865.0,95926825.7,33.04
+UGLD,2.0,Gold,commodity,Direxion Daily Gold Bull 2X ETF,116960.0,1767439.1,14.18
+UJB,2.0,High yield,bond,ProShares Ultra High Yield,5595.0,414111.2,73.75
+ULE,2.0,EUR/USD,currency,ProShares Ultra Euro,3305.0,36459.3,10.76
+UMAL,2.0,UMAC,single-stock,Defiance Daily Target 2X Long UMAC ETF,158235.0,280745.8,1.87
 UMCU,2.0,UMC,single-stock,Tradr 2X Long UMC Daily ETF,0.0,0.0,10.73
-UMCX,2.0,UMC,single-stock,Corgi UMC 2x Daily ETF,1920.5,8764.0,4.59
-UMDD,3.0,Mid cap 400,index,ProShares UltraPro MidCap400,4487.9,126755.2,27.22
-UN,2.0,UNH,single-stock,Corgi UNH 2x Daily ETF,176.4,2808.3,16.14
-UNHG,2.0,UNH,single-stock,Leverage Shares 2X Long UNH Daily ETF,471521.0,6902954.3,14.3
-UNHU,2.0,UNH,single-stock,Direxion Daily Unh Bull 2X ETF,2211.2,78812.0,34.83
-UNX,2.0,U,single-stock,Tradr 2X Long U Daily ETF,9941.0,230011.7,14.25
-UPAL,2.0,Palladium,commodity,ProShares Ultra Palladium K-1 Free ETF,2715.1,29322.6,10.06
-UPLT,2.0,Platinum,commodity,ProShares Ultra Platinum K-1 Free ETF,1561.8,19909.5,12.53
-UPRO,3.0,SPY,index,ProShares UltraPro S&P500,2629419.3,308156520.6,121.38
-UPSC,2.0,UPST,single-stock,Corgi UPST 2x Daily ETF,145.3,793.6,6.34
-UPSX,2.0,UPST,single-stock,Tradr 2X Long UPST Daily ETF,16956.8,286695.9,18.65
-UPV,2.0,Europe (VGK),country,ProShares Ultra FTSE Europe,783.5,67792.6,87.07
-UPW,2.0,Utilities,sector,ProShares Ultra Utilities,12328.0,261130.1,21.1
-URAA,2.0,Uranium,sector,Direxion Daily Uranium Bull 2X ETF,65692.4,698545.8,10.87
-URE,2.0,Real estate,sector,ProShares Ultra Real Estate,2104.7,141845.7,68.69
-URTY,3.0,IWM,index,ProShares UltraPro Russell2000,517602.1,30097876.8,55.7
-USAX,2.0,USAR,single-stock,Tradr 2X Long USAR Daily ETF,43258.9,665854.3,11.93
-USD,2.0,Semiconductors,sector,ProShares Ultra Semiconductors,1397282.4,57505115.1,42.45
-USGG,2.0,USAR,single-stock,Leverage Shares 2X Long USAR Daily ETF,77513.1,888891.0,8.93
-USGX,2.0,US growth,index,Corgi U.S. Growth 2x Daily ETF,215.6,3949.9,19.52
-USLV,2.0,Silver,commodity,Direxion Daily Silver Bull 2X ETF,305856.2,1999241.4,5.82
-USLX,2.0,SPY,index,Corgi ETF Trust I - Corgi U.S. Large-Cap 2x Daily ETF,2289.3,50227.9,21.59
-USMX,2.0,Mid cap 400,index,Corgi U.S. Mid-Cap 2x Daily ETF,95.4,2264.2,23.96
-USSX,2.0,IWM,index,Corgi U.S. Small-Cap 2x Daily E,100.4,2145.9,21.32
-UST,2.0,7-10yr Treasury,bond,ProShares Ultra 7-10 Year Treasury,85357.1,3430764.2,39.76
-USX,2.0,Total US market,index,Corgi Total U.S. Market 2x Daily ETF,157.2,3362.7,21.57
-UTSL,3.0,Utilities,sector,Direxion Daily Utilities Bull 3X Shares,110599.0,4121513.3,37.22
-UUUC,2.0,UUUU,single-stock,Corgi UUUU 2x Daily ETF,1240.5,4478.0,3.59
-UUUG,2.0,UUUU,single-stock,Leverage Shares 2X Long UUUU Daily ETF,42448.8,527062.0,12.91
-UVIX,2.0,VIX futures,volatility,2x Long VIX Futures ETF,2731618.1,115078368.2,32.74
-UWM,2.0,IWM,index,ProShares Ultra Russell2000,249098.6,12925430.8,50.92
-UXI,2.0,Industrials,sector,ProShares Ultra Industrials,8258.7,419175.4,49.11
-UXRP,2.0,XRP,crypto,ProShares Ultra XRP ETF,162137.4,752539.8,3.9
-UYG,2.0,Financials,sector,ProShares Ultra Financials,10487.0,929954.6,88.13
-UYM,2.0,Materials,sector,ProShares Ultra Materials,13098.3,386678.8,26.89
-VELL,2.0,VELO,single-stock,Defiance Daily Target 2X Long VELO ETF,216568.8,24756.3,0.09
-VIAG,2.0,VIAV,single-stock,Leverage Shares 2X Long VIAV Daily ETF,5345.3,29230.9,6.05
-VRC,2.0,VRT,single-stock,Corgi VRT 2x Daily ETF,2050.6,13778.5,6.1
-VRTL,2.0,VRT,single-stock,GraniteShares 2x Long VRT Daily ETF,222224.4,2402198.8,10.17
-VSTL,2.0,VST,single-stock,Defiance Daily Target 2X Long VST ETF,50597.2,814658.7,19.39
-WANT,3.0,Consumer discretionary,sector,Direxion Daily Cnsmr Discret Bull 3XShrs,16924.3,664231.9,39.25
-WDCC,2.0,WDC,single-stock,Corgi WDC 2x Daily ETF,29062.8,154963.8,5.95
-WDCX,2.0,WDC,single-stock,Tradr 2X Long WDC Daily ETF,450149.0,12241352.5,31.56
-WEBL,3.0,Internet (FDN),sector,Direxion Daily Dow Jones Internet Bull 3X Shares,156692.5,3144741.4,24.03
-WEBX,2.0,China internet,country,Corgi Chinese Internet 2x Daily ETF,103.5,1386.1,13.89
-WLDU,2.0,World,index,Leverage Shares 2x Long World S,2812.8,41556.3,14.8
-WTIU,3.0,Energy,sector,MicroSectors Energy 3X Leveraged ETN,5615.2,104219.4,18.83
-WULX,2.0,WULF,single-stock,Tradr 2X Long WULF Daily ETF,195528.0,3679175.5,15.66
-WX,2.0,World,index,Corgi All World 2x Daily ETF,230.5,4723.6,21.01
-WXET,2.0,Wheat,commodity,Teucrium 2x Daily Wheat ETF,9339.6,132672.8,12.95
-WYFL,2.0,WYFI,single-stock,Defiance Daily Target 2X Long Wyfi ETF,255817.4,152680.3,0.51
-XAGI,2.0,AGIX,single-stock,Corgi AGIX 2x Daily ETF,2217.4,28360.7,12.87
-XBIX,2.0,XBI,sector,Corgi U.S. Biotech 2x Daily ETF,305.9,10762.0,33.78
-XCOM,2.0,Broad commodities,commodity,Corgi All Commodities 2x Daily ETF,390.4,8606.8,21.26
-XEUR,2.0,Europe (VGK),country,Corgi Europe Equities 2x Daily ETF,152.6,3271.7,21.41
-XHOA,2.0,Real estate,sector,Corgi U.S. Real Estate 2x Daily ETF,150.3,3664.2,24.8
-XIWC,2.0,Micro cap,index,Corgi U.S. Micro-Cap 2x Daily ETF,105.4,1812.0,17.09
-XKRE,2.0,KRE,sector,Corgi U.S. Regional Banks 2x Daily ETF,1038.7,21219.3,17.95
-XLBX,2.0,Materials,sector,Corgi U.S. Materials 2x Daily ETF,150.7,3398.9,21.3
-XLCU,3.0,Communication services,sector,MicroSectors 3x Long Communication Services (XLC) ETNs,1201.7,29248.3,25.95
-XLEX,2.0,Energy,sector,Corgi U.S. Energy 2x Daily ETF,986.7,26451.9,26.55
-XLFX,2.0,Financials,sector,Corgi U.S. Financials 2x Daily ETF,2214.1,59088.7,26.85
-XLIX,2.0,Industrials,sector,Corgi U.S. Industrials 2x Daily ETF,115.5,2438.2,21.35
-XLKX,2.0,Technology,sector,Corgi U.S. Technology 2x Daily ETF,4029.3,60449.2,15.87
-XLPX,2.0,Consumer staples,sector,Corgi U.S. Consumer Staples 2x Daily ETF,420.8,12710.2,27.84
-XLUX,2.0,Utilities,sector,Corgi U.S. Utilities 2x Daily ETF,1954.2,46444.5,23.31
-XLVX,2.0,Health care,sector,Corgi U.S. Healthcare 2x Daily ETF,2502.4,89089.2,35.46
-XLYX,2.0,Consumer discretionary,sector,Corgi U.S. Consumer Discretionary 2x Daily ETF,95.5,2227.3,23.31
-XNDX,2.0,XNDU,single-stock,Tradr 2X Long XNDU Daily ETF,104178.9,1692531.0,19.33
-XOMX,2.0,XOM,single-stock,Direxion Daily XOM Bull 2X Shares,4293.9,173162.6,37.02
-XOVL,2.0,XOVR,single-stock,Defiance Daily Target 2X Long XOVR ETF,2047.2,32420.5,18.16
-XPAV,2.0,Infrastructure,sector,Corgi U.S. Infrastructure 2x Daily ETF,105.3,2063.2,19.53
-XPEG,2.0,XPEV,single-stock,Leverage Shares 2X Long XPEV Daily ETF,54812.2,103867.8,2.36
-XPP,2.0,China,country,ProShares Ultra FTSE China 50,1320.3,21059.0,16.35
-XQTM,2.0,Quantum computing,sector,Corgi Quantum Computing 2x Daily ETF,38645.3,251137.6,7.61
-XRPT,2.0,XRP,crypto,2x XRP ETF,222293.3,2305294.7,8.61
-XSEM,2.0,Semiconductors,sector,Corgi U.S. Semiconductors 2x Daily ETF,5157.4,47584.4,9.6
-XTAI,2.0,Taiwan,country,Corgi Taiwan 2x Daily ETF,224.3,2935.2,12.85
-XW,2.0,Ex-US,index,Corgi Ex-U.S. Equities 2x Daily ETF,185.6,3538.9,19.17
-XXRP,2.0,XRP,crypto,Teucrium 2x Long Daily XRP ETF,545207.2,5124148.3,7.82
-XYZG,2.0,XYZ,single-stock,Leverage Shares 2X Long XYZ Daily ETF,2005.0,28184.1,13.08
-YCL,2.0,JPY/USD,currency,ProShares Ultra Yen,19560.7,338903.1,17.2
-YINN,3.0,China,country,Direxion Daily FTSE China Bull 3X Shares,1737876.6,32667813.1,19.32
+UMCX,2.0,UMC,single-stock,Corgi UMC 2x Daily ETF,1820.0,8231.2,4.16
+UMDD,3.0,Mid cap 400,index,ProShares UltraPro MidCap400,4135.0,116707.4,28.38
+UN,2.0,UNH,single-stock,Corgi UNH 2x Daily ETF,185.0,2949.9,16.71
+UNHG,2.0,UNH,single-stock,Leverage Shares 2X Long UNH Daily ETF,407805.0,5993317.0,15.03
+UNHU,2.0,UNH,single-stock,Direxion Daily Unh Bull 2X ETF,1935.0,69233.0,36.53
+UNX,2.0,U,single-stock,Tradr 2X Long U Daily ETF,10785.0,233036.9,15.37
+UPAL,2.0,Palladium,commodity,ProShares Ultra Palladium K-1 Free ETF,2615.0,28565.8,10.37
+UPLT,2.0,Platinum,commodity,ProShares Ultra Platinum K-1 Free ETF,1415.0,18217.3,13.23
+UPRO,3.0,SPY,index,ProShares UltraPro S&P500,2412730.0,284421004.3,126.08
+UPSC,2.0,UPST,single-stock,Corgi UPST 2x Daily ETF,145.0,801.4,5.87
+UPSX,2.0,UPST,single-stock,Tradr 2X Long UPST Daily ETF,18702.5,323815.6,18.1
+UPV,2.0,Europe (VGK),country,ProShares Ultra FTSE Europe,530.0,45215.9,85.21
+UPW,2.0,Utilities,sector,ProShares Ultra Utilities,13010.0,275930.4,21.66
+URAA,2.0,Uranium,sector,Direxion Daily Uranium Bull 2X ETF,61760.0,677857.9,11.24
+URE,2.0,Real estate,sector,ProShares Ultra Real Estate,4030.0,278861.7,71.18
+URTY,3.0,IWM,index,ProShares UltraPro Russell2000,469490.0,27243573.4,56.44
+USAX,2.0,USAR,single-stock,Tradr 2X Long USAR Daily ETF,90171.2,1329006.1,18.0
+USD,2.0,Semiconductors,sector,ProShares Ultra Semiconductors,1298100.0,54046833.1,44.86
+USGG,2.0,USAR,single-stock,Leverage Shares 2X Long USAR Daily ETF,217079.8,2464116.4,13.28
+USGX,2.0,US growth,index,Corgi U.S. Growth 2x Daily ETF,105.0,1945.1,19.63
+USLV,2.0,Silver,commodity,Direxion Daily Silver Bull 2X ETF,279550.0,1837786.5,5.95
+USLX,2.0,SPY,index,Corgi ETF Trust I - Corgi U.S. Large-Cap 2x Daily ETF,2325.0,51049.6,22.34
+USMX,2.0,Mid cap 400,index,Corgi U.S. Mid-Cap 2x Daily ETF,100.0,2385.9,24.42
+USSX,2.0,IWM,index,Corgi U.S. Small-Cap 2x Daily E,110.0,2349.1,21.51
+UST,2.0,7-10yr Treasury,bond,ProShares Ultra 7-10 Year Treasury,87995.0,3510278.6,39.36
+USX,2.0,Total US market,index,Corgi Total U.S. Market 2x Daily ETF,175.0,3784.5,22.3
+UTSL,3.0,Utilities,sector,Direxion Daily Utilities Bull 3X Shares,102720.0,3821108.5,38.71
+UUUC,2.0,UUUU,single-stock,Corgi UUUU 2x Daily ETF,6175.0,28000.7,5.05
+UUUG,2.0,UUUU,single-stock,Leverage Shares 2X Long UUUU Daily ETF,65800.2,922343.3,17.86
+UVIX,2.0,VIX futures,volatility,2x Long VIX Futures ETF,2718935.0,104938308.7,27.79
+UWM,2.0,IWM,index,ProShares Ultra Russell2000,213450.0,11047053.2,51.19
+UXI,2.0,Industrials,sector,ProShares Ultra Industrials,8470.0,430694.7,51.09
+UXRP,2.0,XRP,crypto,ProShares Ultra XRP ETF,171085.0,761914.4,3.87
+UYG,2.0,Financials,sector,ProShares Ultra Financials,10260.0,905784.6,90.61
+UYM,2.0,Materials,sector,ProShares Ultra Materials,12425.0,366467.4,27.68
+VELL,2.0,VELO,single-stock,Defiance Daily Target 2X Long VELO ETF,114997.3,11388.6,0.09
+VIAG,2.0,VIAV,single-stock,Leverage Shares 2X Long VIAV Daily ETF,4815.0,27229.4,5.63
+VRC,2.0,VRT,single-stock,Corgi VRT 2x Daily ETF,2200.0,14872.8,6.62
+VRTL,2.0,VRT,single-stock,GraniteShares 2x Long VRT Daily ETF,237565.0,2584039.9,10.93
+VSTL,2.0,VST,single-stock,Defiance Daily Target 2X Long VST ETF,47080.0,796225.6,19.38
+WANT,3.0,Consumer discretionary,sector,Direxion Daily Cnsmr Discret Bull 3XShrs,15390.0,603161.0,39.72
+WDCC,2.0,WDC,single-stock,Corgi WDC 2x Daily ETF,24230.0,138575.0,6.32
+WDCX,2.0,WDC,single-stock,Tradr 2X Long WDC Daily ETF,388315.0,11120056.2,33.26
+WEBL,3.0,Internet (FDN),sector,Direxion Daily Dow Jones Internet Bull 3X Shares,133825.0,2792040.1,24.81
+WEBX,2.0,China internet,country,Corgi Chinese Internet 2x Daily ETF,110.0,1490.7,13.6
+WLDU,2.0,World,index,Leverage Shares 2x Long World S,2430.0,36208.4,15.17
+WTIU,3.0,Energy,sector,MicroSectors Energy 3X Leveraged ETN,6405.0,119524.8,19.18
+WULX,2.0,WULF,single-stock,Tradr 2X Long WULF Daily ETF,177611.2,3341729.1,18.38
+WX,2.0,World,index,Corgi All World 2x Daily ETF,265.0,5462.4,21.29
+WXET,2.0,Wheat,commodity,Teucrium 2x Daily Wheat ETF,10470.0,145441.4,12.44
+WYFL,2.0,WYFI,single-stock,Defiance Daily Target 2X Long Wyfi ETF,76990.5,49936.0,0.56
+XAGI,2.0,AGIX,single-stock,Corgi AGIX 2x Daily ETF,3015.0,39575.9,13.42
+XBIX,2.0,XBI,sector,Corgi U.S. Biotech 2x Daily ETF,295.0,10377.0,32.59
+XCOM,2.0,Broad commodities,commodity,Corgi All Commodities 2x Daily ETF,395.0,8698.0,20.51
+XEUR,2.0,Europe (VGK),country,Corgi Europe Equities 2x Daily ETF,155.0,3327.8,22.21
+XHOA,2.0,Real estate,sector,Corgi U.S. Real Estate 2x Daily ETF,155.0,3803.4,26.09
+XIWC,2.0,Micro cap,index,Corgi U.S. Micro-Cap 2x Daily ETF,110.0,1883.7,16.79
+XKRE,2.0,KRE,sector,Corgi U.S. Regional Banks 2x Daily ETF,1055.0,21445.9,18.55
+XLBX,2.0,Materials,sector,Corgi U.S. Materials 2x Daily ETF,155.0,3469.9,22.12
+XLCU,3.0,Communication services,sector,MicroSectors 3x Long Communication Services (XLC) ETNs,1290.0,31744.7,26.88
+XLEX,2.0,Energy,sector,Corgi U.S. Energy 2x Daily ETF,855.0,23018.9,27.04
+XLFX,2.0,Financials,sector,Corgi U.S. Financials 2x Daily ETF,2215.0,59095.9,27.82
+XLIX,2.0,Industrials,sector,Corgi U.S. Industrials 2x Daily ETF,120.0,2552.3,22.0
+XLKX,2.0,Technology,sector,Corgi U.S. Technology 2x Daily ETF,3925.0,59453.8,15.64
+XLPX,2.0,Consumer staples,sector,Corgi U.S. Consumer Staples 2x Daily ETF,395.0,11506.8,28.99
+XLUX,2.0,Utilities,sector,Corgi U.S. Utilities 2x Daily ETF,2465.0,58739.1,23.96
+XLVX,2.0,Health care,sector,Corgi U.S. Healthcare 2x Daily ETF,2155.0,75912.8,36.47
+XLYX,2.0,Consumer discretionary,sector,Corgi U.S. Consumer Discretionary 2x Daily ETF,100.0,2332.3,23.62
+XNDX,2.0,XNDU,single-stock,Tradr 2X Long XNDU Daily ETF,109239.6,1809971.1,19.78
+XOMX,2.0,XOM,single-stock,Direxion Daily XOM Bull 2X Shares,3785.0,148057.8,38.2
+XOVL,2.0,XOVR,single-stock,Defiance Daily Target 2X Long XOVR ETF,1065.0,18075.1,18.15
+XPAV,2.0,Infrastructure,sector,Corgi U.S. Infrastructure 2x Daily ETF,110.0,2169.6,20.16
+XPEG,2.0,XPEV,single-stock,Leverage Shares 2X Long XPEV Daily ETF,53555.0,101448.9,1.95
+XPP,2.0,China,country,ProShares Ultra FTSE China 50,1145.0,18225.0,16.29
+XQTM,2.0,Quantum computing,sector,Corgi Quantum Computing 2x Daily ETF,32640.0,227267.0,6.56
+XRPT,2.0,XRP,crypto,2x XRP ETF,237090.0,2321041.0,8.58
+XSEM,2.0,Semiconductors,sector,Corgi U.S. Semiconductors 2x Daily ETF,5025.0,46711.0,9.99
+XTAI,2.0,Taiwan,country,Corgi Taiwan 2x Daily ETF,160.0,2075.6,11.8
+XW,2.0,Ex-US,index,Corgi Ex-U.S. Equities 2x Daily ETF,205.0,3915.3,19.38
+XXRP,2.0,XRP,crypto,Teucrium 2x Long Daily XRP ETF,592010.0,5318661.2,7.8
+XYZG,2.0,XYZ,single-stock,Leverage Shares 2X Long XYZ Daily ETF,2125.0,29603.3,13.47
+YCL,2.0,JPY/USD,currency,ProShares Ultra Yen,21480.0,371094.6,16.99
+YINN,3.0,China,country,Direxion Daily FTSE China Bull 3X Shares,1491110.0,28081771.7,19.7

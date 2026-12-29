@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-29T07:22:36.685697+00:00",
+  "isInitial": false,
+  "totals": {
+    "allOptionable": 5385,
+    "weeklyEtfs": 114,
+    "weeklyEquities": 586
+  },
+  "diff": {
+    "optionable": {
+      "new": {
+        "AMBX": "WEREWOLF THERAPEUTICS INC COM"
+      },
+      "removed": {
+        "HOWL": "WEREWOLF THERAPEUTICS INC COM",
+        "VRNS": "VARONIS SYS INC COM"
+      }
+    },
+    "weeklyEtfs": {
+      "new": {},
+      "removed": {}
+    },
+    "weeklyEquities": {
+      "new": {},
+      "removed": {}
+    }
+  },
+  "hasChanges": true
+}
