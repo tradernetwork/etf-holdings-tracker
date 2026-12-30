@@ -1,6 +1,6 @@
 name: EAS ops (Android)
 
-# Manual EAS chores that need EXPO_TOKEN, which only exists as an Actions secret. `status` is read-only.
+# Manual EAS chores that need EXPO_TOKEN, which only exists as an Actions secret. `status` and `users` are read-only.
 # Pattern from tradernetwork/vero's eas-ops.yml. Both submit actions need the Google Play service-account key on EAS
 # (mobile/scripts/play/upload-play-submit-key-to-eas.mjs); without it they stop with a clear message first.
 # Store submissions go to Play PRODUCTION by default (eas.json submit.production); submit-android-internal is the opt-in internal track.
@@ -8,10 +8,10 @@ on:
   workflow_dispatch:
     inputs:
       op:
-        description: "status = list builds/updates; submit-android = latest finished production build to the Play PRODUCTION track (Google review applies); submit-android-internal = the same build to the Play INTERNAL testing track only; release-android-production = new production build from this ref, submitted to Play PRODUCTION"
+        description: "status = list builds/updates; users = how many phones open the app (read-only); submit-android = latest finished production build to the Play PRODUCTION track (Google review applies); submit-android-internal = the same build to the Play INTERNAL testing track only; release-android-production = new production build from this ref, submitted to Play PRODUCTION"
         required: true
         type: choice
-        options: [status, submit-android, submit-android-internal, release-android-production]
+        options: [status, users, submit-android, submit-android-internal, release-android-production]
         default: status
 
 concurrency:
@@ -55,8 +55,16 @@ jobs:
           eas channel:view production --non-interactive || true
           node scripts/play/check-submit-key.mjs || true
 
+      - name: Users
+        if: inputs.op == 'users'
+        run: |
+          for v in 1.0.0 1.0.1; do for d in 7 30; do
+            echo "== runtime $v, last $d days"
+            eas channel:insights --channel production --runtime-version "$v" --days "$d" --non-interactive || true
+          done; done
+
       - name: Check Play submit key
-        if: inputs.op != 'status'
+        if: inputs.op != 'status' && inputs.op != 'users'
         run: node scripts/play/check-submit-key.mjs
 
       # Newest FINISHED production-profile build, by id, so a preview or development build can never be picked up.
