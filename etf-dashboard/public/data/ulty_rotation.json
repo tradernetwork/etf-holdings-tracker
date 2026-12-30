@@ -187,26 +187,26 @@
     {
       "date": "2026-12-29",
       "weights": {
-        "Technology": 38.77225551150935,
-        "Financials": 3.7589878258315257,
-        "Materials": 5.761928418122265,
-        "Industrials": 8.263160847329871,
-        "Uncategorized": 24.39541314230813,
-        "Consumer": 8.430895759052435,
-        "Communications": 4.101550009452738,
-        "Healthcare": 3.192288638360256,
-        "Crypto": 1.8273940180682247
+        "Uncategorized": 24.603396001068703,
+        "Communications": 4.112741470963163,
+        "Industrials": 8.411869607449514,
+        "Technology": 39.05900413232152,
+        "Consumer": 8.518066520413555,
+        "Healthcare": 3.2214936943721866,
+        "Materials": 5.7446653674208115,
+        "Financials": 3.7387923903003584,
+        "Crypto": 1.832979316337132
       }
     }
   ],
   "currentThemes": {
-    "Technology": 38.8,
-    "Uncategorized": 24.4,
-    "Consumer": 8.4,
-    "Industrials": 8.3,
-    "Materials": 5.8,
+    "Technology": 39.1,
+    "Uncategorized": 24.6,
+    "Consumer": 8.5,
+    "Industrials": 8.4,
+    "Materials": 5.7,
     "Communications": 4.1,
-    "Financials": 3.8,
+    "Financials": 3.7,
     "Healthcare": 3.2,
     "Crypto": 1.8
   },
