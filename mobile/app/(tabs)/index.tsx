@@ -8,6 +8,7 @@ import { dailyMoveCounts } from "@/lib/discovery/derive";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
+import { MovedNotice } from "@/components/MovedNotice";
 import { HeroCard } from "@/components/hero-card";
 import { OptionsTeaser } from "@/components/options/OptionsTeaser";
 import { ViewAll } from "@/components/options/parts";
@@ -73,6 +74,8 @@ export default function Today() {
         {funds.data ? ` · ${pluralize(funds.data.funds.length, "fund")} tracked` : ""}
         {snapshotSpan(signals.data ?? {}) ? ` · Δ ${snapshotSpan(signals.data ?? {})}` : ""}
       </Text>
+
+      <MovedNotice />
 
       <Segmented options={CATEGORIES} value={category} onChange={setCategory} />
       {category === "option-income" && (
@@ -212,7 +215,7 @@ export default function Today() {
             {staleCount > 0 ? ` · ${staleCount} ${staleCount === 1 ? "fund is" : "funds are"} on an older disclosure` : ""}
           </Hint>
           <Tappable onPress={() => Linking.openURL(TM_URL)} style={{ justifyContent: "center" }}>
-            <Text style={styles.referral}>Explore the setup on TraderMatrix · referral link</Text>
+            <Text style={styles.referral}>Explore the setup on TraderMatrix</Text>
           </Tappable>
         </View>
       )}

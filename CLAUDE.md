@@ -3,6 +3,9 @@
 > **The website redirects to TraderMatrix since 2026-12-29** (`etf-dashboard/lib/moved.ts`, `proxy.ts`). Only `/watchlist`, `/privacy`, the API routes,
 > `/openapi.json` and `/llms.txt` still answer here. Undo: `REDIRECTS_TO_TRADERMATRIX=off` on Vercel (project `ticker-trace`) and redeploy.
 
+> **The Android app shows a "We moved to TraderMatrix" card since 2026-12-30** (`mobile/components/MovedNotice.tsx`). Expo counted 2 active
+> phones in 7 days. Count again: Actions, "EAS ops (Android)", op `users` (read-only).
+
 > **The live API runs on Railway since 2026-12-16 UTC.** `api.tickertrace.pro` is a CNAME to service
 > `tickertrace-api` (Railway project `traderdaddypro-options`), built from `Dockerfile.railway` on every push to
 > `main` that touches `railway.json`'s watch paths, including the daily holdings commit. SQLite lives on the volume

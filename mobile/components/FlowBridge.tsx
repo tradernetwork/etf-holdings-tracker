@@ -26,7 +26,7 @@ export function FlowBridge({ ticker }: { ticker: string }) {
       >
         <Text style={styles.ctaText}>See {ticker} flow on TraderMatrix →</Text>
       </Pressable>
-      <Hint>Flow details live on TraderMatrix. Referral link disclosed.</Hint>
+      <Hint>Flow details live on TraderMatrix.</Hint>
     </View>
   );
 }

@@ -413,6 +413,12 @@ export default async function LandingPage() {
 
         <div className="max-w-2xl mx-auto space-y-4">
           <ChangelogEntry
+            date="December 30, 2026"
+            tag="housekeeping"
+            title="The phone app now points you to TraderMatrix"
+            desc="Two phones opened our Android app last week. I'm fairly sure one was mine. So we put up a card that says we moved, and the Following tab links each fund you follow to its new page, because your follows are saved only on your phone and I can't carry them over for you. The app still works. The referral code is out of its links too, which I missed yesterday."
+          />
+          <ChangelogEntry
             date="December 29, 2026"
             tag="bugfix"
             title="Avantis stopped 'selling' stocks it never sold"

@@ -1,6 +1,7 @@
 import { router } from "expo-router";
 import { StyleSheet, Text, View } from "react-native";
 import { Badge, Card, ErrorNote, FreshnessLabel, Hint, Loading, Mono, Note, Screen, SectionHeader, Tappable } from "@/components/ui";
+import { MovedNotice } from "@/components/MovedNotice";
 import { useAppState } from "@/lib/app-state";
 import { catchUpOf, fundFollowMoves, tickerFollowMoves, type FollowMove } from "@/lib/derive";
 import { type Follow } from "@/lib/follows";
@@ -23,6 +24,7 @@ export default function Following() {
   return (
     <Screen>
       <Text style={styles.title}>Following</Text>
+      {hydrated && <MovedNotice follows={follows} />}
       {!hydrated ? (
         <Loading />
       ) : follows.length === 0 ? (
