@@ -1,6 +1,6 @@
 # ULTY — Sector Rotation & Roster Churn
 
-_Auto-generated from daily holdings. As of **2026-12-29** · 29 holdings · last 12 weekly samples._
+_Auto-generated from daily holdings. As of **2026-12-30** · 29 holdings · last 12 weekly samples._
 
 > ⚠️ **Uncategorized tickers** (add to the map in the tracker): ANT, BABA, FIGR, META, MPC, SPCX, TTWO
 
@@ -20,7 +20,7 @@ _Auto-generated from daily holdings. As of **2026-12-29** · 29 holdings · last
 
 ## Sector-weight drift (weekly)
 
-| Sector | 10-16 | 10-23 | 10-30 | 11-06 | 11-13 | 11-20 | 11-27 | 12-04 | 12-11 | 12-18 | 12-24 | 12-29 |
+| Sector | 10-16 | 10-23 | 10-30 | 11-06 | 11-13 | 11-20 | 11-27 | 12-04 | 12-11 | 12-18 | 12-24 | 12-30 |
 |------|----:|----:|----:|----:|----:|----:|----:|----:|----:|----:|----:|----:|
 | Technology | 42 | 38 | 40 | 34 | 38 | 37 | 36 | 39 | 39 | 40 | 39 | 39 |
 | Uncategorized | 15 | 18 | 20 | 21 | 21 | 22 | 25 | 25 | 26 | 24 | 25 | 25 |
