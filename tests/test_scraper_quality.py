@@ -311,3 +311,19 @@ def test_discovers_relative_href_after_the_2026_11_redesign():
     assert s.discover_upload_csv(page, 'EGGY', 'https://nestyield.com/fund-eggy.html') is None
     # A dated WordPress upload still wins when a page links one.
     assert s.discover_upload_csv(NESTYIELD_PAGE + page, 'EGGQ', 'https://nestyield.com/x').endswith('EGGQ-10.csv')
+
+
+# ─── 6. ARK renamed funds and left the old files online (found 2027-01-01) ──
+
+def test_ark_lowercase_date_is_the_file_date_not_the_scrape_day(tmp_path, monkeypatch):
+    # The abandoned ARKW file still answers 200. Its own date must survive, or it passes as fresh every night.
+    monkeypatch.setattr(s, 'RAW_DIR', str(tmp_path))
+    monkeypatch.setattr(s, 'enrich_with_analytics', lambda df: df)
+    raw = pd.DataFrame([{'date': '10/06/2026', 'fund': 'ARKW', 'company': 'TESLA INC', 'ticker': 'TSLA',
+                         'cusip': '88160R101', 'shares': '448,379', 'market value ($)': '$169,814,578.67',
+                         'weight (%)': '7.51%'}])
+    out = s.process_fund_frame(raw, 'ARKW', '2026-12-31')
+    assert out['Source_Date'].tolist() == ['2026-10-06']
+    _history(tmp_path, '2026-12-30', [{'ETF Ticker': 'ARKW', 'Ticker': 'TSLA', 'Name': 'x',
+                                       'Date': '2026-10-06', 'Source_Date': '2026-10-06'}])
+    assert s.mark_unchanged_files([out], '2026-12-31', history_dir=str(tmp_path)) == ['ARKW@2026-10-06']
