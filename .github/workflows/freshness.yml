@@ -18,4 +18,4 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: Check live API freshness
-        run: python3 scripts/check_freshness.py https://api.tickertrace.pro
+        run: python3 scripts/check_freshness.py https://tickertrace-api-production.up.railway.app

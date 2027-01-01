@@ -83,15 +83,14 @@ FUNDS = [
     {'ticker': 'AMZY', 'type': 'csv', 'url': 'https://yieldmaxetfs.com/wp-content/uploads/funds/AMZY/TidalFG_Holdings_AMZY.csv'},
     {'ticker': 'GOOY', 'type': 'csv', 'url': 'https://yieldmaxetfs.com/wp-content/uploads/funds/GOOY/TidalFG_Holdings_GOOY.csv'},
     {'ticker': 'GDXY', 'type': 'csv', 'url': 'https://yieldmaxetfs.com/wp-content/uploads/funds/GDXY/TidalFG_Holdings_GDXY.csv'},
-    {'ticker': 'ULTI', 'type': 'csv', 'url': 'https://www.rexshares.com/ulti/', 'method': 'post', 'data': {'CSV': 'Download CSV', 'symbol': 'ULTI'}},
 
     # ARK Invest
     {'ticker': 'ARKK', 'type': 'csv', 'url': 'https://assets.ark-funds.com/fund-documents/funds-etf-csv/ARK_INNOVATION_ETF_ARKK_HOLDINGS.csv'},
     {'ticker': 'ARKQ', 'type': 'csv', 'url': 'https://assets.ark-funds.com/fund-documents/funds-etf-csv/ARK_AUTONOMOUS_TECH._&_ROBOTICS_ETF_ARKQ_HOLDINGS.csv'},
-    {'ticker': 'ARKW', 'type': 'csv', 'url': 'https://assets.ark-funds.com/fund-documents/funds-etf-csv/ARK_NEXT_GENERATION_INTERNET_ETF_ARKW_HOLDINGS.csv'},
+    {'ticker': 'ARKW', 'type': 'csv', 'url': 'https://assets.ark-funds.com/fund-documents/funds-etf-csv/ARK_NEXT_GENERATION_TECHNOLOGY_ETF_ARKW_HOLDINGS.csv'},
     {'ticker': 'ARKG', 'type': 'csv', 'url': 'https://assets.ark-funds.com/fund-documents/funds-etf-csv/ARK_GENOMIC_REVOLUTION_ETF_ARKG_HOLDINGS.csv'},
-    {'ticker': 'ARKF', 'type': 'csv', 'url': 'https://assets.ark-funds.com/fund-documents/funds-etf-csv/ARK_FINTECH_INNOVATION_ETF_ARKF_HOLDINGS.csv'},
-    {'ticker': 'ARKX', 'type': 'csv', 'url': 'https://assets.ark-funds.com/fund-documents/funds-etf-csv/ARK_SPACE_EXPLORATION_&_INNOVATION_ETF_ARKX_HOLDINGS.csv'},
+    {'ticker': 'ARKF', 'type': 'csv', 'url': 'https://assets.ark-funds.com/fund-documents/funds-etf-csv/ARK_BLOCKCHAIN_&_FINTECH_INNOVATION_ETF_ARKF_HOLDINGS.csv'},
+    {'ticker': 'ARKX', 'type': 'csv', 'url': 'https://assets.ark-funds.com/fund-documents/funds-etf-csv/ARK_SPACE_&_DEFENSE_INNOVATION_ETF_ARKX_HOLDINGS.csv'},
 
     # Corgi Funds — thematic + founder-led (JSON API, one call per fund)
     {'ticker': 'EUV',  'type': 'corgi'},  # Lithography & Semiconductor Photonics
@@ -332,6 +331,9 @@ COLUMN_MAPPING = {
     'Weight (%)': 'Weight',
     'Account': 'ETF Ticker',
     'Date': 'Date',
+    # ARK's header is lowercase. Unmapped, its rows were stamped with the scrape day, so files ARK had
+    # abandoned after a fund rename (ARKF/ARKX 2026-01-02, ARKW 2026-10-06) passed as fresh for months.
+    'date': 'Date',
     'Stock Ticker': 'Ticker',
     'Security Name': 'Name',
 }

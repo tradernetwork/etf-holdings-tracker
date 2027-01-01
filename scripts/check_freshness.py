@@ -22,10 +22,18 @@ Two independent checks against the live API's /health:
          six ARK funds went stale that way for two weeks with every check
          above passing.
 
+  FROZEN any fund whose rows (ticker, shares, market value) are identical for
+         FROZEN_SESSIONS snapshots in a row, read from the history files in this
+         checkout. FUNDS trusts the scraper's own stale label; this does not.
+         On 2027-01-01 ARKF, ARKX and ARKW had served abandoned files for months
+         labelled as fresh, because ARK renamed the funds and left the old URLs
+         online. A live fund's market values move every session.
+
 Usage:
     python3 scripts/check_freshness.py [API_BASE]
-    # default API_BASE = https://api.tickertrace.pro
+    # default API_BASE = https://tickertrace-api-production.up.railway.app
 """
+import csv
 import datetime
 import json
 import os
@@ -37,11 +45,13 @@ import urllib.request
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from api.data import _is_trading_day
 
-API_BASE = (sys.argv[1] if len(sys.argv) > 1 else "https://api.tickertrace.pro").rstrip("/")
+API_BASE = (sys.argv[1] if len(sys.argv) > 1 else "https://tickertrace-api-production.up.railway.app").rstrip("/")
 MAX_COMMITS_BEHIND = 5     # alert when the deployed CODE is >5 commits behind main.
                            # The box syncs every 15 min and the nightly scrape commits
                            # on its own, so being 1-2 behind is normal transient lag.
 MAX_FUND_LAG = 3           # alert when a fund's own holdings are >3 business days behind
+FROZEN_SESSIONS = 5        # identical books in this many snapshots in a row = frozen source
+HISTORY_DIR = Path(__file__).resolve().parents[1] / "etf-dashboard/public/data/history"
 REPO = "tradernetwork/etf-holdings-tracker"
 
 # The scrape starts at or after 19:50 New York, or overnight for the session that
@@ -106,6 +116,26 @@ def stale_funds(api_base: str, asof: datetime.date, max_lag: int = MAX_FUND_LAG)
     return out
 
 
+def frozen_funds(history_dir: Path = HISTORY_DIR, sessions: int = FROZEN_SESSIONS) -> list[tuple[str, str]]:
+    """(fund, oldest date checked) for funds in the newest snapshot whose book is
+    identical in each of the last `sessions` snapshots, whatever its labels say."""
+    files = sorted(Path(history_dir).glob("holdings_????-??-??.csv"))[-sessions:]
+    if len(files) < sessions:
+        print(f"::warning::Only {len(files)} snapshot(s) in {history_dir}; skipping the frozen-fund check.")
+        return []
+    books = []
+    for path in files:
+        book: dict[str, list] = {}
+        with open(path, newline="", encoding="utf-8", errors="replace") as f:
+            for r in csv.DictReader(f):
+                book.setdefault(r.get("ETF Ticker", ""), []).append(
+                    (r.get("Ticker"), r.get("Share Quantity"), r.get("Market Value")))
+        books.append({fund: sorted(rows, key=repr) for fund, rows in book.items()})
+    since = files[0].stem[-10:]
+    return [(fund, since) for fund, rows in sorted(books[-1].items())
+            if fund and all(b.get(fund) == rows for b in books[:-1])]
+
+
 def due_snapshot(now: datetime.datetime) -> datetime.date | None:
     """The newest session whose 04:00 UTC delivery deadline has elapsed.
 
@@ -160,6 +190,15 @@ def main() -> int:
         failed = True
     else:
         print("✅ No fund stuck on old holdings.")
+
+    frozen = frozen_funds()
+    if frozen:
+        print(f"::error::FROZEN FUNDS — identical holdings and market values since at least "
+              f"{frozen[0][1]}: {', '.join(f for f, _ in frozen)}. The issuer probably renamed or moved "
+              f"its file, or closed the fund. Compare the source URL's own date with today.")
+        failed = True
+    else:
+        print("✅ No fund serving a frozen book.")
 
     if check_code_drift(payload.get("commit")):
         failed = True

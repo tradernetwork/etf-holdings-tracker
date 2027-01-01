@@ -77,6 +77,7 @@ def test_deadline_check_fails_live_canary_for_missing_day(monkeypatch, asof, exp
 
     monkeypatch.setattr(freshness.datetime, 'datetime', DeadlineClock)
     monkeypatch.setattr(freshness, 'API_BASE', 'https://example.test')
+    monkeypatch.setattr(freshness, 'frozen_funds', lambda: [])  # reads this checkout's real history
     monkeypatch.setattr(freshness.urllib.request, 'urlopen', lambda url, **kw: io.BytesIO(
         json.dumps({'asOfDate': asof} if str(url).endswith('/health') else {'funds': []}).encode()))
     assert freshness.main() == expected
